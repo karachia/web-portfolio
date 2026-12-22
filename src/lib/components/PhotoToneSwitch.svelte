@@ -1,12 +1,18 @@
 <script lang="ts">
 	// PREVIEW ONLY: remove together with $lib/photoTone once a photo tone is chosen.
 	import type { Writable } from 'svelte/store';
-	import type { Tone } from '$lib/photoTone';
+	import type { Shot, Tone } from '$lib/photoTone';
 	export let tone: Writable<Tone>;
+	export let shot: Writable<Shot>;
+	const shots: Shot[] = [1, 2, 3];
 </script>
 
-<div class="switch" role="group" aria-label="Preview photo in color or black and white">
+<div class="switch" role="group" aria-label="Preview photo options">
 	<span>Photo</span>
+	{#each shots as n}
+		<button type="button" aria-pressed={$shot === n} aria-label={`Photo ${n}`} on:click={() => ($shot = n)}>{n}</button>
+	{/each}
+	<hr />
 	<button type="button" aria-pressed={$tone === 'color'} on:click={() => ($tone = 'color')}>Color</button>
 	<button type="button" aria-pressed={$tone === 'bw'} on:click={() => ($tone = 'bw')}>B&amp;W</button>
 </div>
@@ -15,7 +21,7 @@
 	.switch {
 		position: fixed;
 		right: 0;
-		top: 42%;
+		top: 30%;
 		z-index: 60;
 		display: flex;
 		flex-direction: column;
@@ -29,6 +35,8 @@
 		box-shadow: 0 0 0 1px #ffffff40;
 	}
 	span { margin-bottom: 2px; }
+	hr { width: 70%; margin: 4px 0; border-color: #ffffff40; }
+	button { min-width: 100%; }
 	button { padding: 6px 7px; border-radius: 8px; cursor: pointer; }
 	button[aria-pressed='true'] { background: #fff; color: #18181b; }
 	button:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }

@@ -2,10 +2,16 @@
 	import { onMount } from 'svelte';
 	import Footer from '$lib/components/Footer.svelte';
 	import PhotoToneSwitch from '$lib/components/PhotoToneSwitch.svelte';
-	import { createTone } from '$lib/photoTone';
+	import { createShot, createTone } from '$lib/photoTone';
 	import { loadHomeData, splitTitle, year, type HomeItem } from '$lib/homeData';
 
 	const tone = createTone('bw');
+	const shot = createShot(1);
+	const alts = {
+		1: 'Sina seated at the piano, one arm resting along the top',
+		2: 'Sina at the piano, looking over one shoulder',
+		3: 'Sina sitting at the piano, leaning forward'
+	};
 
 	let latest: HomeItem[] = [];
 	let reel: any[] = [];
@@ -57,13 +63,11 @@
 
 <div class="page">
 	<section class="hero" class:playing>
-		{#key $tone}
+		{#key `${$shot}-${$tone}`}
 			<img
-				class="photo"
-				src={`/assets/home/portrait-1-${$tone}.webp`}
-				alt="Sina seated at the piano, one arm resting along the top"
-				width="2400"
-				height="1600"
+				class={`photo shot-${$shot}`}
+				src={`/assets/home/portrait-${$shot}-${$tone}.webp`}
+				alt={alts[$shot]}
 			/>
 		{/key}
 		<div class="shade"></div>
@@ -203,7 +207,7 @@
 </div>
 
 <Footer />
-<PhotoToneSwitch {tone} />
+<PhotoToneSwitch {tone} {shot} />
 
 <style>
 	.page { --gutter: clamp(1.25rem, 4.5vw, 4.5rem); --dim: #a5a3a8; position: relative; z-index: 2; margin-top: -5rem; background: #0b0b0d; color: #f4f3f1; font-weight: 300; }
@@ -212,6 +216,8 @@
 
 	.hero { position: relative; height: 100svh; min-height: 38rem; overflow: hidden; display: flex; align-items: flex-end; }
 	.photo { position: absolute; top: 4.25rem; left: 0; width: 100%; height: calc(100% - 4.25rem); object-fit: cover; object-position: 60% 0; filter: brightness(0.72); transition: filter 3s ease, transform 14s ease-out; animation: lights 2.2s ease-out; }
+	.photo.shot-2 { object-position: 50% 6%; }
+	.photo.shot-3 { object-position: 50% 0; }
 	.playing .photo { filter: brightness(1); transform: scale(1.05); }
 	@keyframes lights { from { filter: brightness(0); } }
 	.shade { position: absolute; inset: 0; background: linear-gradient(to top, #0b0b0d 2%, #0b0b0dc9 26%, #0b0b0d00 62%), linear-gradient(to bottom, #0b0b0d 4.25rem, #0b0b0d00 13rem); }
@@ -277,6 +283,8 @@
 
 	@media (max-width: 800px) {
 		.photo { object-position: 58% 0; height: 74%; }
+		.photo.shot-2 { object-position: 66% 0; }
+		.photo.shot-3 { object-position: 72% 0; }
 		.shade { background: linear-gradient(to top, #0b0b0d 24%, #0b0b0db3 42%, #0b0b0d00 66%), linear-gradient(to bottom, #0b0b0d 4.25rem, #0b0b0d00 11rem); }
 		.intro, .latest { grid-template-columns: 1fr; }
 		.latest li a { grid-template-columns: 1fr; }
