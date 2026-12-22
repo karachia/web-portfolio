@@ -1,7 +1,7 @@
 <script lang="ts">
 	// PREVIEW ONLY: remove together with $lib/photoTone once a photo tone is chosen.
 	import type { Writable } from 'svelte/store';
-	import { navStyle, showStrings, type Shot, type Tone } from '$lib/photoTone';
+	import { navStyle, showReveal, showStrings, type Shot, type Tone } from '$lib/photoTone';
 	export let tone: Writable<Tone>;
 	export let shot: Writable<Shot>;
 	const shots: Shot[] = [1, 2, 3];
@@ -23,6 +23,10 @@
 	<span>Menu</span>
 	<button type="button" aria-pressed={$navStyle === 'new'} on:click={() => ($navStyle = 'new')}>New</button>
 	<button type="button" aria-pressed={$navStyle === 'old'} on:click={() => ($navStyle = 'old')}>Old</button>
+	<hr />
+	<span>Intro</span>
+	<button type="button" aria-pressed={$showReveal} on:click={() => ($showReveal = true)}>On</button>
+	<button type="button" aria-pressed={!$showReveal} on:click={() => ($showReveal = false)}>Off</button>
 	<hr />
 	<span>Strings</span>
 	<button type="button" aria-pressed={$showStrings} on:click={() => ($showStrings = true)}>On</button>

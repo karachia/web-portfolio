@@ -6,10 +6,11 @@
 	import soundcloud from 'svelte-awesome/icons/soundcloud';
 	import youtube from 'svelte-awesome/icons/youtube';
 	import Footer from '$lib/components/Footer.svelte';
+	import IntroReveal from '$lib/components/IntroReveal.svelte';
 	import LightStrings, { type StringNote } from '$lib/components/LightStrings.svelte';
 	import PhotoToneSwitch from '$lib/components/PhotoToneSwitch.svelte';
 	import { nowPlaying } from '$lib/nowPlaying';
-	import { createShot, createTone, showStrings } from '$lib/photoTone';
+	import { createShot, createTone, showReveal, showStrings } from '$lib/photoTone';
 	import { loadHomeData, splitTitle, year } from '$lib/homeData';
 
 	const tone = createTone('bw');
@@ -39,7 +40,7 @@
 	let recordings: StringNote[] = [];
 
 	const drawings = [
-		{ n: 3, title: 'Dance', alt: 'A whirling dancer before a stained glass window' },
+		{ n: 2, title: 'Painted Lady', alt: 'A figure painted in patches of bright color, holding a cigarette' },
 		{ n: 4, title: 'Woman, Life, Freedom', alt: 'A woman holding her veil over a flame' },
 		{ n: 1, title: 'Soulmates', alt: 'Two figures holding hands beneath a radiant planet' },
 		{ n: 8, title: 'Cat vs the City', alt: 'A giant cat curled around the San Francisco skyline' }
@@ -156,15 +157,7 @@
 		</div>
 	</section>
 
-	<section class="intro">
-		<p>
-			I love collaborating with people to bring fresh ideas to life across music, art, software, and
-			where they intersect.
-		</p>
-		<div>
-			<a class="button" href="/about">More about me</a>
-		</div>
-	</section>
+	<IntroReveal reveal={$showReveal} />
 
 	{#if reel.length}
 		<section class="works">
@@ -211,7 +204,7 @@
 
 	<section class="art">
 		<div class="art-head">
-			<h2>I love drawing</h2>
+			<h2>I love drawing, too</h2>
 			<a class="quiet" href="/art">See all the art</a>
 		</div>
 		{#each drawings as d}
@@ -278,9 +271,6 @@
 	input[type='range']::-webkit-slider-thumb { appearance: none; width: 10px; height: 10px; border-radius: 50%; background: #fff; }
 	input[type='range']::-moz-range-thumb { width: 10px; height: 10px; border: 0; border-radius: 50%; background: #fff; }
 
-	.intro { display: grid; grid-template-columns: 2fr 1fr; align-items: end; gap: 2.5rem 4rem; padding: clamp(5rem, 11vw, 10rem) var(--gutter); }
-	.intro p { max-width: 22em; font-size: clamp(1.6rem, 3.3vw, 3rem); font-weight: 200; line-height: 1.25; letter-spacing: -0.015em; text-wrap: balance; }
-	.intro div { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; }
 	.button { padding: 0.8rem 1.5rem; border-radius: 999px; background: #f4f3f1; color: #0b0b0d; font-weight: 600; cursor: pointer; transition: background 0.2s; }
 	.button:hover { background: #cfcdca; }
 	.quiet { text-decoration: underline; text-decoration-color: #ffffff66; text-underline-offset: 0.35em; }
@@ -328,7 +318,7 @@
 		.photo.shot-2 { object-position: 66% 0; }
 		.photo.shot-3 { object-position: 72% 0; }
 		.shade { background: linear-gradient(to top, #0b0b0d 24%, #0b0b0db3 42%, #0b0b0d00 66%), linear-gradient(to bottom, #0b0b0d 4.25rem, #0b0b0d00 11rem); }
-		.intro, .contact { grid-template-columns: 1fr; }
+		.contact { grid-template-columns: 1fr; }
 		.contact { --edge: to top; min-height: 0; }
 		.contact-text { grid-column: 1; padding: 4.5rem var(--gutter) 0; }
 		.sky { position: relative; inset: auto; grid-row: 2; width: 100%; aspect-ratio: 3/4; margin-top: -32vw; }

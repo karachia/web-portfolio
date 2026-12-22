@@ -22,3 +22,7 @@ export const navStyle = writable<NavStyle>(
 export const showStrings = writable<boolean>(
 	!(typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('strings') === 'off')
 );
+
+export const showReveal = writable<boolean>(
+	!(typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('intro') === 'off')
+);
