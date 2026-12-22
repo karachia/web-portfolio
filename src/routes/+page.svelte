@@ -32,11 +32,18 @@
 		{ id: 'saharnazforviolaandpiano', image: 'saharnaz_small.png', string: 3, x: 8, mobileString: 1, mobileX: 17 },
 		{ id: 'StrangerOfKinForOrchestra', image: 'stranger_of_kin_small.png', string: 1, x: 24, mobileString: 0, mobileX: 50, stemDown: true },
 		{ id: 'ihateandiloveforstringquartet', image: 'I_hate_and_I_love_medium.png', string: 4, x: 39, mobileString: 3, mobileX: 20 },
-		{ id: 'carolyn', image: 'carolyn_small.png', string: 2, x: 57, mobileString: 1, mobileX: 83 },
+		{ id: 'carolyn', image: 'carolyn_small.png', string: 2, x: 56, mobileString: 1, mobileX: 83 },
 		{ id: 'transients', image: 'Transients_small.png', string: 0, x: 72, mobileString: 4, mobileX: 52, stemDown: true },
-		{ id: 'orisonForStringQuartet', image: 'orison_small.png', string: 3, x: 85, mobileString: 3, mobileX: 82 }
+		{ id: 'orisonForStringQuartet', image: 'orison_small.png', string: 3, x: 83, mobileString: 3, mobileX: 82 }
 	];
 	let recordings: StringNote[] = [];
+
+	const drawings = [
+		{ n: 3, title: 'Dance', alt: 'A whirling dancer before a stained glass window' },
+		{ n: 4, title: 'Woman, Life, Freedom', alt: 'A woman holding her veil over a flame' },
+		{ n: 1, title: 'Soulmates', alt: 'Two figures holding hands beneath a radiant planet' },
+		{ n: 8, title: 'Cat vs the City', alt: 'A giant cat curled around the San Francisco skyline' }
+	];
 	let reel: any[] = [];
 	let excerpt: any = null;
 	let film: any = null;
@@ -204,10 +211,15 @@
 	{/if}
 
 	<section class="art">
-		<a href="/art" class="art-link"><h2>I draw, too</h2><span class="quiet">See the art</span></a>
-		<a href="/art" tabindex="-1"><img src="/assets/art/thumbnails/artwork-3.png" alt="Dance: a whirling dancer before stained glass" loading="lazy" /></a>
-		<a href="/art" tabindex="-1"><img src="/assets/art/thumbnails/artwork-11.png" alt="Girl and her dog looking at planets" loading="lazy" /></a>
-		<a href="/art" tabindex="-1"><img src="/assets/art/thumbnails/artwork-1.png" alt="Soulmates: two figures under a sun" loading="lazy" /></a>
+		<div class="art-head">
+			<h2>I love drawing</h2>
+			<a class="quiet" href="/art">See all the art</a>
+		</div>
+		{#each drawings as d}
+			<a class="drawing" href="/art" aria-label={`${d.title}, in the art gallery`}>
+				<img src={`/assets/home/art-${d.n}.webp`} alt={d.alt} loading="lazy" />
+			</a>
+		{/each}
 	</section>
 
 	<section class="contact" id="contact">
@@ -285,9 +297,11 @@
 	.film-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; padding: var(--gutter); background: linear-gradient(to top right, #0b0b0de6, #0b0b0d00 60%); }
 	.film-text p { margin: 0.75rem 0 1.5rem; font-size: 1.15rem; }
 
-	.art { margin-top: clamp(5rem, 9vw, 8rem); display: grid; grid-template-columns: 1fr repeat(3, 1fr); gap: clamp(0.75rem, 1.5vw, 1.5rem); padding: 0 var(--gutter); }
+	.art { margin-top: clamp(5rem, 9vw, 8rem); display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(0.75rem, 1.5vw, 1.5rem); padding: 0 var(--gutter); }
 	.art img { width: 100%; aspect-ratio: 3/4; object-fit: cover; }
-	.art-link { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; }
+	.art-head { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem 2rem; margin-bottom: 1rem; }
+	.drawing img { filter: brightness(0.88); transition: filter 0.4s; }
+	.drawing:hover img, .drawing:focus-visible img { filter: none; }
 
 	.contact { display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: 3rem; margin-top: clamp(5rem, 11vw, 10rem); padding-right: var(--gutter); background: #000; }
 	.contact > img { width: 100%; height: auto; max-height: 56rem; object-fit: cover; object-position: 50% 100%; }
@@ -309,8 +323,7 @@
 		.intro, .contact { grid-template-columns: 1fr; }
 		.contact { gap: 1.5rem; padding: 0 0 4rem; }
 		.contact > div { padding: 0 var(--gutter); }
-		.art { grid-template-columns: repeat(3, 1fr); }
-		.art-link { grid-column: 1 / -1; flex-direction: row; align-items: baseline; margin-bottom: 0.75rem; }
+		.art { grid-template-columns: repeat(2, 1fr); }
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.photo { animation: none; transition: none; }

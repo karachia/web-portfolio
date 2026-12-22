@@ -213,7 +213,7 @@
 	.all:hover { text-decoration-color: #fff; }
 	a:focus-visible, button:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
 
-	.sound { display: flex; flex-direction: column; align-items: flex-end; }
+	.sound { display: flex; flex-direction: column; align-items: flex-end; margin-left: auto; }
 	.sound p { font-family: 'Zen Kurenaido', sans-serif; font-size: 1.05rem; color: #cfcdca; }
 	.sound button { display: flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; font-size: 0.9rem; cursor: pointer; }
 	.sound i { position: relative; width: 2.4rem; height: 1.35rem; border-radius: 999px; box-shadow: inset 0 0 0 1px #ffffff80; transition: background 0.2s; }
