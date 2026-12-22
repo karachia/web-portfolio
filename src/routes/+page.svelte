@@ -1,5 +1,10 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
+	import Icon from 'svelte-awesome';
+	import linkedin from 'svelte-awesome/icons/linkedin';
+	import instagram from 'svelte-awesome/icons/instagram';
+	import soundcloud from 'svelte-awesome/icons/soundcloud';
+	import youtube from 'svelte-awesome/icons/youtube';
 	import Footer from '$lib/components/Footer.svelte';
 	import PhotoToneSwitch from '$lib/components/PhotoToneSwitch.svelte';
 	import { nowPlaying } from '$lib/nowPlaying';
@@ -13,6 +18,13 @@
 		2: 'Sina at the piano, looking over one shoulder',
 		3: 'Sina sitting at the piano, leaning forward'
 	};
+
+	const social = [
+		{ name: 'YouTube', icon: youtube, href: 'https://www.youtube.com/@SinaKarachianiMusic/' },
+		{ name: 'SoundCloud', icon: soundcloud, href: 'https://soundcloud.com/sinakarachiani/' },
+		{ name: 'Instagram', icon: instagram, href: 'https://www.instagram.com/sina.karachiani.music/' },
+		{ name: 'LinkedIn', icon: linkedin, href: 'https://www.linkedin.com/in/sina-karachiani-5b9b8593/' }
+	];
 
 	let latest: HomeItem[] = [];
 	let reel: any[] = [];
@@ -196,16 +208,20 @@
 	</section>
 
 	<section class="contact" id="contact">
-		<h2><a href="/contact">Say hello</a></h2>
-		<p>
-			<a href="/contact?type=musicCommission">Commissions</a>
-			<a href="/contact?type=scorePurchase">Scores</a>
-			<a href="/contact?type=performanceNotice">Performances</a>
-			<a href="https://www.youtube.com/@SinaKarachianiMusic/" target="_blank">YouTube</a>
-			<a href="https://soundcloud.com/sinakarachiani/" target="_blank">SoundCloud</a>
-			<a href="https://www.instagram.com/sina.karachiani.music/" target="_blank">Instagram</a>
-			<a href="https://www.linkedin.com/in/sina-karachiani-5b9b8593/" target="_blank">LinkedIn</a>
-		</p>
+		<img src="/assets/home/girl-and-dog.webp" alt="My drawing of a girl and her dog on a small planet, looking at the stars" width="1100" height="1467" loading="lazy" />
+		<div>
+			<h2>Anybody out there?</h2>
+			<p>I'd love to hear from you, whether you have a project in mind or just want to say hello.</p>
+			<div class="contact-actions">
+				<a class="button" href="/contact?type=general">Message me</a>
+				<a class="button outline" href="/contact?type=musicCommission">Commission me</a>
+			</div>
+			<ul class="social">
+				{#each social as s}
+					<li><a href={s.href} target="_blank"><Icon data={s.icon} scale={1.25} /><span>{s.name}</span></a></li>
+				{/each}
+			</ul>
+		</div>
 	</section>
 </div>
 
@@ -277,19 +293,26 @@
 	.art img { width: 100%; aspect-ratio: 3/4; object-fit: cover; }
 	.art-link { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; }
 
-	.contact { padding: clamp(5rem, 11vw, 10rem) var(--gutter) clamp(3rem, 6vw, 5rem); }
-	.contact h2 { font-size: clamp(3.5rem, 13vw, 12rem); line-height: 1; letter-spacing: -0.04em; }
-	.contact h2 a { transition: opacity 0.3s; }
-	.contact h2 a:hover { opacity: 0.6; }
-	.contact p { display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; margin-top: 2.5rem; }
-	.contact p a:hover { text-decoration: underline; text-underline-offset: 0.35em; }
+	.contact { display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: 3rem; margin-top: clamp(5rem, 11vw, 10rem); padding-right: var(--gutter); background: #000; }
+	.contact > img { width: 100%; height: auto; max-height: 56rem; object-fit: cover; object-position: 50% 100%; }
+	.contact h2 { font-family: 'Zen Kurenaido', sans-serif; font-size: clamp(2.4rem, 5.5vw, 4.8rem); font-weight: 400; letter-spacing: 0; }
+	.contact p { max-width: 26em; margin: 1.25rem 0 2rem; font-size: 1.15rem; line-height: 1.6; }
+	.contact-actions { display: flex; flex-wrap: wrap; gap: 0.9rem; }
+	.button.outline { background: #000; color: #f4f3f1; box-shadow: inset 0 0 0 1.5px #f4f3f1; }
+	.button.outline:hover { background: #f4f3f1; color: #0b0b0d; }
+	.social { display: flex; flex-wrap: wrap; gap: 0.25rem 1.75rem; margin-top: 2.5rem; }
+	.social a { display: flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; color: #cfcdca; transition: color 0.2s; }
+	.social a:hover { color: #fff; }
+	.social a:hover span { text-decoration: underline; text-underline-offset: 0.35em; }
 
 	@media (max-width: 800px) {
 		.photo { object-position: 58% 0; height: 74%; }
 		.photo.shot-2 { object-position: 66% 0; }
 		.photo.shot-3 { object-position: 72% 0; }
 		.shade { background: linear-gradient(to top, #0b0b0d 24%, #0b0b0db3 42%, #0b0b0d00 66%), linear-gradient(to bottom, #0b0b0d 4.25rem, #0b0b0d00 11rem); }
-		.intro, .latest { grid-template-columns: 1fr; }
+		.intro, .latest, .contact { grid-template-columns: 1fr; }
+		.contact { gap: 1.5rem; padding: 0 0 4rem; }
+		.contact > div { padding: 0 var(--gutter); }
 		.latest li a { grid-template-columns: 1fr; }
 		.art { grid-template-columns: repeat(3, 1fr); }
 		.art-link { grid-column: 1 / -1; flex-direction: row; align-items: baseline; margin-bottom: 0.75rem; }
