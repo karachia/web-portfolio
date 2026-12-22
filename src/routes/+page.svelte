@@ -162,8 +162,7 @@
 			where they intersect.
 		</p>
 		<div>
-			<a class="button" href="/contact?type=musicCommission">Commission a piece</a>
-			<a class="quiet" href="/about">More about me</a>
+			<a class="button" href="/about">More about me</a>
 		</div>
 	</section>
 
@@ -223,13 +222,18 @@
 	</section>
 
 	<section class="contact" id="contact">
-		<img src="/assets/home/girl-and-dog.webp" alt="My drawing of a girl and her dog on a small planet, looking at the stars" width="1100" height="1467" loading="lazy" />
-		<div>
+		<div class="sky">
+			<img src="/assets/home/girl-and-dog.webp" alt="My drawing of a girl and her dog on a small planet, looking at the stars" width="1100" height="1467" loading="lazy" />
+			<i style="--blur:3px;--from:62%;--to:78%"></i>
+			<i style="--blur:8px;--from:72%;--to:90%"></i>
+			<i style="--blur:18px;--from:84%;--to:100%"></i>
+		</div>
+		<div class="contact-text">
 			<h2>Anybody out there?</h2>
 			<p>I'd love to hear from you, whether you have a project in mind or just want to say hello.</p>
 			<div class="contact-actions">
 				<a class="button" href="/contact?type=general">Message me</a>
-				<a class="button outline" href="/contact?type=musicCommission">Commission me</a>
+				<a class="button outline" href="/contact?type=musicCommission">Commission a Piece</a>
 			</div>
 			<ul class="social">
 				{#each social as s}
@@ -303,10 +307,14 @@
 	.drawing img { filter: brightness(0.88); transition: filter 0.4s; }
 	.drawing:hover img, .drawing:focus-visible img { filter: none; }
 
-	.contact { display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: 3rem; margin-top: clamp(5rem, 11vw, 10rem); padding-right: var(--gutter); background: #000; }
-	.contact > img { width: 100%; height: auto; max-height: 56rem; object-fit: cover; object-position: 50% 100%; }
+	/* The drawing slides under the text, getting blurrier and darker toward the edge they share. */
+	.contact { --edge: to right; position: relative; display: grid; grid-template-columns: 1fr 1fr; align-items: center; min-height: min(62vw, 58rem); margin-top: clamp(5rem, 11vw, 10rem); background: #000; overflow: hidden; }
+	.sky { position: absolute; inset: 0 auto 0 0; width: 66%; -webkit-mask-image: linear-gradient(var(--edge), #000 66%, #0009 82%, transparent); mask-image: linear-gradient(var(--edge), #000 66%, #0009 82%, transparent); }
+	.sky img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
+	.sky i { position: absolute; inset: 0; -webkit-backdrop-filter: blur(var(--blur)); backdrop-filter: blur(var(--blur)); -webkit-mask-image: linear-gradient(var(--edge), transparent var(--from), #000 var(--to)); mask-image: linear-gradient(var(--edge), transparent var(--from), #000 var(--to)); }
+	.contact-text { position: relative; grid-column: 2; padding: 4rem var(--gutter) 4rem 0; }
 	.contact h2 { font-family: 'Zen Kurenaido', sans-serif; font-size: clamp(2.4rem, 5.5vw, 4.8rem); font-weight: 400; letter-spacing: 0; }
-	.contact p { max-width: 26em; margin: 1.25rem 0 2rem; font-size: 1.15rem; line-height: 1.6; }
+	.contact p { max-width: 24em; margin: 1.25rem 0 2rem; font-size: 1.15rem; line-height: 1.6; }
 	.contact-actions { display: flex; flex-wrap: wrap; gap: 0.9rem; }
 	.button.outline { background: #000; color: #f4f3f1; box-shadow: inset 0 0 0 1.5px #f4f3f1; }
 	.button.outline:hover { background: #f4f3f1; color: #0b0b0d; }
@@ -321,8 +329,9 @@
 		.photo.shot-3 { object-position: 72% 0; }
 		.shade { background: linear-gradient(to top, #0b0b0d 24%, #0b0b0db3 42%, #0b0b0d00 66%), linear-gradient(to bottom, #0b0b0d 4.25rem, #0b0b0d00 11rem); }
 		.intro, .contact { grid-template-columns: 1fr; }
-		.contact { gap: 1.5rem; padding: 0 0 4rem; }
-		.contact > div { padding: 0 var(--gutter); }
+		.contact { --edge: to top; min-height: 0; }
+		.contact-text { grid-column: 1; padding: 4.5rem var(--gutter) 0; }
+		.sky { position: relative; inset: auto; grid-row: 2; width: 100%; aspect-ratio: 3/4; margin-top: -32vw; }
 		.art { grid-template-columns: repeat(2, 1fr); }
 	}
 	@media (prefers-reduced-motion: reduce) {
