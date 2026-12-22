@@ -6,9 +6,10 @@
 	import soundcloud from 'svelte-awesome/icons/soundcloud';
 	import youtube from 'svelte-awesome/icons/youtube';
 	import Footer from '$lib/components/Footer.svelte';
+	import LightStrings from '$lib/components/LightStrings.svelte';
 	import PhotoToneSwitch from '$lib/components/PhotoToneSwitch.svelte';
 	import { nowPlaying } from '$lib/nowPlaying';
-	import { createShot, createTone } from '$lib/photoTone';
+	import { createShot, createTone, showStrings } from '$lib/photoTone';
 	import { loadHomeData, splitTitle, year, type HomeItem } from '$lib/homeData';
 
 	const tone = createTone('bw');
@@ -166,6 +167,8 @@
 			</div>
 		</section>
 	{/if}
+
+	{#if $showStrings}<LightStrings />{/if}
 
 	{#if film}
 		<section class="film">

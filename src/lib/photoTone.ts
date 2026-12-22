@@ -18,3 +18,7 @@ export type NavStyle = 'new' | 'old';
 export const navStyle = writable<NavStyle>(
 	typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('nav') === 'old' ? 'old' : 'new'
 );
+
+export const showStrings = writable<boolean>(
+	!(typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('strings') === 'off')
+);

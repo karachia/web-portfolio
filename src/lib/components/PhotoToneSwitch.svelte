@@ -1,13 +1,17 @@
 <script lang="ts">
 	// PREVIEW ONLY: remove together with $lib/photoTone once a photo tone is chosen.
 	import type { Writable } from 'svelte/store';
-	import { navStyle, type Shot, type Tone } from '$lib/photoTone';
+	import { navStyle, showStrings, type Shot, type Tone } from '$lib/photoTone';
 	export let tone: Writable<Tone>;
 	export let shot: Writable<Shot>;
 	const shots: Shot[] = [1, 2, 3];
+	let open = window.innerWidth > 760;
 </script>
 
 <div class="switch" role="group" aria-label="Preview options">
+	<button type="button" aria-expanded={open} on:click={() => (open = !open)}>{open ? 'Hide' : 'Options'}</button>
+	{#if open}
+	<hr />
 	<span>Photo</span>
 	{#each shots as n}
 		<button type="button" aria-pressed={$shot === n} aria-label={`Photo ${n}`} on:click={() => ($shot = n)}>{n}</button>
@@ -19,13 +23,19 @@
 	<span>Menu</span>
 	<button type="button" aria-pressed={$navStyle === 'new'} on:click={() => ($navStyle = 'new')}>New</button>
 	<button type="button" aria-pressed={$navStyle === 'old'} on:click={() => ($navStyle = 'old')}>Old</button>
+	<hr />
+	<span>Strings</span>
+	<button type="button" aria-pressed={$showStrings} on:click={() => ($showStrings = true)}>On</button>
+	<button type="button" aria-pressed={!$showStrings} on:click={() => ($showStrings = false)}>Off</button>
+	{/if}
 </div>
 
 <style>
 	.switch {
 		position: fixed;
 		right: 0;
-		top: 30%;
+		top: 50%;
+		transform: translateY(-50%);
 		z-index: 60;
 		display: flex;
 		flex-direction: column;
