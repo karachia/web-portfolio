@@ -1,60 +1,50 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { fade } from 'svelte/transition';
 	import Footer from '$lib/components/Footer.svelte';
-	import LatestReleasesMinimal from '$lib/components/LatestReleasesMinimal.svelte';
-	import Icon from 'svelte-awesome';
+	import PhotoToneSwitch from '$lib/components/PhotoToneSwitch.svelte';
+	import { createTone } from '$lib/photoTone';
+	import { loadHomeData, splitTitle, year, type HomeItem } from '$lib/homeData';
 
-	/// *** Embedded Icons ***
-	import github from 'svelte-awesome/icons/github';
-	import linkedin from 'svelte-awesome/icons/linkedin';
-	import instagram from 'svelte-awesome/icons/instagram';
-	import soundcloud from 'svelte-awesome/icons/soundcloud';
-	import youtube from 'svelte-awesome/icons/youtube';
+	const tone = createTone('bw');
 
-	let showRest = false;
-	let welcomeSection: HTMLElement | null = null;
+	let latest: HomeItem[] = [];
+	let reel: any[] = [];
+	let excerpt: any = null;
+	let film: any = null;
+	let filmPlaying = false;
 
-	function revealRestAndScroll(e: Event) {
-		showRest = true;
-		// Let the anchor scroll after revealing
-		setTimeout(() => {
-			const welcome = document.getElementById('welcome');
-			if (welcome) {
-				// Custom smooth scroll
-				const targetY = welcome.getBoundingClientRect().top + window.pageYOffset;
-				const startY = window.pageYOffset;
-				const duration = 900; // ms
-				const startTime = performance.now();
-				function scrollStep(now: number) {
-					const elapsed = now - startTime;
-					const progress = Math.min(elapsed / duration, 1);
-					const ease =
-						progress < 0.5 ? 2 * progress * progress : -1 + (4 - 2 * progress) * progress;
-					window.scrollTo(0, startY + (targetY - startY) * ease);
-					if (progress < 1) {
-						requestAnimationFrame(scrollStep);
-					}
-				}
-				requestAnimationFrame(scrollStep);
-			}
-		}, 10);
-		e.preventDefault();
-	}
+	let audio: HTMLAudioElement;
+	let playing = false;
+	let time = 0;
+	let duration = 0;
+	let audioError = false;
+	$: progress = duration ? time / duration : 0;
 
-	onMount(() => {
-		const onScroll = () => {
-			if (!showRest && window.scrollY > 10) {
-				showRest = true;
-				window.removeEventListener('scroll', onScroll);
-			}
-		};
-		window.addEventListener('scroll', onScroll);
+	const small: Record<string, string> = { whirlingOnward: '/assets/home/whirling.webp' };
 
-		return () => {
-			window.removeEventListener('scroll', onScroll);
-		};
+	onMount(async () => {
+		const data = await loadHomeData();
+		latest = data.latest;
+		excerpt = data.music.find((p) => p.customRecording) ?? null;
+		film = data.music.find((p) => p.id === 'whirlingOnwardDanceFilm') ?? null;
+		const seen = new Set<string>();
+		reel = data.music
+			.filter((p) => p.for && p.image)
+			.sort((a, b) => b.date.localeCompare(a.date))
+			.filter((p) => !seen.has(p.title) && seen.add(p.title))
+			.slice(0, 9);
 	});
+
+	async function toggle() {
+		if (!audio.paused) return audio.pause();
+		try {
+			audioError = false;
+			await audio.play();
+		} catch {
+			audioError = true;
+		}
+	}
+	const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 </script>
 
 <svelte:head>
@@ -65,187 +55,236 @@
 	/>
 </svelte:head>
 
-<section
-	id="home"
-	class="fade-in relative flex min-h-[70vh] flex-col items-center justify-center px-4 pt-16"
->
-	<!-- Hero Content Container -->
-	<div class="w-full max-w-6xl mx-auto space-y-6 md:space-y-12">
-		<!-- Hero Row -->
-		<div class="flex flex-col items-center justify-center space-y-4 sm:flex-row sm:space-x-4 sm:space-y-0">
+<div class="page">
+	<section class="hero" class:playing>
+		{#key $tone}
 			<img
-				src="/assets/SK_Brand.png"
-				alt="Sina Karachiani Logo"
-				class="-mt-12 sm:mt-0 md:-mt-6 h-24 md:h-44 w-auto rounded drop-shadow-lg"
+				class="photo"
+				src={`/assets/home/portrait-1-${$tone}.webp`}
+				alt="Sina seated at the piano, one arm resting along the top"
+				width="2400"
+				height="1600"
 			/>
-			<div class="flex flex-col items-center text-center sm:items-start sm:text-left">
-				<h1
-					style="font-family: 'Zen Kurenaido', spagans-serif;"
-					class="font-serif text-2xl font-extrabold tracking-tight text-gray-900 drop-shadow-lg sm:text-4xl md:text-6xl"
-				>
-					S I N A&nbsp;&nbsp;&nbsp;K A R A C H I A N I
-				</h1>
-				<h2 class="mt-2 text-sm font-light tracking-wide text-gray-600 drop-shadow-lg sm:text-lg md:text-2xl">
-					<!-- Composer, Artist, Pianist, Software Engineer -->
-	        Composer • Artist • Pianist • Engineer
-				</h2>
-				<div class="mt-2 md:mt-4 flex space-x-4 sm:space-x-6">
-					<a
-						href="https://www.youtube.com/@SinaKarachianiMusic/"
-						target="_blank"
-						class="text-gray-600 transition-colors hover:text-gray-900"
-					>
-						<Icon data={youtube} scale={1.2} class="sm:scale-150" />
-					</a>
-					
-					<a
-						href="https://www.instagram.com/sina.karachiani.music/"
-						target="_blank"
-						class="text-gray-600 transition-colors hover:text-gray-900"
-					>
-						<Icon data={instagram} scale={1.2} class="sm:scale-150" />
-					</a>
-					
-					<!-- <a
-						href="https://github.com/karachia"
-						target="_blank"
-						class="text-gray-600 transition-colors hover:text-gray-900"
-					>
-						<Icon data={github} scale={1.2} class="sm:scale-150" />
-					</a> -->
-					<a
-						href="https://www.linkedin.com/in/sina-karachiani-5b9b8593/"
-						target="_blank"
-						class="text-gray-600 transition-colors hover:text-gray-900"
-					>
-						<Icon data={linkedin} scale={1.2} class="sm:scale-150" />
-					</a>
-
-					<a
-						href="https://soundcloud.com/sinakarachiani/"
-						target="_blank"
-						class="text-gray-600 transition-colors hover:text-gray-900 md:ml-2"
-					>
-						<Icon data={soundcloud} scale={1.3} class="sm:scale-200" />
-					</a>
+		{/key}
+		<div class="shade"></div>
+		<div class="credits">
+			<div class="mark">
+				<img src="/assets/home/logo.webp" alt="" width="290" height="600" />
+				<div>
+					<h1>Sina Karachiani</h1>
+					<p>Composer • Artist • Pianist • Engineer</p>
 				</div>
 			</div>
-		</div>
-
-		<!-- Latest Releases Row -->
-		<LatestReleasesMinimal />
-	</div>
-	<div class="mt-9 md:mt-15"></div>
-	<!-- Down chevron button -->
-	<a
-		href="#welcome"
-		aria-label="Scroll to Welcome section"
-		class="group fixed bottom-0 left-1/2 z-40 flex h-12 w-12 -translate-x-1/2 items-center justify-center rounded-full border border-gray-200 bg-white/80 shadow-lg transition-all duration-200 hover:bg-zinc-400 hover:shadow-xl"
-		on:click={revealRestAndScroll}
-	>
-		<svg
-			class="h-7 w-7 text-gray-700 transition-colors group-hover:text-white"
-			fill="none"
-			stroke="currentColor"
-			stroke-width="2"
-			viewBox="0 0 24 24"
-		>
-			<path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-		</svg>
-	</a>
-</section>
-
-
-{#if showRest}
-	<section
-		id="welcome"
-		bind:this={welcomeSection}
-		class="flex min-h-screen flex-col items-center justify-center px-4 py-24 md:py-32 relative z-10 mt-50"
-	>
-		<div transition:fade={{ duration: 2100 }}>
-			<div class="mt-6 mb-2 max-w-2xl text-center text-base text-gray-600 md:text-lg">
-				<p>
-					Welcome! I'm Sina :)
-					<br />
-					<span class="text-zinc-400">/ˈsiː.nə/</span>
-				</p>
-
-				<!-- <p class="mt-3">Welcome to my corner of the internet!</p> -->
-
-				<p class="mt-3">
-					I am a composer, pianist, artist, and software engineer
-					based in <span class="font-bold">San Francisco, CA</span>.
- 				</p> 
-
-				<p class="mt-3"> 
-					By day, I design and develop software for Vision products at Apple that enable groundbreaking new possibilities. By night, you'll often find me composing at the piano, or drawing.
-				</p>
-				<p class="mt-3">
-					I love <span class="font-bold">collaborating with people to bring fresh ideas to life</span>  across music, art, software, and where they intersect. <span class="font-bold">Storytelling is at the heart of everything I do</span>, whether it's through a new musical piece or a visual design.
-					<!-- I am also a big aviation enthusiast and enjoying reading and learing about technology, urbanism, and public transit. -->
-				</p> 
-				<p class="mt-3">You can follow my ongoing creative journey and projects on this website, which I have  <span class="font-bold">personally coded</span>.
-				</p>
-				<!-- <p class="mt-3">
-					Here, you can learn more about me and explore my art and music.
-				</p> -->
-			</div>
-      
-			<p class="mt-6 max-w-2xl text-center text-lg text-gray-600 md:text-xl">Explore my work:</p>
-			<div class="mt-6 mb-8 flex w-full justify-center relative z-10">
-				<div class="grid w-full max-w-sm sm:max-w-xl grid-cols-1 gap-4 sm:grid-cols-3">
-					<a
-						href="/music"
-						class="inline-flex items-center justify-center rounded-full border border-zinc-200 bg-zinc-100 px-3 py-3 text-center font-medium text-zinc-500 shadow-xl backdrop-blur transition-all duration-200 hover:bg-violet-100 hover:text-purple-500 hover:scale-110"
-					>
-						Music Catalog
-					</a>
-					<a
-						href="/media"
-						class="inline-flex items-center justify-center rounded-full border border-zinc-200 bg-zinc-100 px-3 py-3 text-center font-medium text-zinc-500 shadow-xl backdrop-blur transition-all duration-200 hover:bg-violet-100 hover:text-purple-500 hover:scale-110"
-					>
-						Media &amp; Recordings
-					</a>
-					<a
-						href="/art"
-						class="inline-flex items-center justify-center rounded-full border border-zinc-200 bg-zinc-100 px-3 py-3 text-center font-medium text-zinc-500 shadow-xl backdrop-blur transition-all duration-200 hover:bg-violet-100 hover:text-purple-500 hover:scale-110"
-					>
-						Art
-					</a>
+			{#if excerpt}
+				<div class="player">
+					<audio
+						bind:this={audio}
+						src={excerpt.customRecording.url}
+						preload="metadata"
+						bind:currentTime={time}
+						bind:duration
+						on:play={() => (playing = true)}
+						on:pause={() => (playing = false)}
+					></audio>
+					<button type="button" on:click={toggle} aria-label={playing ? 'Pause' : `Play ${excerpt.title}`}>
+						<svg viewBox="0 0 24 24" aria-hidden="true">
+							{#if playing}<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" />{:else}<path d="M8 4.5v15l12-7.5z" />{/if}
+						</svg>
+					</button>
+					<div class="now">
+						<a href={`/music/${excerpt.id}`}>{excerpt.title} <span>for {excerpt.for}</span></a>
+						<p>
+							{#if audioError}The recording couldn't load. Open the piece to listen.
+							{:else}Memphis Symphony Orchestra, excerpt{/if}
+						</p>
+						<div class="scrub">
+							<input
+								type="range"
+								min="0"
+								max={duration || 1}
+								step="0.1"
+								bind:value={time}
+								disabled={!duration}
+								aria-label="Position in recording"
+								style={`--p:${progress * 100}%`}
+							/>
+							<span>{clock(time)}{duration ? ` / ${clock(duration)}` : ''}</span>
+						</div>
+					</div>
 				</div>
-			</div>
-    <!-- <p class="mt-10 text-center text-lg text-gray-600 md:text-xl">***</p> -->
-    <p class="mt-10 mb-2 max-w-2xl text-center text-base text-gray-600 md:text-lg">
-      Whether you're interested in a potential collaboration, or just want to say hello, I'd love to hear from you!
-  </p>
-			<div class="mt-6 flex justify-center">
-      
-				<a
-					href="/contact"
-					class="inline-flex items-center rounded-3xl bg-gray-900 px-8 py-3 font-large text-white shadow-xl transition-all duration-200 hover:bg-gray-700 hover:shadow-xl hover:scale-110"
-				>
-					Contact Me!
-				</a>
-			</div>
+			{/if}
 		</div>
 	</section>
 
-	<Footer />
-{/if}
+	<section class="intro">
+		<p>
+			I love collaborating with people to bring fresh ideas to life across music, art, software, and
+			where they intersect.
+		</p>
+		<div>
+			<a class="button" href="/contact?type=musicCommission">Commission a piece</a>
+			<a class="quiet" href="/about">More about me</a>
+		</div>
+	</section>
+
+	{#if reel.length}
+		<section class="works">
+			<div class="works-head">
+				<h2>Music</h2>
+				<a class="quiet" href="/music">Full catalog and scores</a>
+			</div>
+			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+			<div class="reel" tabindex="0" role="region" aria-label="Pieces, scrolls sideways">
+				{#each reel as piece (piece.id)}
+					{@const title = splitTitle(piece.title)}
+					<a href={`/music/${piece.id}`}>
+						<img src={small[piece.id] ?? piece.image} alt="" loading="lazy" />
+						<strong>{title.latin}</strong>
+						<span>for {piece.for}, {year(piece)}</span>
+						{#if piece.score}<span class="score">Score available</span>{/if}
+					</a>
+				{/each}
+			</div>
+		</section>
+	{/if}
+
+	{#if film}
+		<section class="film">
+			{#if filmPlaying}
+				<iframe
+					src={`${film.videos[0]}&autoplay=1`}
+					title={film.title}
+					allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+					allowfullscreen
+				></iframe>
+			{:else}
+				<img src="/assets/home/dancefilm.webp" alt="Still from the dance film: a dancer with closed eyes in low light" loading="lazy" />
+				<div class="film-text">
+					<h2>Whirling, Onward…</h2>
+					<p>A dance film for my orchestra piece.</p>
+					<button class="button" type="button" on:click={() => (filmPlaying = true)}>Watch the film</button>
+				</div>
+			{/if}
+		</section>
+	{/if}
+
+	<section class="latest">
+		<h2>Latest</h2>
+		<ul>
+			{#each latest.slice(0, 4) as item}
+				<li>
+					<a href={item.href} target={item.external ? '_blank' : undefined}>
+						<strong>{item.title}</strong><span>{item.description}</span>
+					</a>
+				</li>
+			{/each}
+		</ul>
+	</section>
+
+	<section class="art">
+		<a href="/art" class="art-link"><h2>I draw, too</h2><span class="quiet">See the art</span></a>
+		<a href="/art" tabindex="-1"><img src="/assets/art/thumbnails/artwork-3.png" alt="Dance: a whirling dancer before stained glass" loading="lazy" /></a>
+		<a href="/art" tabindex="-1"><img src="/assets/art/thumbnails/artwork-11.png" alt="Girl and her dog looking at planets" loading="lazy" /></a>
+		<a href="/art" tabindex="-1"><img src="/assets/art/thumbnails/artwork-1.png" alt="Soulmates: two figures under a sun" loading="lazy" /></a>
+	</section>
+
+	<section class="contact" id="contact">
+		<h2><a href="/contact">Say hello</a></h2>
+		<p>
+			<a href="/contact?type=musicCommission">Commissions</a>
+			<a href="/contact?type=scorePurchase">Scores</a>
+			<a href="/contact?type=performanceNotice">Performances</a>
+			<a href="https://www.youtube.com/@SinaKarachianiMusic/" target="_blank">YouTube</a>
+			<a href="https://soundcloud.com/sinakarachiani/" target="_blank">SoundCloud</a>
+			<a href="https://www.instagram.com/sina.karachiani.music/" target="_blank">Instagram</a>
+			<a href="https://www.linkedin.com/in/sina-karachiani-5b9b8593/" target="_blank">LinkedIn</a>
+		</p>
+	</section>
+</div>
+
+<Footer />
+<PhotoToneSwitch {tone} />
 
 <style>
-	.fade-in {
-		opacity: 0;
-		transform: translateY(24px);
-		animation: fadeInUp 2.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+	.page { --gutter: clamp(1.25rem, 4.5vw, 4.5rem); --dim: #a5a3a8; position: relative; z-index: 2; margin-top: -5rem; background: #0b0b0d; color: #f4f3f1; font-weight: 300; }
+	a:focus-visible, button:focus-visible, .reel:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+	h2 { font-size: clamp(2rem, 4vw, 3.5rem); font-weight: 200; line-height: 1.1; letter-spacing: -0.02em; }
+
+	.hero { position: relative; height: 100svh; min-height: 38rem; overflow: hidden; display: flex; align-items: flex-end; }
+	.photo { position: absolute; top: 4.25rem; left: 0; width: 100%; height: calc(100% - 4.25rem); object-fit: cover; object-position: 60% 0; filter: brightness(0.72); transition: filter 3s ease, transform 14s ease-out; animation: lights 2.2s ease-out; }
+	.playing .photo { filter: brightness(1); transform: scale(1.05); }
+	@keyframes lights { from { filter: brightness(0); } }
+	.shade { position: absolute; inset: 0; background: linear-gradient(to top, #0b0b0d 2%, #0b0b0dc9 26%, #0b0b0d00 62%), linear-gradient(to bottom, #0b0b0d 4.25rem, #0b0b0d00 13rem); }
+	.credits { position: relative; width: 100%; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 2rem 4rem; padding: 0 var(--gutter) clamp(2rem, 5vh, 3.5rem); }
+	.mark { display: flex; align-items: center; gap: clamp(0.9rem, 2vw, 2rem); }
+	.mark img { height: clamp(5.5rem, 11vw, 10rem); width: auto; filter: invert(1); }
+	h1 { font-family: 'Zen Kurenaido', sans-serif; font-size: clamp(1.2rem, 4.1vw, 4.2rem); line-height: 1.1; letter-spacing: 0.14em; text-transform: uppercase; }
+	.mark p { margin-top: 0.5rem; font-size: clamp(0.82rem, 1.4vw, 1.3rem); color: #d6d4d2; }
+
+	.player { display: flex; align-items: center; gap: 1.1rem; width: min(100%, 23rem); }
+	.player button { flex: none; display: grid; place-items: center; width: 4.25rem; height: 4.25rem; border-radius: 50%; background: #f4f3f1; color: #0b0b0d; cursor: pointer; transition: transform 0.2s ease-out; }
+	.player button:hover { transform: scale(1.06); }
+	.player svg { width: 1.7rem; fill: currentColor; }
+	.now { flex: 1; min-width: 0; }
+	.now a { font-weight: 600; }
+	.now a span { font-weight: 300; }
+	.now p { font-size: 0.9rem; color: #cfcdca; }
+	.scrub { display: flex; align-items: center; gap: 0.75rem; font-size: 0.8rem; font-variant-numeric: tabular-nums; color: #cfcdca; white-space: nowrap; }
+	input[type='range'] { flex: 1; min-width: 0; height: 1.5rem; appearance: none; background: linear-gradient(to right, #fff var(--p), #ffffff4d var(--p)) center / 100% 2px no-repeat; cursor: pointer; }
+	input[type='range']::-webkit-slider-thumb { appearance: none; width: 10px; height: 10px; border-radius: 50%; background: #fff; }
+	input[type='range']::-moz-range-thumb { width: 10px; height: 10px; border: 0; border-radius: 50%; background: #fff; }
+
+	.intro { display: grid; grid-template-columns: 2fr 1fr; align-items: end; gap: 2.5rem 4rem; padding: clamp(5rem, 11vw, 10rem) var(--gutter); }
+	.intro p { max-width: 22em; font-size: clamp(1.6rem, 3.3vw, 3rem); font-weight: 200; line-height: 1.25; letter-spacing: -0.015em; text-wrap: balance; }
+	.intro div { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; }
+	.button { padding: 0.8rem 1.5rem; border-radius: 999px; background: #f4f3f1; color: #0b0b0d; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+	.button:hover { background: #cfcdca; }
+	.quiet { text-decoration: underline; text-decoration-color: #ffffff66; text-underline-offset: 0.35em; }
+	.quiet:hover { text-decoration-color: #fff; }
+
+	.works-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem 2rem; padding: 0 var(--gutter); }
+	.reel { display: flex; gap: clamp(1rem, 2vw, 2rem); margin-top: 2rem; padding: 0.5rem var(--gutter) 2rem; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-left: var(--gutter); scrollbar-width: thin; scrollbar-color: #55545a transparent; }
+	.reel a { flex: none; width: clamp(15rem, 26vw, 24rem); scroll-snap-align: start; }
+	.reel img { width: 100%; aspect-ratio: 1; object-fit: cover; margin-bottom: 1rem; filter: brightness(0.82); transition: filter 0.4s; }
+	.reel a:hover img, .reel a:focus-visible img { filter: none; }
+	.reel strong { display: block; font-size: 1.2rem; font-weight: 500; }
+	.reel span { display: block; color: var(--dim); }
+	.reel .score { color: #f4f3f1; }
+
+	.film { position: relative; margin-top: clamp(4rem, 8vw, 7rem); height: min(90svh, 56vw); min-height: 30rem; overflow: hidden; }
+	.film img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 32%; }
+	.film iframe { width: 100%; height: 100%; }
+	.film-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; padding: var(--gutter); background: linear-gradient(to top right, #0b0b0de6, #0b0b0d00 60%); }
+	.film-text p { margin: 0.75rem 0 1.5rem; font-size: 1.15rem; }
+
+	.latest { display: grid; grid-template-columns: 1fr 2fr; gap: 2rem 4rem; padding: clamp(5rem, 9vw, 8rem) var(--gutter); }
+	.latest li a { display: grid; grid-template-columns: 1fr 1fr; gap: 0.25rem 2rem; padding: 1.2rem 0; border-top: 1px solid #ffffff2e; }
+	.latest li:last-child a { border-bottom: 1px solid #ffffff2e; }
+	.latest strong { font-weight: 500; }
+	.latest span { color: var(--dim); }
+	.latest a:hover span { color: #f4f3f1; }
+
+	.art { display: grid; grid-template-columns: 1fr repeat(3, 1fr); gap: clamp(0.75rem, 1.5vw, 1.5rem); padding: 0 var(--gutter); }
+	.art img { width: 100%; aspect-ratio: 3/4; object-fit: cover; }
+	.art-link { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; }
+
+	.contact { padding: clamp(5rem, 11vw, 10rem) var(--gutter) clamp(3rem, 6vw, 5rem); }
+	.contact h2 { font-size: clamp(3.5rem, 13vw, 12rem); line-height: 1; letter-spacing: -0.04em; }
+	.contact h2 a { transition: opacity 0.3s; }
+	.contact h2 a:hover { opacity: 0.6; }
+	.contact p { display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; margin-top: 2.5rem; }
+	.contact p a:hover { text-decoration: underline; text-underline-offset: 0.35em; }
+
+	@media (max-width: 800px) {
+		.photo { object-position: 58% 0; height: 74%; }
+		.shade { background: linear-gradient(to top, #0b0b0d 24%, #0b0b0db3 42%, #0b0b0d00 66%), linear-gradient(to bottom, #0b0b0d 4.25rem, #0b0b0d00 11rem); }
+		.intro, .latest { grid-template-columns: 1fr; }
+		.latest li a { grid-template-columns: 1fr; }
+		.art { grid-template-columns: repeat(3, 1fr); }
+		.art-link { grid-column: 1 / -1; flex-direction: row; align-items: baseline; margin-bottom: 0.75rem; }
 	}
-	@keyframes fadeInUp {
-		to {
-			opacity: 1;
-			transform: none;
-		}
-	}
-	html {
-		scroll-behavior: smooth;
+	@media (prefers-reduced-motion: reduce) {
+		.photo { animation: none; transition: none; }
+		.playing .photo { transform: none; }
 	}
 </style>

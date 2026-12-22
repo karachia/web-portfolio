@@ -14,21 +14,22 @@
 <style>
 	.switch {
 		position: fixed;
-		right: 14px;
-		bottom: 14px;
+		right: 0;
+		top: 42%;
 		z-index: 60;
 		display: flex;
+		flex-direction: column;
 		align-items: center;
 		gap: 2px;
-		padding: 4px 4px 4px 12px;
-		border-radius: 999px;
+		padding: 6px 4px 4px;
+		border-radius: 12px 0 0 12px;
 		background: #18181b;
 		color: #d4d4d8;
-		font: 500 12px 'Manrope', sans-serif;
+		font: 500 11px 'Manrope', sans-serif;
 		box-shadow: 0 0 0 1px #ffffff40;
 	}
-	span { margin-right: 6px; }
-	button { padding: 6px 10px; border-radius: 999px; cursor: pointer; }
+	span { margin-bottom: 2px; }
+	button { padding: 6px 7px; border-radius: 8px; cursor: pointer; }
 	button[aria-pressed='true'] { background: #fff; color: #18181b; }
 	button:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
 </style>
