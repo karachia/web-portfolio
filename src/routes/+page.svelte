@@ -6,11 +6,11 @@
 	import soundcloud from 'svelte-awesome/icons/soundcloud';
 	import youtube from 'svelte-awesome/icons/youtube';
 	import Footer from '$lib/components/Footer.svelte';
-	import LightStrings from '$lib/components/LightStrings.svelte';
+	import LightStrings, { type StringNote } from '$lib/components/LightStrings.svelte';
 	import PhotoToneSwitch from '$lib/components/PhotoToneSwitch.svelte';
 	import { nowPlaying } from '$lib/nowPlaying';
 	import { createShot, createTone, showStrings } from '$lib/photoTone';
-	import { loadHomeData, splitTitle, year, type HomeItem } from '$lib/homeData';
+	import { loadHomeData, splitTitle, year } from '$lib/homeData';
 
 	const tone = createTone('bw');
 	const shot = createShot(1);
@@ -27,7 +27,16 @@
 		{ name: 'LinkedIn', icon: linkedin, href: 'https://www.linkedin.com/in/sina-karachiani-5b9b8593/' }
 	];
 
-	let latest: HomeItem[] = [];
+	// Pieces on the strings. string: 0 is the top line, 4 the bottom. x: percent across.
+	const onStrings = [
+		{ id: 'saharnazforviolaandpiano', image: 'saharnaz_small.png', string: 3, x: 8, mobileString: 1, mobileX: 17 },
+		{ id: 'StrangerOfKinForOrchestra', image: 'stranger_of_kin_small.png', string: 1, x: 24, mobileString: 0, mobileX: 50, stemDown: true },
+		{ id: 'ihateandiloveforstringquartet', image: 'I_hate_and_I_love_medium.png', string: 4, x: 39, mobileString: 3, mobileX: 20 },
+		{ id: 'carolyn', image: 'carolyn_small.png', string: 2, x: 57, mobileString: 1, mobileX: 83 },
+		{ id: 'transients', image: 'Transients_small.png', string: 0, x: 72, mobileString: 4, mobileX: 52, stemDown: true },
+		{ id: 'orisonForStringQuartet', image: 'orison_small.png', string: 3, x: 85, mobileString: 3, mobileX: 82 }
+	];
+	let recordings: StringNote[] = [];
 	let reel: any[] = [];
 	let excerpt: any = null;
 	let film: any = null;
@@ -46,7 +55,11 @@
 
 	onMount(async () => {
 		const data = await loadHomeData();
-		latest = data.latest;
+		recordings = onStrings.flatMap(({ id, image, ...spot }) => {
+			const piece = data.music.find((p) => p.id === id);
+			if (!piece) return [];
+			return [{ ...spot, title: splitTitle(piece.title).latin, forces: piece.for, image: `/assets/music/${image}`, href: `/music/${id}` }];
+		});
 		excerpt = data.music.find((p) => p.customRecording) ?? null;
 		film = data.music.find((p) => p.id === 'whirlingOnwardDanceFilm') ?? null;
 		const seen = new Set<string>();
@@ -168,7 +181,7 @@
 		</section>
 	{/if}
 
-	{#if $showStrings}<LightStrings />{/if}
+	{#if recordings.length}<LightStrings notes={recordings} strung={$showStrings} />{/if}
 
 	{#if film}
 		<section class="film">
@@ -189,19 +202,6 @@
 			{/if}
 		</section>
 	{/if}
-
-	<section class="latest">
-		<h2>Latest</h2>
-		<ul>
-			{#each latest.slice(0, 4) as item}
-				<li>
-					<a href={item.href} target={item.external ? '_blank' : undefined}>
-						<strong>{item.title}</strong><span>{item.description}</span>
-					</a>
-				</li>
-			{/each}
-		</ul>
-	</section>
 
 	<section class="art">
 		<a href="/art" class="art-link"><h2>I draw, too</h2><span class="quiet">See the art</span></a>
@@ -285,14 +285,7 @@
 	.film-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; padding: var(--gutter); background: linear-gradient(to top right, #0b0b0de6, #0b0b0d00 60%); }
 	.film-text p { margin: 0.75rem 0 1.5rem; font-size: 1.15rem; }
 
-	.latest { display: grid; grid-template-columns: 1fr 2fr; gap: 2rem 4rem; padding: clamp(5rem, 9vw, 8rem) var(--gutter); }
-	.latest li a { display: grid; grid-template-columns: 1fr 1fr; gap: 0.25rem 2rem; padding: 1.2rem 0; border-top: 1px solid #ffffff2e; }
-	.latest li:last-child a { border-bottom: 1px solid #ffffff2e; }
-	.latest strong { font-weight: 500; }
-	.latest span { color: var(--dim); }
-	.latest a:hover span { color: #f4f3f1; }
-
-	.art { display: grid; grid-template-columns: 1fr repeat(3, 1fr); gap: clamp(0.75rem, 1.5vw, 1.5rem); padding: 0 var(--gutter); }
+	.art { margin-top: clamp(5rem, 9vw, 8rem); display: grid; grid-template-columns: 1fr repeat(3, 1fr); gap: clamp(0.75rem, 1.5vw, 1.5rem); padding: 0 var(--gutter); }
 	.art img { width: 100%; aspect-ratio: 3/4; object-fit: cover; }
 	.art-link { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; }
 
@@ -313,10 +306,9 @@
 		.photo.shot-2 { object-position: 66% 0; }
 		.photo.shot-3 { object-position: 72% 0; }
 		.shade { background: linear-gradient(to top, #0b0b0d 24%, #0b0b0db3 42%, #0b0b0d00 66%), linear-gradient(to bottom, #0b0b0d 4.25rem, #0b0b0d00 11rem); }
-		.intro, .latest, .contact { grid-template-columns: 1fr; }
+		.intro, .contact { grid-template-columns: 1fr; }
 		.contact { gap: 1.5rem; padding: 0 0 4rem; }
 		.contact > div { padding: 0 var(--gutter); }
-		.latest li a { grid-template-columns: 1fr; }
 		.art { grid-template-columns: repeat(3, 1fr); }
 		.art-link { grid-column: 1 / -1; flex-direction: row; align-items: baseline; margin-bottom: 0.75rem; }
 	}
