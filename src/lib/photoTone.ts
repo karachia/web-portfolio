@@ -13,3 +13,8 @@ export function createShot(fallback: Shot) {
 	const fromUrl = Number(new URLSearchParams(window.location.search).get('shot'));
 	return writable<Shot>(fromUrl === 1 || fromUrl === 2 || fromUrl === 3 ? fromUrl : fallback);
 }
+
+export type NavStyle = 'new' | 'old';
+export const navStyle = writable<NavStyle>(
+	typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('nav') === 'old' ? 'old' : 'new'
+);

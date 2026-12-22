@@ -1,7 +1,8 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onDestroy, onMount } from 'svelte';
 	import Footer from '$lib/components/Footer.svelte';
 	import PhotoToneSwitch from '$lib/components/PhotoToneSwitch.svelte';
+	import { nowPlaying } from '$lib/nowPlaying';
 	import { createShot, createTone } from '$lib/photoTone';
 	import { loadHomeData, splitTitle, year, type HomeItem } from '$lib/homeData';
 
@@ -24,6 +25,8 @@
 	let time = 0;
 	let duration = 0;
 	let audioError = false;
+	$: $nowPlaying = excerpt ? { title: excerpt.title, playing, toggle } : null;
+	onDestroy(() => nowPlaying.set(null));
 	$: progress = duration ? time / duration : 0;
 
 	const small: Record<string, string> = { whirlingOnward: '/assets/home/whirling.webp' };
