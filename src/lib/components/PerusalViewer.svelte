@@ -163,11 +163,12 @@
 			<span aria-live="polite">{shown.join('–')} <i>of {pages}</i></span>
 			<button type="button" aria-label="Next page" disabled={last} on:click={() => step(1)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7" /></svg></button>
 		</footer>
+		<p class="terms">© Sina Karachiani. For perusal only. Unauthorized downloading, copying, sharing, or use in performance is illegal.</p>
 	</div>
 </StageDialog>
 
 <style>
-	.viewer { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; width: 100%; height: 100%; }
+	.viewer { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; width: 100%; height: 100%; }
 	.full { background: radial-gradient(ellipse 65% 14rem at 50% 0, color-mix(in srgb, var(--light) 13%, transparent), transparent) #0b0b0d; }
 	header { display: flex; align-items: flex-start; gap: 0.25rem; padding: 0.75rem 3.5rem 0.6rem 1.25rem; }
 	.full header { padding-right: 1rem; }
@@ -204,7 +205,8 @@
 	.again { width: auto; padding: 0 1.2rem; border-radius: 999px; background: #232227; }
 	.again:hover { background: #3a393e; }
 
-	footer { display: flex; align-items: center; justify-content: center; gap: 0.75rem; padding: 0.5rem 1rem 0.75rem; }
+	footer { display: flex; align-items: center; justify-content: center; gap: 0.75rem; padding: 0.5rem 1rem 0.25rem; }
+	.terms { padding: 0 1.25rem calc(0.75rem + env(safe-area-inset-bottom)); font-size: 0.8rem; line-height: 1.4; text-align: center; text-wrap: balance; }
 	footer span { min-width: 6.2rem; text-align: center; font-variant-numeric: tabular-nums; }
 	footer i { font-style: normal; color: #a5a3a8; }
 	input { flex: 0 1 24rem; min-width: 0; height: 2rem; padding: 0; border: 0; background: none; appearance: none; cursor: pointer; outline: none; box-shadow: none; }
@@ -214,6 +216,6 @@
 	input::-moz-range-thumb { width: 15px; height: 15px; border: 0; border-radius: 50%; background: #fff; }
 	input:focus-visible::-webkit-slider-thumb { transform: scale(1.3); }
 	@media (max-width: 640px) { .buy { display: none; } .stage { margin: 0 0.5rem; } header { padding-left: 1rem; } footer { gap: 0.35rem; } }
-	@media (max-height: 480px) { header { padding-top: 0.75rem; padding-bottom: 0; } header p { display: none; } h2 { line-height: 2.75rem; } footer { padding: 0 1rem; } }
+	@media (max-height: 480px) { header { padding-top: 0.75rem; padding-bottom: 0; } header p { display: none; } h2 { line-height: 2.75rem; } footer { padding: 0 1rem; } .terms { padding-bottom: 0.4rem; font-size: 0.7rem; } }
 	@media print { .viewer { display: none; } }
 </style>
