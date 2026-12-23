@@ -180,8 +180,9 @@
 	.releases { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 	/* Each release sits on a card in the colors of its own cover: a blurred, darkened copy of it. */
 	.releases { gap: clamp(0.75rem, 1.6vw, 1.5rem); }
-	.releases li { position: relative; isolation: isolate; overflow: hidden; padding: clamp(0.6rem, 1.1vw, 1rem); border-radius: 1rem; background: #17171a; box-shadow: 0 0 0 1px #ffffff1c, 0 1rem 4rem -1rem color-mix(in srgb, var(--light) 14%, transparent); transition: box-shadow 0.4s; }
-	.releases li:has(.release:hover), .releases li:has(.release:focus-visible) { box-shadow: 0 0 0 1px color-mix(in srgb, var(--light) 38%, transparent), 0 1rem 5rem -0.5rem color-mix(in srgb, var(--light) 28%, transparent); }
+	.releases li { position: relative; isolation: isolate; overflow: hidden; padding: clamp(0.6rem, 1.1vw, 1rem); border-radius: 1rem; background: #17171a; box-shadow: 0 0 0 1px #ffffff1c, 0 1rem 5rem -0.75rem color-mix(in srgb, var(--light) 12%, transparent); transition: box-shadow 0.4s; }
+	/* Only the color of the glow changes. If its size did too, Safari would resize the card's layer on every frame, and the card would shake. */
+	.releases li:has(.release:hover), .releases li:has(.release:focus-visible) { box-shadow: 0 0 0 1px color-mix(in srgb, var(--light) 38%, transparent), 0 1rem 5rem -0.75rem color-mix(in srgb, var(--light) 30%, transparent); }
 	.backdrop { z-index: -1; filter: blur(40px) saturate(1.25) brightness(0.26); transform: scale(1.5); }
 	/* A touch of the piece's spotlight, so black and white covers don't turn plain gray. */
 	.releases li::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(165deg, color-mix(in srgb, var(--light) 11%, transparent), #0b0b0d80 85%); }

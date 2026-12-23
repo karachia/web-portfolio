@@ -289,7 +289,7 @@
   <meta name="description" content="Contact Sina Karachiani for commissions, collaborations, performances, or questions." />
 </svelte:head>
 
-<StagePage beams={[type?.light ?? '#6fb4ff', '#b592ff']} accent={['#cbabff', '#7089f7']}>
+<StagePage glow={0.33} beams={[type?.light ?? '#6fb4ff', '#b592ff']} accent={['#cbabff', '#7089f7']}>
   <div class="drawing" aria-hidden="true"><img src="/assets/home/girl-and-dog.webp" alt="" width="1100" height="1467" /></div>
   <div class="side" class:writing={type}>
     <h1>Say hello</h1>
@@ -374,8 +374,8 @@
   .after { margin-top: 1.5rem; }
 
   ul { display: grid; gap: 0.75rem; margin-top: 2rem; }
-  li button { width: 100%; padding: 1.05rem 1.3rem; border-radius: 0.9rem; background: linear-gradient(100deg, color-mix(in srgb, var(--light) 20%, #141317), #141317 75%); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--light) 35%, #ffffff14); text-align: left; cursor: pointer; transition: box-shadow 0.25s, transform 0.25s ease-out; }
-  li button:hover { box-shadow: inset 0 0 0 1.5px var(--light), 0 0.75rem 3rem -1rem color-mix(in srgb, var(--light) 60%, transparent); transform: translateY(-2px); }
+  li button { width: 100%; padding: 1.05rem 1.3rem; border-radius: 0.9rem; background: linear-gradient(100deg, color-mix(in srgb, var(--light) 15%, #141317), #141317 75%); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--light) 27%, #ffffff14); text-align: left; cursor: pointer; transition: box-shadow 0.25s, transform 0.25s ease-out; }
+  li button:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--light) 65%, transparent), 0 0.75rem 3rem -1rem color-mix(in srgb, var(--light) 32%, transparent); transform: translateY(-2px); }
   li strong { display: block; font-size: 1.2rem; font-weight: 500; }
   li span { color: #cfcdca; }
 
