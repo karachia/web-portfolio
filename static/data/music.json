@@ -1,5 +1,31 @@
 [
 	{
+		"id": "ihateandiloveforchamberorchestra",
+		"title": "I Hate, and I Love",
+		"for": "Chamber Orchestra",
+		"category": "Large Ensemble",
+		"subcategory": "Chamber Orchestra",
+		"description": "<b>I Hate, and I Love</b> explores the complex human capacity to simultaneously hold affection and resentment toward the same subject; be it a place, a person, an idea, or a memory.  Drawing from Persian folk and classical music and inspired by the vast mountainous landscapes of Iran, the music moves with a dark, sarcastic energy—part biting satire, part nostalgia, and at times genuine warmth and happiness.",
+		"length": {
+			"default": 5
+		},
+		"image": "i-hate-and-i-love",
+		"tags": [
+			"Orchestra",
+			"Chamber Orchestra"
+		],
+		"date": "2026-08-01",
+		"otherVersions": [
+			"ihateandiloveforstringquartet",
+			"StrangerOfKinForOrchestra",
+			"StrangerOfKinForChamberOrchestra",
+			"aulosInWonderland",
+			"whirlingOnward",
+			"orchestralOverture",
+			"DanceforOrchestra"
+		]
+	},
+	{
 		"id": "ihateandiloveforstringquartet",
 		"title": "I Hate, and I Love",
 		"for": "String Quartet",
@@ -34,6 +60,7 @@
 			]
 		},
 		"otherVersions": [
+			"ihateandiloveforchamberorchestra",
 			"orisonForStringQuartet",
 			"saharnazforviolaandpiano"
 		]
