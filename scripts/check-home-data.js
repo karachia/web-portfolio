@@ -37,6 +37,9 @@ function checkMusic(music, ids) {
 		for (const s of piece.customSections ?? []) for (const image of [s.bannerImage, ...(s.images ?? [])]) if (image) problems.push(...checkImage('articles', image, name));
 		for (const other of piece.otherVersions ?? []) if (!ids.has(other)) problems.push(`${name} lists "${other}" in "otherVersions", which is not a piece id`);
 	}
+	const heroes = music.filter((piece) => piece.heroOnRecordingsPage);
+	if (heroes.length > 1) problems.push(`Only one piece can have "heroOnRecordingsPage": true, but these do: ${heroes.map((piece) => `"${piece.id}"`).join(', ')}`);
+	for (const piece of heroes) if (!piece.videos?.some((video) => !video.related) || piece.showOnRecordingsPage === false) problems.push(`"${piece.id}" has "heroOnRecordingsPage", but no video on that page to show there`);
 	return problems;
 }
 

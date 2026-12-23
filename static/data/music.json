@@ -47,6 +47,7 @@
 		"subcategory": "Duo",
 		"tags": ["Viola", "Piano", "Duo"],
 		"image": "saharnaz",
+		"heroOnRecordingsPage": true,
 		"smallImage": "saharnaz-small",
 		"videos": [
 			{ "title": "Performance", "url": "https://www.youtube.com/embed/rPqLWNCM4f8?si=6WE_wVR31GzTmuvD" }

@@ -41,7 +41,9 @@
 			// Anything with "recordings" in music.json is a release. The ones still to come go last.
 			const coming = (c: any) => Number(!!c.piece.recordings.comingSoon);
 			releases = all.filter((c) => Object.keys(c.piece.recordings ?? {}).length).sort((a, b) => coming(a) - coming(b));
-			watch = all.filter((c) => c.video);
+			// The first one gets the large spot: the piece marked in music.json, or else the newest.
+			const hero = (c: any) => Number(!!c.piece.heroOnRecordingsPage);
+			watch = all.filter((c) => c.video).sort((a, b) => hero(b) - hero(a));
 			listen = all.filter((c) => c.count && !c.video && !releases.includes(c));
 			state = 'ready';
 		} catch {
