@@ -19,7 +19,9 @@
 	{#if reveal}
 		<div class="pictures" class:all={active === 'intersect'} aria-hidden="true">
 			{#each images as name}
-				<img class={`${name} shot-${$musicShot}`} class:on={active === name || active === 'intersect'} src={`/assets/home/intro-${file[name]}.webp`} alt="" />
+				<img class={`${name} shot-${$musicShot}`} class:on={active === name || active === 'intersect'} srcset={name === 'music' && $musicShot === 3 ? '/assets/home/intro-music-3-small.webp 1500w, /assets/home/intro-music-3.webp 2400w' : undefined}
+					sizes="(max-width: 800px) 125vw, 75vw"
+					src={`/assets/home/intro-${file[name]}.webp`} alt="" />
 			{/each}
 		</div>
 	{/if}
