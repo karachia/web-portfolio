@@ -1,0 +1,37 @@
+# Dashboard
+
+A page for editing the pieces in `music.json` and making flip books. It runs only on your computer, and isn't part of the website.
+
+## Opening it
+
+In Terminal, from the project folder:
+
+```
+npm run dashboard
+```
+
+It opens in your browser at http://localhost:4400. To close it, press Control-C in Terminal. On a new computer, run `npm install` once first.
+
+## Music
+
+- Choose a piece on the left, or press **New piece**. **Duplicate** starts a new version of a piece, linked to the one it came from.
+- Fields with a red * are required. A piece's web address is locked once it's on the website.
+- Pictures: choose or drop one. When you save, the original goes to `static/assets/originals` and the web sizes are made. A picture that gets replaced is kept in the `discard` folder.
+- Links: paste any YouTube or Spotify link. For SoundCloud, paste the code from Share > Embed.
+- **View** opens the saved piece on your local website.
+
+A piece that is used on the home, About or Explore page can't be deleted before it's taken out of that page's file.
+
+## Flip book
+
+Choose the piece and its PDF, set the options, press **Make the pages**, look through them, and press **Save these pages**. This also turns the flip book on. Then upload the folder to Cloudflare, with the steps shown there.
+
+`dashboard/scores.local.json` remembers where each PDF is, the options, and which pages were left out. Git ignores it, because the repository is public. **Back it up together with your originals.** Leaving out the same pages every time matters: otherwise someone could collect the missing ones.
+
+## Review changes
+
+**Commit** saves your data and pictures in git, and nothing else. **Publish** sends everything that is committed to GitHub, including commits made elsewhere, which updates the website in about two minutes.
+
+## Adding a field
+
+Add it to `app/fields.js`, and explain it in `static/data/music.template.json`. Fields that aren't in the form are kept when a piece is saved.

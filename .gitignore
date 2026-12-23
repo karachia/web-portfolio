@@ -24,4 +24,7 @@ vite.config.ts.timestamp-*
 
 # Full-size pictures, kept on this computer only. The site uses the light versions in static/images.
 /static/assets/originals
+
+# Where the score PDFs are, and which pages the previews leave out (see dashboard/README.md).
+/dashboard/scores.local.json
 /discard

@@ -1,0 +1,75 @@
+<script>
+	import { onMount } from 'svelte';
+	import Tabs from '$lib/components/Tabs.svelte';
+	import Confirm from './Confirm.svelte';
+	import FlipBook from './FlipBook.svelte';
+	import Music from './Music.svelte';
+	import Review from './Review.svelte';
+	import { api } from './tools.js';
+
+	let data;
+	let failed = '';
+	let tab = 'Music';
+	let changes;
+	let dirty = false;
+	let music;
+	let review;
+	let confirm;
+	let message = '';
+	let timer;
+
+	async function load() {
+		try {
+			data = await api('state');
+			count();
+		} catch (error) {
+			failed = error.message;
+		}
+	}
+	onMount(load);
+	const count = () => api('changes').then((c) => (changes = c), () => {});
+	function update({ music, hash, images, scores }) {
+		data = { ...data, music, hash, ...(images && { images }), ...(scores && { scores }) };
+		count();
+	}
+	function say(text) {
+		message = text;
+		clearTimeout(timer);
+		timer = setTimeout(() => (message = ''), 3500 + text.length * 45);
+	}
+	const flipBookChanged = async (id) => {
+		await Promise.resolve();
+		music.flipBookChanged(id);
+	};
+	$: waiting = changes ? changes.pieces.length || changes.files.length || changes.commits.length : 0;
+</script>
+
+<svelte:window on:beforeunload={(e) => dirty && e.preventDefault()} />
+
+<div class="app">
+	<nav>
+		<b>Dashboard</b>
+		<Tabs label="Section" options={['Music', 'Flip book']} bind:value={tab} size="small" />
+		<button type="button" class="button" disabled={!data} on:click={async () => (await music.leave()) && review.open()}>Review changes{#if waiting}<i>{waiting}</i>{/if}</button>
+	</nav>
+	{#if failed}<p class="problem">{failed}</p>{/if}
+	{#if data}
+		<!-- Both stay as they are while the other one is open. -->
+		<main hidden={tab !== 'Music'}><Music {data} {update} {say} ask={(q) => confirm.ask(q)} bind:dirty bind:this={music} /></main>
+		<main hidden={tab === 'Music'}><FlipBook {data} {update} {say} changed={flipBookChanged} /></main>
+		<Review music={data.music} bind:changes {say} published={load} bind:this={review} />
+	{/if}
+	<Confirm bind:this={confirm} />
+	{#if message}<button type="button" class="toast" on:click={() => (message = '')}><span role="status">{message}</span></button>{/if}
+</div>
+
+<style>
+	.app { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100%; }
+	nav { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1rem; padding: 0.6rem 1rem; border-bottom: 1px solid var(--line); }
+	nav > button { justify-self: end; }
+	nav b { font-weight: 500; }
+	nav i { min-width: 1.3rem; padding: 0 0.35rem; border-radius: 999px; background: #f4f3f1; color: #0b0b0d; font-style: normal; font-size: 0.75rem; line-height: 1.3rem; }
+	main { min-height: 0; }
+	main[hidden] { display: none; }
+	.toast { position: fixed; bottom: 1.5rem; left: 50%; z-index: 5; max-width: min(36rem, calc(100vw - 2rem)); padding: 0.75rem 1.2rem; border-radius: 0.9rem; background: #f4f3f1; color: #0b0b0d; text-align: left; translate: -50% 0; box-shadow: 0 0.6rem 2rem #0009; }
+</style>

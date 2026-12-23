@@ -18,6 +18,8 @@ You need a Mac, because the script uses macOS to read PDFs.
 
 ## Running it
 
+The [dashboard](../dashboard/README.md) does all of this with buttons: `npm run dashboard`. These are the commands behind it.
+
 Run it from the project folder:
 
 ```

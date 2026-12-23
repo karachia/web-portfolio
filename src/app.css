@@ -1,4 +1,6 @@
 @import 'tailwindcss';
+/* The dashboard isn't part of the website. */
+@source not '../dashboard';
 @plugin '@tailwindcss/forms';
 @plugin '@tailwindcss/typography';
 

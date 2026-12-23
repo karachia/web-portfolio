@@ -19,6 +19,7 @@ npm run preview             # serve the production build
 npm run check               # svelte-kit sync + svelte-check
 npm run lint                # prettier --check + eslint
 npm run images              # make the web versions of new or changed pictures
+npm run dashboard           # edit music.json and make flip books, on this computer only
 npm run generate-sitemap    # rewrite static/sitemap.xml from music.json
 ```
 
@@ -77,6 +78,10 @@ One original becomes every size the site needs. Originals go in `static/assets/o
 Purchase links open `https://payhip.com/buy?link=<productId>` in a new tab. Payhip's embed script always redirects the page, so don't bring it back. An option without a `productId` leads to the contact form.
 
 `score.perusalPages` turns on the flip book. Its page images are not in this repo: `scripts/perusal-pages.js` makes them from a PDF, and they're hosted on Cloudflare at `perusalHost` in `catalog.ts`. See `scripts/README.md`.
+
+### Dashboard
+
+`dashboard/` is a local tool, not part of the website: `server.js` (Node, only reachable from this computer) builds and serves the page in `app/`. It uses the website's own code: `scripts/check-home-data.js`, `images.js`, `perusal-pages.js` and `src/lib/catalog.ts`. A new field in `music.json` also needs a line in `dashboard/app/fields.js`. `dashboard/scores.local.json` (PDF locations, removed pages) must never be committed. Test on a copy of the project with its own git remote, since Save, Commit and Publish are real. See `dashboard/README.md`.
 
 ### Contact form and Google Apps Script
 
