@@ -37,3 +37,7 @@ export const TITLE_MAX = 130;
 export const validScale = (n: number) => Number.isFinite(n) && n >= TITLE_MIN && n <= TITLE_MAX;
 const scaleFromUrl = typeof window !== 'undefined' ? Number(new URLSearchParams(window.location.search).get('title')) : NaN;
 export const titleScale = writable<number>(validScale(scaleFromUrl) ? scaleFromUrl : 80);
+
+export type MusicShot = 1 | 2 | 3;
+const musicFromUrl = typeof window !== 'undefined' ? Number(new URLSearchParams(window.location.search).get('music')) : NaN;
+export const musicShot = writable<MusicShot>(musicFromUrl === 1 || musicFromUrl === 2 ? musicFromUrl : 3);

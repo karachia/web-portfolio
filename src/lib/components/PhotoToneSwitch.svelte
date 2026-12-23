@@ -1,7 +1,7 @@
 <script lang="ts">
 	// PREVIEW ONLY: remove together with $lib/photoTone once a photo tone is chosen.
 	import type { Writable } from 'svelte/store';
-	import { navStyle, showHeroSocial, showReveal, showStrings, titleScale, TITLE_MAX, TITLE_MIN, validScale, type Shot, type Tone } from '$lib/photoTone';
+	import { musicShot, navStyle, showHeroSocial, showReveal, showStrings, titleScale, TITLE_MAX, TITLE_MIN, validScale, type Shot, type Tone } from '$lib/photoTone';
 	export let tone: Writable<Tone>;
 	export let shot: Writable<Shot>;
 	const shots: Shot[] = [1, 2, 3];
@@ -47,6 +47,11 @@
 	<button type="button" aria-pressed={$showReveal} on:click={() => ($showReveal = true)}>On</button>
 	<button type="button" aria-pressed={!$showReveal} on:click={() => ($showReveal = false)}>Off</button>
 	<hr />
+	<span>Music</span>
+	{#each shots as n}
+		<button type="button" aria-pressed={$musicShot === n} aria-label={`Intro music photo ${n}`} on:click={() => ($musicShot = n)}>{n}</button>
+	{/each}
+	<hr />
 	<span>Strings</span>
 	<button type="button" aria-pressed={$showStrings} on:click={() => ($showStrings = true)}>On</button>
 	<button type="button" aria-pressed={!$showStrings} on:click={() => ($showStrings = false)}>Off</button>
@@ -78,7 +83,7 @@
 	input:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
 	hr { width: 70%; margin: 4px 0; border-color: #ffffff40; }
 	button { min-width: 100%; }
-	button { padding: 5px 7px; border-radius: 8px; cursor: pointer; }
+	button { padding: 4px 7px; border-radius: 8px; cursor: pointer; }
 	button[aria-pressed='true'] { background: #fff; color: #18181b; }
 	button:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
 </style>

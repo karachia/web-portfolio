@@ -1,11 +1,14 @@
 <script lang="ts">
 	// The sentence proves itself: each underlined word shows a matching image beside it.
+	import { musicShot } from '$lib/photoTone';
+
 	export let reveal = true;
 
 	type Word = 'music' | 'art' | 'software' | 'intersect';
 	const images = ['music', 'art', 'software'] as const;
 	const ensembles = ['Memphis Symphony Orchestra', 'Bergamot Quartet', 'Salastina'];
-	let active: Word = 'music';
+	let active: Word = 'intersect';
+	$: file = { music: `music-${$musicShot}`, art: 'art', software: 'software' };
 
 	const hover = (word: Word) => (e: PointerEvent) => {
 		if (e.pointerType === 'mouse') active = word;
@@ -16,7 +19,7 @@
 	{#if reveal}
 		<div class="pictures" class:all={active === 'intersect'} aria-hidden="true">
 			{#each images as name}
-				<img class={name} class:on={active === name || active === 'intersect'} src={`/assets/home/intro-${name}.webp`} alt="" />
+				<img class={`${name} shot-${$musicShot}`} class:on={active === name || active === 'intersect'} src={`/assets/home/intro-${file[name]}.webp`} alt="" />
 			{/each}
 		</div>
 	{/if}
@@ -63,14 +66,17 @@
 	.pictures img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; filter: brightness(0.78); transition: opacity 0.7s ease; }
 	.pictures .on { opacity: 1; }
 	.pictures .music { object-position: 50% 45%; }
+	.pictures .music.shot-2 { object-position: 50% 60%; }
+	.pictures .music.shot-3 { object-position: 100% 50%; }
 	.pictures .art { object-position: 50% 42%; }
 	.pictures .software { object-position: 50% 30%; }
-	/* "intersect": three slanted slices side by side */
-	.all .music { clip-path: polygon(0 0, 47% 0, 35% 100%, 0 100%); }
-	.all .art { clip-path: polygon(47.5% 0, 74% 0, 62% 100%, 35.5% 100%); }
-	.all .software { left: 33%; clip-path: polygon(41.5% 0, 100% 0, 100% 100%, 29.5% 100%); }
+	/* "intersect": three slanted slices side by side. The first is widest, as the sentence covers part of it. */
+	.pictures.all { --m: linear-gradient(to right, transparent, #0003 20%, #0009 38%, #000 52%), linear-gradient(transparent, #000 16%, #000 80%, transparent); }
+	.all .music { clip-path: polygon(0 0, 55% 0, 43% 100%, 0 100%); }
+	.all .music.shot-3 { object-position: 0 50%; }
+	.all .art { left: 9%; clip-path: polygon(46.5% 0, 68% 0, 56% 100%, 34.5% 100%); }
+	.all .software { left: 38%; clip-path: polygon(39.5% 0, 100% 0, 100% 100%, 27.5% 100%); }
 
-	/* As wide as the ensemble names, so the line above them matches. */
 	.heard { width: fit-content; max-width: 100%; }
 	.heard::before { content: ''; display: block; height: 1px; margin-bottom: 1.75rem; background: linear-gradient(to right, transparent, #ffffff80 22%, #ffffff80 78%, transparent); }
 	.heard p { font-size: 0.95rem; color: #a5a3a8; }
@@ -80,7 +86,8 @@
 	@media (max-width: 800px) {
 		.reveal { min-height: 0; padding-top: 74vw; }
 		.pictures { --m: linear-gradient(transparent, #000 18%, #000 60%, transparent); inset: 0 0 auto; width: 100%; height: 92vw; -webkit-mask-composite: source-over; mask-composite: add; }
-		.pictures .music { object-position: 50% 95%; }
+		.pictures.all { --m: linear-gradient(transparent, #000 18%, #000 60%, transparent); }
+		.pictures .music, .pictures .music.shot-2 { object-position: 50% 95%; }
 		.sentence { max-width: none; }
 		.links { gap: 0.6rem; }
 		.links a { padding-inline: 1.25rem; }
