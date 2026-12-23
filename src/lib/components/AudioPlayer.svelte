@@ -63,8 +63,8 @@
 	.top { display: flex; align-items: center; gap: 1.1rem; }
 	.title { font-size: 1.15rem; font-weight: 400; line-height: 1.35; }
 	.subtitle { font-style: italic; color: #cfcdca; line-height: 1.45; }
-	button { flex: none; display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 50%; background: var(--fill); box-shadow: inset 0 0 0 1px #ffffff2e; color: #fff; cursor: pointer; outline: none; transition: transform 0.2s ease-out; }
-	button:hover { background: var(--fill-hover); transform: scale(1.05); }
+	button { flex: none; display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 50%; background: var(--fill); box-shadow: var(--edge); color: #fff; cursor: pointer; outline: none; transition: transform 0.2s ease-out, background-position 0.6s ease-out; }
+	button:hover { transform: scale(1.05); }
 	button:focus-visible, a:focus-visible { background: #fff; color: #0b0b0d; }
 	button svg { width: 1.4rem; fill: currentColor; }
 	.time { display: flex; align-items: center; gap: 0.9rem; font-size: 0.9rem; font-variant-numeric: tabular-nums; color: #cfcdca; }
@@ -77,8 +77,7 @@
 	.about { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.9rem 2rem; line-height: 1.6; color: #dddbd8; }
 	.about p { flex: 1 1 18rem; max-width: 38rem; }
 	.short { display: none; }
-	a { display: inline-flex; align-items: center; min-height: 2.5rem; padding: 0 1.15rem; border-radius: 999px; background: var(--fill); box-shadow: inset 0 0 0 1px #ffffff2e; color: #fff; font-weight: 500; white-space: nowrap; outline: none; }
-	a:hover { background: var(--fill-hover); }
+	a { display: inline-flex; align-items: center; min-height: 2.5rem; padding: 0 1.15rem; border-radius: 999px; background: var(--fill); box-shadow: var(--edge); color: #fff; font-weight: 500; white-space: nowrap; outline: none; transition: background-position 0.6s ease-out; }
 	.player > .legal { grid-column: 1 / -1; font-size: 0.9rem; line-height: 1.5; color: #b9b7bb; }
 	.legal :global(a) { color: #f4f3f1; text-decoration: underline; text-underline-offset: 0.2em; }
 	.legal :global(b) { font-weight: 500; }

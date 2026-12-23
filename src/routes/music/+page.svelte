@@ -411,7 +411,7 @@
 	.play { position: relative; z-index: 1; flex: none; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; color: var(--light); box-shadow: inset 0 0 0 1.25px color-mix(in srgb, var(--light) 70%, transparent); transition: background 0.2s, color 0.2s, transform 0.2s; }
 	.play::before { content: ''; position: absolute; inset: -0.5rem; }
 	.play svg { width: 0.8rem; fill: currentColor; }
-	.play:hover { background: var(--fill-hover); transform: scale(1.12); }
+	.play:hover { transform: scale(1.12); }
 	.year, .length { font-variant-numeric: tabular-nums; color: #cfcdca; white-space: nowrap; }
 	/* Pointing at a line lets the others step back, and its own takes on its light. */
 	@media (hover: hover) {

@@ -43,8 +43,7 @@
 	.name { flex: 1; min-width: 0; line-height: 1.4; }
 	.name b { display: block; font-weight: 500; }
 	.quiet { padding: 0.6rem 0; text-decoration: underline; text-decoration-color: #ffffff4d; text-underline-offset: 0.3em; }
-	.buy { display: grid; place-items: center; min-width: 7.25rem; min-height: 2.75rem; padding: 0 1.2rem; border-radius: 999px; background: var(--fill); box-shadow: inset 0 0 0 1px #ffffff2e; color: #fff; font-weight: 500; }
-	.buy:hover { background: var(--fill-hover); }
+	.buy { display: grid; place-items: center; min-width: 7.25rem; min-height: 2.75rem; padding: 0 1.2rem; border-radius: 999px; background: var(--fill); box-shadow: var(--edge); color: #fff; font-weight: 500; transition: background-position 0.6s ease-out; }
 	.ask { background: none; box-shadow: inset 0 0 0 1px #ffffff4d; }
 	a { outline: none; }
 	.buy:focus-visible { background: #fff; color: #0b0b0d; }

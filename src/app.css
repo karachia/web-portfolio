@@ -23,8 +23,14 @@ body {
 @tailwind components;
 @tailwind utilities;
 
-/* Dark theme: the fill of buttons and selected tabs, a deep and muted version of the nearest spotlight color. */
+/* Dark theme: the fill of buttons and selected tabs, in the nearest spotlight color. It runs from bright to deep, with a soft
+   shine on top and a streak of light that slides across on hover. White text needs the brightest part to stay below 56%. */
 a, button {
-  --fill: linear-gradient(color-mix(in srgb, var(--light, #a5a3a8) 46%, #1a191d), color-mix(in srgb, var(--light, #a5a3a8) 27%, #18171b));
-  --fill-hover: linear-gradient(color-mix(in srgb, var(--light, #a5a3a8) 56%, #1a191d), color-mix(in srgb, var(--light, #a5a3a8) 37%, #18171b));
+  --deep: #141317;
+  --fill:
+    linear-gradient(105deg, transparent 44%, #ffffff40 50%, transparent 56%) var(--streak, 100%) 0 / 320% 100% no-repeat,
+    radial-gradient(ellipse 75% 60% at 32% -12%, #ffffff30, transparent),
+    linear-gradient(115deg, color-mix(in srgb, var(--light, #a5a3a8) 55%, var(--deep)), color-mix(in srgb, var(--light, #a5a3a8) 40%, var(--deep)) 45%, color-mix(in srgb, var(--light, #a5a3a8) 20%, var(--deep)));
+  --edge: inset 0 1px 0 #ffffff52, inset 0 0 0 1px color-mix(in srgb, var(--light, #a5a3a8) 50%, #ffffff1a);
 }
+a:hover, button:hover { --streak: 0%; }

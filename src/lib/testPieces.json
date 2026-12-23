@@ -33,6 +33,7 @@
 			"https://www.youtube.com/embed/j8Gl8GBnBWI?si=jMhezp8BxJLLg0K-",
 			"https://www.youtube.com/embed/_nDSGgHhAjY?si=nMPSyhvSJ957PaGi"
 		],
+		"recordingTitles": { "videos": ["Performance", "Score video"], "spotify": "Full album", "file": "Excerpt" },
 		"recordings": {
 			"preview": "https://open.spotify.com/embed/album/5kzwUV5Y6SU1jthWJ2Pdkq?utm",
 			"previewWidth": "100%",

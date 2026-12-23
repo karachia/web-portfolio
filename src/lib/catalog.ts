@@ -56,7 +56,15 @@ export const matches = (text: string, query: string) =>
 		.filter(Boolean)
 		.every((word) => text.includes(` ${word.length > 3 ? word.replace(/s$/, '') : word}`));
 
-export type Source = { label: string; kind: 'video' | 'soundcloud' | 'album' | 'file'; url: string; height?: number; recording?: any };
+/** `label` is for tabs. `name`, `site` and `picture` are for the list on a piece's page. */
+export type Source = { label: string; name: string; site: string; picture?: string; kind: 'video' | 'soundcloud' | 'album' | 'file'; url: string; height?: number; recording?: any };
+
+/** A video by its address, named by "recordingTitles" in music.json. The picture is a still from the middle of it. */
+function video(piece: any, url: string, i: number, count: number, plain: string): Source {
+	const id = url.match(/youtube\.com\/embed\/([\w-]+)/)?.[1];
+	const name = piece.recordingTitles?.videos?.[i] ?? (count > 1 ? `${plain} ${i + 1}` : plain);
+	return { label: name, name, site: id ? 'YouTube' : '', picture: id && `https://i.ytimg.com/vi/${id}/mq2.jpg`, kind: 'video', url };
+}
 
 /** Everything playable for a piece, videos first. */
 export function sources(piece: any, autoplay = true): Source[] {
@@ -67,11 +75,12 @@ export function sources(piece: any, autoplay = true): Source[] {
 	};
 	// "player": "audio" in music.json keeps a piece's videos out of this player, for a video that isn't of the piece itself.
 	const videos = piece.player === 'audio' ? [] : list(piece.videos);
-	const found: Source[] = videos.map((url, i) => ({ label: videos.length > 1 ? `Video ${i + 1}` : 'Video', kind: 'video', url: autoplay ? withParams(url, { autoplay: '1' }) : url }));
+	const found = videos.map((url, i) => ({ ...video(piece, url, i, videos.length, 'Video'), url: autoplay ? withParams(url, { autoplay: '1' }) : url }));
+	const named = (key: string) => piece.recordingTitles?.[key] ?? 'Audio recording';
 	const audio: Source[] = [];
-	if (piece.recordings?.preview) audio.push({ label: 'Spotify', kind: 'album', url: withParams(piece.recordings.preview, { theme: '0' }), height: piece.recordings.preview.includes('/track/') ? 152 : 380 });
-	if (piece.customRecording?.url) audio.push({ label: 'Recording', kind: 'file', url: piece.customRecording.url, recording: piece.customRecording });
-	if (piece.soundcloud?.url) audio.push({ label: 'SoundCloud', kind: 'soundcloud', url: withParams(piece.soundcloud.url, { auto_play: String(autoplay), show_artwork: 'false', color: lights[piece.category] ?? '#ff5500' }), height: piece.soundcloud.height });
+	if (piece.recordings?.preview) audio.push({ label: 'Spotify', name: named('spotify'), site: 'Spotify', kind: 'album', url: withParams(piece.recordings.preview, { theme: '0' }), height: piece.recordings.preview.includes('/track/') ? 152 : 380 });
+	if (piece.customRecording?.url) audio.push({ label: 'Recording', name: named('file'), site: '', kind: 'file', url: piece.customRecording.url, recording: piece.customRecording });
+	if (piece.soundcloud?.url) audio.push({ label: 'SoundCloud', name: named('soundcloud'), site: 'SoundCloud', kind: 'soundcloud', url: withParams(piece.soundcloud.url, { auto_play: String(autoplay), show_artwork: 'false', color: lights[piece.category] ?? '#ff5500' }), height: piece.soundcloud.height });
 	// One audio source is simply "Audio"; several go by where they come from.
 	if (audio.length === 1) audio[0].label = 'Audio';
 	return [...found, ...audio];
@@ -81,8 +90,17 @@ export function sources(piece: any, autoplay = true): Source[] {
 export function pageSources(piece: any): Source[] {
 	const own = sources(piece, false);
 	if (piece.player !== 'audio') return own;
-	return [...own, ...list(piece.videos).map((url, i, all): Source => ({ label: all.length > 1 ? `Film ${i + 1}` : 'Film', kind: 'video', url }))];
+	return [...own, ...list(piece.videos).map((url, i, all) => video(piece, url, i, all.length, 'Film'))];
 }
+
+/** Two colors that stand out against each category's light, for the gradient of its headings. */
+export const accents: Record<string, [string, string]> = {
+	'Large Ensemble': ['#d3b8ff', '#7fb4ff'],
+	Chamber: ['#ffd76a', '#ff9a4a'],
+	Solo: ['#ffc08a', '#ff7f96'],
+	Vocal: ['#8ff0d4', '#5cb8ff'],
+	'Open Instrumentation': ['#ffe07a', '#ff9f6b']
+};
 
 /** Each category's stage light. */
 export const lights: Record<string, string> = {

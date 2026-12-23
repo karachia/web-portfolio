@@ -50,6 +50,7 @@
 		"cover": "/assets/home/cover-saharnaz.webp",
 		"coverRound": "/assets/music/saharnaz_small.png",
 		"videos": ["https://www.youtube.com/embed/rPqLWNCM4f8?si=6WE_wVR31GzTmuvD"],
+		"recordingTitles": { "videos": ["Performance"] },
 		"length": {
 			"min": 9,
 			"max": 10.5
@@ -189,6 +190,7 @@
 		"date": "2025-05-12",
 		"detailed_instrumentation": "2 Violins, Viola, Cello",
 		"videos": ["https://www.youtube.com/embed/OSNETvVimig?si=Ss4tCKblQ1LB_0D2"],
+		"recordingTitles": { "videos": ["Score video"] },
 		"soundcloud": {
 			"url": "https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/2162692143&color=%23000000",
 			"width": "100%",
@@ -368,6 +370,7 @@
 		"subcategory": "Quartet",
 		"detailed_instrumentation": "Violin, French Horn in F, Piano, Percussion",
 		"videos": ["https://www.youtube.com/embed/s0oUMY2HJh0?si=_-zSLvokxsQi6n88"],
+		"recordingTitles": { "videos": ["Performance"] },
 		"tags": [],
 		"length": {
 			"min": 6,
@@ -526,6 +529,7 @@
 		"thumb": "/assets/music/thumbs/whirlingdancefilm.webp",
 		"soundcloud": "",
 		"videos": ["https://www.youtube.com/embed/zbDhZ-TRa4A?si=H6nahyWuZ7YQCtdp"],
+		"recordingTitles": { "videos": ["Dance film"] },
 		"recordings": [],
 		"otherVersions": [
 			"whirlingOnward"
@@ -551,6 +555,7 @@
 		"cover": "/assets/home/whirling.webp",
 		"soundcloud": "",
 		"videos": ["https://www.youtube.com/embed/zbDhZ-TRa4A?si=H6nahyWuZ7YQCtdp"],
+		"recordingTitles": { "videos": ["Dance film"], "spotify": "Full album" },
 		"recordings": {
 			"preview": "https://open.spotify.com/embed/album/5kzwUV5Y6SU1jthWJ2Pdkq?utm",
 			"previewWidth": "100%",
@@ -602,6 +607,7 @@
 		"cover": "/assets/home/cover-carolyn.webp",
 		"soundcloud": "",
 		"videos": ["https://www.youtube.com/embed/j8Gl8GBnBWI?si=jMhezp8BxJLLg0K-", "https://www.youtube.com/embed/_nDSGgHhAjY?si=nMPSyhvSJ957PaGi"],
+		"recordingTitles": { "videos": ["Performance", "Score video"] },
 		"recordings": {
 			"preview": "https://open.spotify.com/embed/track/3msZZf2N0fzpsr7alLwvwj?utm_source=generator",
 			"previewWidth": "100%",
@@ -679,6 +685,7 @@
 		"image": "",
 		"soundcloud": "",
 		"videos": ["https://www.youtube.com/embed/piN8LccY_iI?si=gNnU8O-8hGwZ65VA"],
+		"recordingTitles": { "videos": ["Performance"] },
 		"recordings": [],
 		"movements": [
 			{
@@ -748,6 +755,7 @@
 		"detailed_instrumentation": "",
 		"soundcloud": "",
 		"videos": ["https://www.youtube.com/embed/xsoLlCgB1rk?si=vmc1JqRktdy0x986"],
+		"recordingTitles": { "videos": ["Performance"] },
 		"image": "/assets/music/persistence_medium.png",
 		"thumb": "/assets/music/thumbs/persistence.webp",
 		"cover": "/assets/home/cover-persistence.webp",

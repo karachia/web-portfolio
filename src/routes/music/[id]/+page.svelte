@@ -1,14 +1,15 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import { afterNavigate } from '$app/navigation';
 	import { page } from '$app/stores';
 	import Chevron from '$lib/components/Chevron.svelte';
 	import CinematicFooter from '$lib/components/CinematicFooter.svelte';
 	import DesignSwitch from '$lib/components/DesignSwitch.svelte';
 	import PhotoWall from '$lib/components/PhotoWall.svelte';
+	import RecordingList from '$lib/components/RecordingList.svelte';
 	import RecordingPlayer from '$lib/components/RecordingPlayer.svelte';
 	import ScoreDialog from '$lib/components/ScoreDialog.svelte';
-	import { baseTitle, cost, duration, forces, lights, pageSources, scoreLink, years, type Source } from '$lib/catalog';
+	import { accents, baseTitle, cost, duration, forces, lights, pageSources, scoreLink, years, type Source } from '$lib/catalog';
 	import { coverOf, loadMusic, splitTitle } from '$lib/homeData';
 
 	const services = { spotify: ['Spotify', 'spotify'], appleMusic: ['Apple Music', 'apple-music'], youtubeMusic: ['YouTube Music', 'youtube-music'], amazonMusic: ['Amazon Music', 'amazon-music'], soundcloud: ['SoundCloud', 'soundcloud'] };
@@ -29,9 +30,17 @@
 	$: title = piece ? splitTitle(baseTitle(piece)) : { latin: '', persian: '' };
 	$: written = !piece ? '' : /^Dance Film:/i.test(piece.title) ? 'Dance film' : piece.for ? `for ${piece.for}` : '';
 	$: light = lights[piece?.category] ?? '#f4f3f1';
+	$: accent = accents[piece?.category] ?? ['#f4f3f1', '#cfcdca'];
 	$: options = piece ? pageSources(piece) : [];
 	let current: Source | undefined;
 	$: current = options[0];
+	/** Players differ in height, so the page scrolls along to keep the pressed button in place. */
+	async function choose(option: Source, button: HTMLElement) {
+		const before = button.getBoundingClientRect().top;
+		current = option;
+		await tick();
+		scrollBy({ top: button.getBoundingClientRect().top - before, behavior: 'instant' });
+	}
 	$: streaming = Object.entries(services).filter(([key]) => piece?.recordings?.[key]);
 	$: scores = piece?.score?.scoreOptions ?? [];
 	$: preview = scores.find((s: any) => s.preview)?.preview;
@@ -103,7 +112,7 @@
 	{/if}
 </svelte:head>
 
-<div class="page" style={`--light:${light}`}>
+<div class="page" style={`--light:${light};--accent:${accent[0]};--accent-2:${accent[1]}`}>
 	{#if piece}
 		{#key piece.id}
 			<div class="lamp" aria-hidden="true"><i><b></b></i></div>
@@ -140,14 +149,12 @@
 				<section aria-labelledby="recordings">
 					<div class="heading">
 						<h2 id="recordings">{options.some((o) => o.kind === 'video') ? (options.some((o) => o.kind !== 'video') ? 'Watch and listen' : 'Watch') : 'Listen'}</h2>
-						{#if options.length > 1}
-							<div class="tabs" class:many={options.length > 3} role="group" aria-label="Recording">
-								{#each options as o}<button type="button" aria-pressed={o === current} on:click={() => (current = o)}>{o.label}</button>{/each}
-							</div>
-						{/if}
 					</div>
-					<div class="player" class:framed={current.kind === 'video'}>
-						{#key current}<RecordingPlayer {piece} title={title.latin} source={current} />{/key}
+					<div class="stage" class:several={options.length > 1}>
+						<div class="player" class:framed={current.kind === 'video'}>
+							{#key current}<RecordingPlayer {piece} title={title.latin} source={current} />{/key}
+						</div>
+						{#if options.length > 1}<RecordingList {options} {current} {choose} cover={piece.thumb ?? (piece.image && coverOf(piece))} />{/if}
 					</div>
 					{#if streaming.length}
 						<p class="streaming"><span class="dim">Also on</span>{#each streaming as [key, [name, icon]]}<a href={piece.recordings[key]} target="_blank" rel="noopener"><img src={`/assets/mono/${icon}.svg`} alt="" /><span>{name}</span></a>{/each}</p>
@@ -162,18 +169,6 @@
 
 			{#if note || movements.length || instruments}
 				<section class="about" class:both={note && (movements.length || instruments)}>
-					{#if note}
-						<div>
-							<div class="title">
-								<h2>Program note</h2>
-								<button type="button" class="copy" aria-label="Copy the program note" title="Copy the program note" on:click={copyNote}>
-									<svg viewBox="0 0 20 20" aria-hidden="true">{#if copied === 'Copied'}<path d="m4 10.5 4 4 8-9" />{:else}<rect x="7" y="7" width="9.5" height="9.5" rx="2" /><path d="M13 7V5.5a2 2 0 0 0-2-2H5.5a2 2 0 0 0-2 2V11a2 2 0 0 0 2 2H7" />{/if}</svg>
-								</button>
-								<span class="copied" role="status">{copied}</span>
-							</div>
-							<div class="note" bind:this={noteBox}>{@html note}</div>
-						</div>
-					{/if}
 					{#if movements.length || instruments}
 						<div class="details">
 							{#if instruments}
@@ -188,6 +183,18 @@
 									<ol>{#each movements as m}<li><span>{m.name}</span><span class="dim">{m.length}</span></li>{/each}</ol>
 								</div>
 							{/if}
+						</div>
+					{/if}
+					{#if note}
+						<div class="program">
+							<div class="title">
+								<h2>Program note</h2>
+								<span class="copied" role="status">{copied}</span>
+								<button type="button" class="copy" aria-label="Copy the program note" title="Copy the program note" on:click={copyNote}>
+									<svg viewBox="0 0 20 20" aria-hidden="true">{#if copied === 'Copied'}<path d="m4 10.5 4 4 8-9" />{:else}<rect x="7" y="7" width="9.5" height="9.5" rx="2" /><path d="M13 7V5.5a2 2 0 0 0-2-2H5.5a2 2 0 0 0-2 2V11a2 2 0 0 0 2 2H7" />{/if}</svg>
+								</button>
+							</div>
+							<div class="note" bind:this={noteBox}>{@html note}</div>
 						</div>
 					{/if}
 				</section>
@@ -252,7 +259,9 @@
 	.page > :global(*) { position: relative; }
 	a:focus-visible, button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 4px; }
 	h1 { font-size: clamp(2.5rem, 6.2vw, 5rem); font-weight: 200; line-height: 1.05; letter-spacing: -0.03em; text-wrap: balance; }
-	h2 { font-size: clamp(1.5rem, 2.6vw, 2rem); font-weight: 300; letter-spacing: -0.02em; line-height: 1.2; color: var(--light); }
+	h2 { font-size: clamp(1.5rem, 2.6vw, 2rem); font-weight: 300; letter-spacing: -0.02em; line-height: 1.2; }
+	/* Headings run between two colors that contrast with the spotlight. The padding keeps tails like "g" from being cut. */
+	h2, .story :global(h2) { width: fit-content; padding-bottom: 0.12em; background: linear-gradient(95deg, var(--accent), var(--accent-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 	.dim, .small { color: var(--dim); }
 	.persian { display: inline-block; margin-left: 0.4em; font-size: 0.6em; color: var(--dim); letter-spacing: 0; }
 
@@ -284,16 +293,14 @@
 	.price { margin-left: 0.75rem; padding-left: 0.75rem; border-left: 1px solid #ffffff40; }
 	.quiet { padding: 0.6rem 0; text-decoration: underline; text-decoration-color: #ffffff4d; text-underline-offset: 0.3em; }
 	.quiet:hover { text-decoration-color: var(--light); }
-	.pill { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: 0 1.4rem; border-radius: 999px; background: var(--fill); box-shadow: inset 0 0 0 1px #ffffff2e, 0 0.5rem 1.5rem #0006; color: #fff; font-weight: 500; white-space: nowrap; cursor: pointer; }
-	.pill:hover { background: var(--fill-hover); }
+	.pill { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: 0 1.4rem; border-radius: 999px; background: var(--fill); box-shadow: var(--edge), 0 0.5rem 1.5rem #0006; color: #fff; font-weight: 500; white-space: nowrap; cursor: pointer; transition: background-position 0.6s ease-out; }
 	.small { margin-top: 0.9rem; font-size: 0.9rem; line-height: 1.5; }
 
 	section { margin-top: clamp(4rem, 8vw, 6.5rem); }
-	.heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.9rem 1.5rem; margin-bottom: 1.25rem; }
-	.tabs { display: flex; max-width: 100%; overflow-x: auto; scrollbar-width: none; padding: 0.2rem; border-radius: 999px; background: rgb(20 20 23 / 0.7); box-shadow: inset 0 0 0 1px #ffffff33; }
-	.tabs button { min-height: 2.35rem; padding: 0 1.05rem; border-radius: 999px; color: #cfcdca; font-weight: 400; white-space: nowrap; cursor: pointer; transition: background 0.2s, color 0.2s; }
-	.tabs button:hover { color: #fff; }
-	.tabs [aria-pressed='true'], .tabs [aria-pressed='true']:hover { background: var(--fill); box-shadow: inset 0 0 0 1px #ffffff2e; color: #fff; font-weight: 500; }
+	.heading { margin-bottom: 1.1rem; }
+	.stage { display: grid; gap: 1.25rem; align-items: start; }
+	.several { grid-template-columns: minmax(0, 1fr) minmax(0, 20rem); }
+	.stage > .player { min-width: 0; }
 	.player { --player-pad: 0; --album-width: 100%; }
 	.soon { margin-top: 0.75rem; }
 	.framed { overflow: hidden; border-radius: 0.75rem; box-shadow: 0 0 0 1px #ffffff1c, 0 -1rem 6rem -2rem color-mix(in srgb, var(--light) 28%, transparent); }
@@ -304,20 +311,20 @@
 	.streaming a:hover img { transform: scale(1.1); }
 
 	.both { display: grid; grid-template-columns: minmax(0, 40rem) minmax(0, 1fr); gap: 3rem clamp(3rem, 8vw, 7rem); }
-	.title { display: flex; align-items: center; gap: 0.35rem; }
+	.title { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; max-width: 40rem; }
 	.title h2 { white-space: nowrap; }
-	.copy { flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin: -0.4rem 0; border-radius: 50%; color: #cfcdca; cursor: pointer; transition: background 0.2s, color 0.2s; }
-	.copy:hover { background: #ffffff1a; color: #fff; }
+	.copy { flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin: -0.4rem -0.75rem -0.4rem 0; border-radius: 50%; color: var(--accent-2); cursor: pointer; transition: background 0.2s, color 0.2s; }
+	.copy:hover { background: #ffffff1a; color: var(--accent); }
 	.copy svg { width: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
-	.copied { font-size: 0.95rem; line-height: 1.3; color: #dddbd8; }
+	.copied { flex: 1; font-size: 0.95rem; line-height: 1.3; text-align: right; color: #dddbd8; }
+	.both .details { grid-column: 2; grid-row: 1; }
+	.both .program { grid-column: 1; grid-row: 1; }
 	.note { max-width: 40rem; margin-top: 1.25rem; font-size: 1.1rem; line-height: 1.75; color: #dddbd8; white-space: pre-line; overflow-wrap: break-word; }
 	.note :global(b), .note :global(strong) { font-weight: 600; color: #f4f3f1; }
 	.note :global([dir='rtl']) { line-height: 2; }
 	.note :global(a) { text-decoration: underline; }
 	.details { display: grid; align-content: start; gap: 2.5rem; max-width: 40rem; }
 	.both .details { padding-top: 0.45rem; }
-	/* Smaller headings carry a paler tint of the same color. */
-	.details h2, .story :global(h2) { color: color-mix(in srgb, var(--light) 60%, #f4f3f1); }
 	.details h2 { font-size: 1.25rem; font-weight: 400; letter-spacing: -0.01em; }
 	.details p { margin-top: 0.75rem; line-height: 1.65; color: #dddbd8; }
 	ol { margin-top: 0.5rem; }
@@ -332,8 +339,7 @@
 	.story :global(h2) { margin-bottom: 0.5rem; font-size: 1.25rem; font-weight: 400; }
 	.story :global(strong) { font-weight: 500; }
 	.story :global(i) { font-style: normal; }
-	.more { display: inline-flex; align-items: center; min-height: 2.5rem; margin-top: 1.1rem; padding: 0 1.15rem; border-radius: 999px; background: var(--fill); box-shadow: inset 0 0 0 1px #ffffff2e; color: #fff; font-weight: 500; line-height: 1.4; }
-	.more:hover { background: var(--fill-hover); }
+	.more { display: inline-flex; align-items: center; min-height: 2.5rem; margin-top: 1.1rem; padding: 0 1.15rem; border-radius: 999px; background: var(--fill); box-shadow: var(--edge); color: #fff; font-weight: 500; line-height: 1.4; transition: background-position 0.6s ease-out; }
 
 	.versions { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr)); gap: 0.75rem; margin-top: 1.25rem; }
 	/* A quiet tile, lit from one corner in the color of that version's category. */
@@ -355,12 +361,14 @@
 	.missing { padding-top: 12vh; }
 	.missing p { margin: 1rem 0 2rem; }
 
+	@media (max-width: 960px) { .several { grid-template-columns: minmax(0, 1fr); } }
 	@media (max-width: 800px) {
 		.page, .foot { --footer: calc(8.5rem + env(safe-area-inset-bottom)); }
 		.lamp i { width: 40rem; margin-left: -20rem; height: 46rem; filter: blur(36px); }
 		.pictured { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
 		.cover { grid-column: 1; width: 10rem; }
 		.both, .story { grid-template-columns: minmax(0, 1fr); }
+		.both .details, .both .program { grid-column: 1; grid-row: auto; }
 		.story img { max-width: 10rem; }
 		.note { font-size: 1.05rem; }
 	}
@@ -371,10 +379,6 @@
 		.streaming .dim { margin-right: 0.5rem; }
 		.streaming a { justify-content: center; width: 2.75rem; }
 		.streaming a span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-		.tabs { width: 100%; }
-		/* More tabs than fit slide sideways, fading at the edge. */
-		.many { padding-right: 2rem; -webkit-mask-image: linear-gradient(to left, transparent, #000 3rem); mask-image: linear-gradient(to left, transparent, #000 3rem); }
-		.tabs button { flex: 1 0 auto; padding: 0 0.8rem; }
 	}
-	@media (prefers-reduced-motion: reduce) { .lamp i, .lamp b { animation: none; } .related a:hover :is(img, .blank) { transform: none; } }
+	@media (prefers-reduced-motion: reduce) { .pill, .more { transition: none; } .lamp i, .lamp b { animation: none; } .related a:hover :is(img, .blank) { transform: none; } }
 </style>
