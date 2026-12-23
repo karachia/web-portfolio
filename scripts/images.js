@@ -5,7 +5,7 @@
  *   npm run images -- --all                      make everything again, for example after changing a size
  *   npm run images -- --add photo.jpg music orison   copy a picture into the originals as "orison", then make its versions
  *
- * Originals are in originals/<section>/<name>.<jpg, png, webp...>. That folder stays on your computer (git ignores it).
+ * Originals are in static/assets/originals/<section>/<name>.<jpg, png, webp...>. That folder stays on your computer (git ignores it).
  * The web versions go to static/images/<section>/<name>-<size>.webp. Sizes are in src/lib/imageSizes.js.
  *
  * Other programs can use it too: import { addImage, makeImages } from './scripts/images.js'
@@ -18,7 +18,7 @@ import sharp from 'sharp';
 import { imagePath, sections } from '../src/lib/imageSizes.js';
 
 const project = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const defaultFolder = path.join(project, 'originals');
+const defaultFolder = path.join(project, 'static/assets/originals');
 const pictures = /\.(jpe?g|png|webp|tiff?|avif)$/i;
 
 /** "I Hate & I Love.png" -> "i-hate-and-i-love" */
@@ -100,7 +100,7 @@ export async function makeAll({ folder = defaultFolder, all = false } = {}) {
 		const files = fs.readdirSync(from).filter((f) => pictures.test(f));
 		for (const f of files) {
 			const twin = files.find((other) => other !== f && nameOf(other) === nameOf(f));
-			if (twin) throw new Error(`originals/${section} has two pictures with the same name: ${f} and ${twin}. Keep one.`);
+			if (twin) throw new Error(`static/assets/originals/${section} has two pictures with the same name: ${f} and ${twin}. Keep one.`);
 			jobs.push([section, path.join(from, f)]);
 		}
 	}

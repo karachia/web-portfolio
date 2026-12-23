@@ -17,7 +17,7 @@ const categories = ['Large Ensemble', 'Chamber', 'Solo', 'Vocal', 'Open Instrume
 function checkImage(section, name, where) {
 	const sizes = name.endsWith('-small') ? sections[section].sizes.slice(-1) : sections[section].sizes;
 	if (sizes.every((size) => existsSync(join(process.cwd(), 'static', imagePath(section, name, size))))) return [];
-	return [`${where} has the picture "${name}", which isn't on the site yet. Put the original in originals/${section} and run: npm run images`];
+	return [`${where} has the picture "${name}", which isn't on the site yet. Put the original in static/assets/originals/${section} and run: npm run images`];
 }
 
 /** Mistakes in music.json that would leave something missing or broken on the site. */

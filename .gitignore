@@ -23,5 +23,5 @@ vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 
 # Full-size pictures, kept on this computer only. The site uses the light versions in static/images.
-/originals
+/static/assets/originals
 /discard

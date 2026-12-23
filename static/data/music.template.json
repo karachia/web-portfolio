@@ -13,7 +13,7 @@
 			"category": "Large Ensemble, Chamber, Solo, Vocal or Open Instrumentation. It sets the color of the lights.",
 			"length": "In decimal minutes (7.5 is 7 min 30 s). Give \"default\", or \"min\" and \"max\". The Music list shows the shorter one.",
 			"date, origional_date": "YYYY-MM-DD. With both, the year reads \"2017 / rev. 2026\".",
-			"image": "The name of the cover, without folder or ending: \"orison\". Put the original (square, 1200 x 1200 or larger) in originals/music and run \"npm run images\". White covers are dimmed a little by themselves.",
+			"image": "The name of the cover, without folder or ending: \"orison\". Put the original (square, 1200 x 1200 or larger) in static/assets/originals/music and run \"npm run images\". White covers are dimmed a little by themselves.",
 			"smallImage": "Optional: another picture for very small places (Explore and the strings on the home page), when the words on the cover get too tiny there. End its name in \"-small\".",
 			"videos": "\"title\" is its name in the list of recordings. \"url\" is the YouTube embed address. \"related\": true is for a video that is not a recording of the piece itself: it comes last, and stays out of the Music page's player.",
 			"recordings": "A release on streaming services. \"preview\" is the Spotify embed address. \"comingSoon\": true announces it before there are links. Any of the links can be left out. \"credit\" is a line under the player on the piece's page, such as who recorded it and for which album. It may contain HTML.",
