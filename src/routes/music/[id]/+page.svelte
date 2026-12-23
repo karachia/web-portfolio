@@ -163,7 +163,7 @@
 							<div class="under">
 								{#if piece.recordings?.credit}<p class="credit">{@html piece.recordings.credit}</p>{/if}
 								{#if streaming.length}
-									<p class="streaming"><span class="dim">Also on</span>{#each streaming as { name, icon, href }}<a {href} target="_blank" rel="noopener"><img src={`/assets/mono/${icon}.svg`} alt="" /><span>{name}</span></a>{/each}</p>
+									<p class="streaming">{#each streaming as { name, icon, href }}<a {href} target="_blank" rel="noopener"><img src={`/assets/mono/${icon}.svg`} alt="" /><span>{name}</span></a>{/each}</p>
 								{/if}
 							</div>
 						{/if}
@@ -417,8 +417,8 @@
 	@media (max-width: 480px) {
 		.related { grid-template-columns: 1fr 1fr; gap: 1.5rem 1rem; }
 		/* Logos alone fit on one line; their names stay for screen readers. */
-		.streaming { gap: 0.25rem; }
-		.streaming .dim { margin-right: 0.5rem; }
+		/* The first icon lines up with the text above it. */
+		.streaming { gap: 0.25rem; margin-left: -0.5rem; }
 		.streaming a { justify-content: center; width: 2.75rem; }
 		.streaming a span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 	}
