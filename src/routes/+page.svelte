@@ -44,7 +44,7 @@
 	let film: any = null;
 	let filmPlaying = false;
 
-	// PREVIEW ONLY: gold or white for the logo, play button and scrubber head.
+	// PREVIEW ONLY: gold or white for the play button and scrubber head.
 	let gold = localStorage.getItem('preview-gold') !== 'off';
 	function flip() {
 		gold = !gold;
@@ -305,9 +305,8 @@
 	input[type='range'] { flex: 1; min-width: 0; height: 1.5rem; appearance: none; background: linear-gradient(to right, #fff var(--p), #ffffff4d var(--p)) center / 100% 2px no-repeat; cursor: pointer; }
 	input[type='range']::-webkit-slider-thumb { appearance: none; width: 10px; height: 10px; border-radius: 50%; background: var(--head, #fff); }
 	input[type='range']::-moz-range-thumb { width: 10px; height: 10px; border: 0; border-radius: 50%; background: var(--head, #fff); }
-	/* A touch of gold, on the logo, the play button and the scrubber's head only. */
+	/* A touch of gold, on the play button and the scrubber's head only. */
 	.gold { --head: #e6c88d; }
-	.gold .mark img { filter: invert(1) brightness(0.82) sepia(0.7); }
 	.gold .player button { background: linear-gradient(140deg, #f5e4bb, #dfbd79); }
 
 	.button { padding: 0.8rem 1.5rem; border-radius: 999px; background: #f4f3f1; color: #0b0b0d; font-weight: 600; cursor: pointer; transition: background 0.2s; }
