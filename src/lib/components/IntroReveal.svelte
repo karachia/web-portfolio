@@ -62,10 +62,11 @@
 	.pictures { --m: linear-gradient(to right, transparent, #0003 24%, #0006 42%, #000 66%), linear-gradient(transparent, #000 16%, #000 80%, transparent); position: absolute; inset: 0 0 0 auto; width: 64%; -webkit-mask-image: var(--m); mask-image: var(--m); -webkit-mask-composite: source-in; mask-composite: intersect; }
 	.pictures img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; filter: brightness(0.78); transition: opacity 0.7s ease; }
 	.pictures .on { opacity: 1; }
+	.pictures .music { object-position: 50% 45%; }
 	.pictures .art { object-position: 50% 42%; }
 	.pictures .software { object-position: 50% 30%; }
 	/* "intersect": three slanted slices side by side */
-	.all .music { clip-path: polygon(0 0, 47% 0, 35% 100%, 0 100%); object-position: 30% 50%; }
+	.all .music { clip-path: polygon(0 0, 47% 0, 35% 100%, 0 100%); }
 	.all .art { clip-path: polygon(47.5% 0, 74% 0, 62% 100%, 35.5% 100%); }
 	.all .software { left: 33%; clip-path: polygon(41.5% 0, 100% 0, 100% 100%, 29.5% 100%); }
 
@@ -79,6 +80,7 @@
 	@media (max-width: 800px) {
 		.reveal { min-height: 0; padding-top: 74vw; }
 		.pictures { --m: linear-gradient(transparent, #000 18%, #000 60%, transparent); inset: 0 0 auto; width: 100%; height: 92vw; -webkit-mask-composite: source-over; mask-composite: add; }
+		.pictures .music { object-position: 50% 95%; }
 		.sentence { max-width: none; }
 		.links { gap: 0.6rem; }
 		.links a { padding-inline: 1.25rem; }
