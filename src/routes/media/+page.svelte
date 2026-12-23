@@ -13,9 +13,8 @@
 	let listen: any[] = [];
 	let state: 'loading' | 'ready' | 'failed' = 'loading';
 	let playing: any = null;
-	let album = false;
-	const play = (c: any, release = false) => ((album = release), (playing = c));
-
+	let start: '' | 'album' | 'audio' = '';
+	const play = (c: any, from: typeof start = '') => ((start = from), (playing = c));
 
 	const describe = (piece: any) => {
 		const options = sources(piece, false);
@@ -27,9 +26,9 @@
 			// A still from the middle of the video, in its largest size.
 			still: options.find((o) => o.picture)?.picture?.replace('mq2', 'maxres2'),
 			video: options.some((o) => o.kind === 'video'),
+			audio: options.some((o) => o.kind === 'soundcloud' || o.kind === 'file'),
 			// "Audio" on its own, as some of these are live and others aren't.
 			names: [...new Set(options.map((o) => (o.name === 'Audio recording' ? 'Audio' : o.name)))].filter((name) => name.toLowerCase() !== forces(piece).toLowerCase()).join(' · '),
-			count: options.length,
 			cover: coverOf(piece)
 		};
 	};
@@ -44,7 +43,8 @@
 			// The first one gets the large spot: the piece marked in music.json, or else the newest.
 			const hero = (c: any) => Number(!!c.piece.heroOnRecordingsPage);
 			watch = all.filter((c) => c.video).sort((a, b) => hero(b) - hero(a));
-			listen = all.filter((c) => c.count && !c.video && !releases.includes(c));
+			// Every audio recording, also of pieces with a video. Releases have theirs at the top already.
+			listen = all.filter((c) => c.audio && !releases.includes(c));
 			state = 'ready';
 		} catch {
 			state = 'failed';
@@ -78,7 +78,7 @@
 								</a>
 								<p class="soon">Coming soon</p>
 							{:else}
-								<button type="button" class="release" aria-haspopup="dialog" aria-label={`Play ${c.title.latin}, ${c.written}`} on:click={() => play(c, true)}>
+								<button type="button" class="release" aria-haspopup="dialog" aria-label={`Play ${c.title.latin}, ${c.written}`} on:click={() => play(c, 'album')}>
 									<span class="picture"><img src={c.cover} alt="" /><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13l10-6.5z" /></svg></span>
 									<span class="text"><strong>{c.title.latin}</strong><em>{c.written}</em></span>
 								</button>
@@ -115,7 +115,7 @@
 				<ul class="listen">
 					{#each listen as c (c.piece.id)}
 						<li style={`--light:${c.light}`}>
-							<button type="button" aria-haspopup="dialog" aria-label={`Play ${c.title.latin}, ${c.written}`} on:click={() => play(c)}>
+							<button type="button" aria-haspopup="dialog" aria-label={`Play ${c.title.latin}, ${c.written}`} on:click={() => play(c, 'audio')}>
 								<span class="picture" class:bare={!c.cover}>
 									{#if c.cover}<img src={c.cover} alt="" loading="lazy" />{/if}
 									<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13l10-6.5z" /></svg>
@@ -131,7 +131,7 @@
 	{/if}
 </StagePage>
 
-{#if playing}<PlayerModal {album} piece={playing.piece} light={playing.light} on:close={() => (playing = null)} />{/if}
+{#if playing}<PlayerModal {start} piece={playing.piece} light={playing.light} on:close={() => (playing = null)} />{/if}
 
 <style>
 	.lead { margin-top: 1rem; font-size: 1.15rem; color: #cfcdca; }

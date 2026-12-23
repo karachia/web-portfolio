@@ -9,14 +9,15 @@
 
 	export let piece: any;
 	export let light = '#f4f3f1';
-	/** Opens on the released album or single instead of the first video. */
-	export let album = false;
+	/** What it opens on: the released album or single, or the audio recording. Otherwise the first one, which is a video if there is any. */
+	export let start: '' | 'album' | 'audio' = '';
 
 	const options = sources(piece);
 	const title = splitTitle(piece.title).latin;
 	// A film isn't written "for" anything.
 	const written = line(piece);
-	let current = (album && options.find((o) => o.kind === 'album')) || options[0];
+	const wanted = { '': [], album: ['album'], audio: ['soundcloud', 'file'] }[start] as string[];
+	let current = options.find((o) => wanted.includes(o.kind)) ?? options[0];
 	// The streaming links belong to the release: they go under its player, or under any audio when it has none here.
 	const release = options.some((o) => o.kind === 'album') ? 'album' : '';
 	const linked = streamingLinks(piece).length > 0;
