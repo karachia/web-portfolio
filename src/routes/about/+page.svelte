@@ -31,7 +31,7 @@
 			out:fade
 		>
 			<img
-				src="/assets/about/about-1.png"
+				src="/assets/about/about-1.webp"
 				alt="Sina Karachiani portrait"
 				class="h-64 w-64 rounded-full border-4 border-white object-cover shadow-lg transition-transform duration-200 hover:scale-105"
 			/>

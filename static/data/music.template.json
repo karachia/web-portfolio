@@ -17,7 +17,7 @@
 		},
 		"date": "2025-07-12",
 		"detailed_instrumentation": "2 Violins, Viola, Cello",
-		"image": "/assets/music/whirlingonward.png",
+		"image": "/assets/music/whirlingonward.webp",
 		"soundcloud": {
 			"url": "https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/playlists/1251411223&color=%23282828",
 			"width": "100%",
@@ -41,7 +41,7 @@
 			"url": "https://static1.squarespace.com/static/62560d51a8c6693ad47609a9/t/68dac6d267df56156348e49b/1759168217170/Stranger+of+Kin+Excerpt+-+Short.mp3/original/Stranger+of+Kin+Excerpt+-+Short.mp3",
 			"title": "Stranger of Kin for Orchestra - Excerpt",
 			"subtitle": "Listen to the excerpt from the premiere performance by the Memphis Symphony Orchestra",
-			"image": "/assets/music/stranger_of_kin_medium.png",
+			"image": "/assets/music/stranger_of_kin_medium.webp",
 			"link": "https://memphissymphony.org/composer-hightlight",
 			"legalNote": "&#9432; This recording is hosted on and is embedded from <b><a href='https://memphissymphony.org/composer-hightlight'>memphissymphony.org</a></b>"
 		},
@@ -99,22 +99,22 @@
 				"bannerImage": "/assets/mso.webp",
 				"description": "<h2 class='mb-3'><strong>Memphis Symphony Orchestra</strong></h2>&nbsp<i>Stranger of Kin was premiered by the Memphis Symphony Orchestra under the baton of Kyle Dickson as part of the inaugural Memphis Composers Institute. This powerful work explores the complex emotions surrounding a loved one's struggle with Alzheimer's disease, mirroring the disorienting nature of memory loss in a cyclical structure. Read the full composer highlight on the Memphis Symphony Orchestra website.<i>",
 				"images": [
-					"/assets/memphisComposerInstitue/1.jpeg",
-					"/assets/memphisComposerInstitue/2.jpeg",
-					"/assets/memphisComposerInstitue/3.jpeg",
-					"/assets/memphisComposerInstitue/4.jpeg"
+					"/assets/memphisComposerInstitue/1.webp",
+					"/assets/memphisComposerInstitue/2.webp",
+					"/assets/memphisComposerInstitue/3.webp",
+					"/assets/memphisComposerInstitue/4.webp"
 				]
 			},
 			{
 				"link": "https://waldenschool.org/reflections-on-the-2025-memphis-composers-institute/",
 				"linkText": "Read the Full Article",
-				"bannerImage": "/assets/memphisComposerInstitue/walden.jpg",
+				"bannerImage": "/assets/memphisComposerInstitue/walden.webp",
 				"description": "<h2 class='mb-3'><strong>Memphis Composers Institue</strong></h2>&nbsp<i>Stranger of Kin for Orchestra was selected for the inagural 2025 Memphis Composers Institue, a collaborative effort between the Memphis Symphony Orchestra, the Walden School, and University of Memphis to support and nurture the next generation of composers. The piece was rehearsed and premiered by the Memphis Symphony Orchestra under the baton of Kyle Dickson in February 2025, along with the works of two other selected composers and D.J. Sparr. Read the full article on the highlights from this opportunity on the Walden School website, written by the composer D.J. Sparr.<i>",
 				"images": [
-					"/assets/memphisComposerInstitue/5.jpeg",
-					"/assets/memphisComposerInstitue/6.jpeg",
-					"/assets/memphisComposerInstitue/7.jpeg",
-					"/assets/memphisComposerInstitue/8.jpeg"
+					"/assets/memphisComposerInstitue/5.webp",
+					"/assets/memphisComposerInstitue/6.webp",
+					"/assets/memphisComposerInstitue/7.webp",
+					"/assets/memphisComposerInstitue/8.webp"
 				]
 			}
 		]
@@ -175,7 +175,7 @@
 		},
 		"date": "2025-07-12",
 		"detailed_instrumentation": "2 Violins, Viola, Cello",
-		"image": "/assets/music/whirlingonward_large.png",
+		"image": "/assets/music/whirlingonward_large.webp",
 		"soundcloud": {
 			"url": "https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/playlists/1251411223&color=%23282828",
 			"width": "100%",

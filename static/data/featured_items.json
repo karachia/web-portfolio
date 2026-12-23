@@ -2,13 +2,13 @@
     {
         "title": "Saharnaz for Viola & Piano",
         "description": "Video Recording and score now available.",
-        "image": "/assets/music/saharnaz_small.png",
+        "image": "/assets/music/saharnaz_small.webp",
         "link": "music/saharnazforviolaandpiano"
     },
     {
         "title": "For Ava for Double Bass & Piano",
         "description": "Recording and score now available.",
-        "image": "/assets/music/bass_clef_small.png",
+        "image": "/assets/music/bass_clef_small.webp",
         "link": "music/ForAva"
     },
     {
@@ -20,31 +20,31 @@
     {
         "title": "Orison for String Quartet",
         "description": "Score Video, Recording, and score now available.",
-        "image": "/assets/music/orison_small.png",
+        "image": "/assets/music/orison_small.webp",
         "link": "music/orisonForStringQuartet"
     },
     {
         "title": "Highlight: Stranger of Kin for Orchestra",
         "description": "A deeply personal reflection on Alzheimer's disease and memory loss (audio excerpt available).",
-        "image": "/assets/music/stranger_of_kin_small.png",
+        "image": "/assets/music/stranger_of_kin_small.webp",
         "link": "music/StrangerOfKinForOrchestra"
     },
     {
         "title": "Whirling Onward for Orchestra",
         "description": "Recording is available on streaming services. Dance Film is available on YouTube.",
-        "image": "/assets/music/whirlingonward_small.png",
+        "image": "/assets/music/whirlingonward_small.webp",
         "link": "music/whirlingOnward"
     },
     {
         "title": "Carolyn for Solo Piano",
         "description": "Recording on streaming platforms and score is now available.",
-        "image": "/assets/music/carolyn_small.png",
+        "image": "/assets/music/carolyn_small.webp",
         "link": "music/carolyn"
     },
     {
         "title": "Persistence of Memory for Solo Piano",
         "description": "Recording and score is now available.",
-        "image": "/assets/music/persistence_small.png",
+        "image": "/assets/music/persistence_small.webp",
         "link": "music/persistenceOfMemory"
     }
 ]

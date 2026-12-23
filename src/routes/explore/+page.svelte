@@ -59,7 +59,7 @@
     <!-- Hero Section -->
     <div class="flex flex-col items-center justify-center mt-8 mb-10">
       <img
-        src="/assets/SK_Brand.png"
+        src="/assets/SK_Brand.webp"
         alt="Sina Karachiani Logo"
         class="w-15 h-auto rounded-full drop-shadow mb-3"
       />
@@ -95,19 +95,19 @@
       <ExploreLink
         title='Saharnaz (سحرناز) recording on YouTube'
         href="https://youtu.be/rPqLWNCM4f8?list=RDrPqLWNCM4f8"
-        image="/assets/music/saharnaz_small.png"
+        image="/assets/music/saharnaz_small.webp"
       />
 
       <ExploreLink
         title='Dance Film for "Whirling Onward..."'
         href="https://youtu.be/zbDhZ-TRa4A?si=Sn_GGlWxl2Mrsm91"
-        image="/assets/music/whirlingdancefilm.png"
+        image="/assets/music/whirlingdancefilm.webp"
       />
 
       <ExploreLink
         title='Score Video for "Orison" for String Quartet'
         href="https://www.youtube.com/watch?v=OSNETvVimig"
-        image="/assets/music/orison_small.png"
+        image="/assets/music/orison_small.webp"
       />
 
       <ExploreLink
@@ -121,7 +121,7 @@
         modalContent={MusicStreamingLinks}
         modalProps={whirlingOnward ? { recordings: whirlingOnward.recordings, title: whirlingOnward.title } : { recordings: {}, title: 'Whirling, Onward...' }}
         icon={music}
-        image="/assets/music/whirlingonward.png"
+        image="/assets/music/whirlingonward.webp"
       />
 
       <ExploreLink
@@ -129,13 +129,13 @@
         modalContent={MusicStreamingLinks}
         modalProps={carolyn ? { recordings: carolyn.recordings, title: carolyn.title } : { recordings: {}, title: 'Carolyn' }}
         icon={music}
-        image="/assets/music/carolyn.png"
+        image="/assets/music/carolyn.webp"
       />
 
       <ExploreLink
       title="Website (SinaKarachiani.com)"
       href="/"
-      image="/assets/web_icon_sq.png"
+      image="/assets/web_icon_sq.webp"
     />
       <ExploreLink
         title="Contact Me!"

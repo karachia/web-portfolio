@@ -74,7 +74,7 @@
 		<!-- Hero Row -->
 		<div class="flex flex-col items-center justify-center space-y-4 sm:flex-row sm:space-x-4 sm:space-y-0">
 			<img
-				src="/assets/SK_Brand.png"
+				src="/assets/SK_Brand.webp"
 				alt="Sina Karachiani Logo"
 				class="-mt-12 sm:mt-0 md:-mt-6 h-24 md:h-44 w-auto rounded drop-shadow-lg"
 			/>

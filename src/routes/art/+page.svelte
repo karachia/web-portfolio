@@ -111,7 +111,7 @@
                     alt={item.title || 'Artwork'}
                     class="max-w-full max-h-full object-contain"
                     loading="lazy"
-                    on:error={(e) => (e.target as HTMLImageElement).src = '/assets/placeholderImage.png'}
+                    on:error={(e) => (e.target as HTMLImageElement).src = '/assets/placeholderImage.webp'}
                   />
                 </div>
                 
@@ -186,7 +186,7 @@
           alt={selectedArtwork.title || 'Artwork'}
           class="max-w-full max-h-[80vh] w-auto h-auto object-contain"
           loading="lazy"
-          on:error={(e) => (e.target as HTMLImageElement).src = '/assets/placeholderImage.png'}
+          on:error={(e) => (e.target as HTMLImageElement).src = '/assets/placeholderImage.webp'}
         />
         {#if artwork.length > 1}
           <!-- Right chevron -->
