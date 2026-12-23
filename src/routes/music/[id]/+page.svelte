@@ -64,6 +64,10 @@
 		{ name: 'Related pieces', versions: false, pieces: linked.filter((p: any) => latin(p) !== latin(piece)) }
 	].filter((g) => g.pieces.length);
 
+	$: alone = !movements.length && !instruments;
+	// Real paragraphs, so that a column never ends with the first line of one.
+	$: paragraphs = alone && !/<(div|p|ul|ol)\b/i.test(note) ? note.split(/\n\s*\n/).map((p: string) => `<p>${p.trim()}</p>`).join('') : note;
+	$: long = plain(note).split(/\s+/).length > 50;
 	let noteBox: HTMLElement;
 	let copied = '';
 	let copiedTimer: ReturnType<typeof setTimeout>;
@@ -171,7 +175,7 @@
 			{/if}
 
 			{#if note || movements.length || instruments}
-				<section class="about" class:both={note && (movements.length || instruments)}>
+				<section class="about" class:both={note && (movements.length || instruments)} class:alone class:long>
 					{#if movements.length || instruments}
 						<div class="details">
 							{#if instruments}
@@ -197,7 +201,7 @@
 									<svg viewBox="0 0 20 20" aria-hidden="true">{#if copied === 'Copied'}<path d="m4 10.5 4 4 8-9" />{:else}<rect x="7" y="7" width="9.5" height="9.5" rx="2" /><path d="M13 7V5.5a2 2 0 0 0-2-2H5.5a2 2 0 0 0-2 2V11a2 2 0 0 0 2 2H7" />{/if}</svg>
 								</button>
 							</div>
-							<div class="note" bind:this={noteBox}>{@html note}</div>
+							<div class="note" bind:this={noteBox}>{@html paragraphs}</div>
 						</div>
 					{/if}
 				</section>
@@ -210,7 +214,7 @@
 						{#if s.bannerImage}<img src={s.bannerImage} alt="" loading="lazy" />{/if}
 						<div>
 							{@html (s.description ?? '').replace(/&nbsp;?/g, ' ')}
-							{#if s.link}<a class="more" href={s.link} target="_blank" rel="noopener">{s.linkText || 'Read the article'}<Chevron /></a>{/if}
+							{#if s.link}<a class="outlined" href={s.link} target="_blank" rel="noopener">{s.linkText || 'Read the article'}<Chevron /></a>{/if}
 						</div>
 					</div>
 					{#if s.images?.length}<PhotoWall images={s.images} />{/if}
@@ -241,7 +245,7 @@
 			<section class="touch">
 				<h2>Performing this piece?</h2>
 				<p class="dim">I'd love to hear about it. Questions and collaborations are welcome, too.</p>
-				<a class="pill filled" href={`/contact?piece=${piece.id}`}>Get in touch</a>
+				<a class="outlined" href={`/contact?piece=${piece.id}`}>Get in touch</a>
 			</section>
 			{#if perusing}<PerusalViewer title={title.latin} {written} {light} folder={`${perusalHost}/${piece.id}`} pages={piece.score.perusalPages} buy={scores.length === 1 && scores[0].productId ? scoreLink(piece, scores[0]) : ''} on:close={() => (perusing = false)} />{/if}
 			{#if choosing}<ScoreDialog {piece} title={title.latin} {written} {light} on:close={() => (choosing = false)} />{/if}
@@ -299,9 +303,6 @@
 	.quiet { padding: 0.6rem 0; cursor: pointer; text-decoration: underline; text-decoration-color: #ffffff4d; text-underline-offset: 0.3em; }
 	.quiet:hover { text-decoration-color: var(--light); }
 	.pill { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: 0 1.4rem; border-radius: 999px; background: var(--fill); box-shadow: var(--edge), 0 0.5rem 1.5rem #0006; color: #fff; font-weight: 500; white-space: nowrap; cursor: pointer; transition: background-position 0.6s ease-out; }
-	/* The filled button from the home page. */
-	.filled { padding: 0 1.5rem; background: #f4f3f1; box-shadow: none; color: #0b0b0d; font-weight: 600; transition: background 0.2s; }
-	.filled:hover { background: #cfcdca; }
 	.small { margin-top: 0.9rem; font-size: 0.9rem; line-height: 1.5; }
 
 	section { margin-top: clamp(4rem, 8vw, 6.5rem); }
@@ -328,6 +329,18 @@
 	.both .details { grid-column: 2; grid-row: 1; }
 	.both .program { grid-column: 1; grid-row: 1; }
 	.note { max-width: 40rem; margin-top: 1.25rem; font-size: 1.1rem; line-height: 1.75; color: #dddbd8; white-space: pre-line; overflow-wrap: break-word; }
+	/* With nothing beside it, the note fills the page in two columns, like a printed program. One column that wide would be hard to read. */
+	@media (min-width: 1000px) { .alone.long .note { max-width: none; columns: 2; column-gap: clamp(3rem, 6vw, 5.5rem); orphans: 3; widows: 3; } }
+	/* A Farsi passage and its translation face each other, below the rest of the note. */
+	@media (min-width: 1000px) {
+		.alone.long .note:has(> :global([dir='rtl'] ~ div)) { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5rem clamp(3rem, 6vw, 5.5rem); columns: auto; }
+		.note:has(> :global([dir='rtl'] ~ div)) > :global(br) { display: none; }
+		.note:has(> :global([dir='rtl'] ~ div)) > :global(p) { grid-column: 1 / -1; columns: 2; column-gap: clamp(3rem, 6vw, 5.5rem); orphans: 3; widows: 3; }
+	}
+	/* Across the full width, the copy button stays beside the heading instead of at the far end. */
+	.alone .title { justify-content: flex-start; }
+	.alone .copied { order: 1; }
+	.note :global(p + p) { margin-top: 1.75em; }
 	.note :global(b), .note :global(strong) { font-weight: 600; color: #f4f3f1; }
 	.note :global([dir='rtl']) { line-height: 2; }
 	.note :global(a) { text-decoration: underline; }
@@ -348,8 +361,8 @@
 	.story :global(strong) { font-weight: 500; }
 	.story :global(i) { font-style: normal; }
 	/* The outlined button from the home page. */
-	.more { display: inline-flex; align-items: center; min-height: 2.75rem; margin-top: 1.1rem; padding: 0 1.4rem; border-radius: 999px; background: #0b0b0d; box-shadow: inset 0 0 0 1.5px #f4f3f1; color: #f4f3f1; font-weight: 600; line-height: 1.4; transition: background 0.2s, color 0.2s; }
-	.more:hover { background: #f4f3f1; color: #0b0b0d; }
+	.outlined { display: inline-flex; align-items: center; min-height: 2.75rem; margin-top: 1.1rem; padding: 0 1.4rem; border-radius: 999px; background: #0b0b0d; box-shadow: inset 0 0 0 1.5px #f4f3f1; color: #f4f3f1; font-weight: 600; line-height: 1.4; transition: background 0.2s, color 0.2s; }
+	.outlined:hover { background: #f4f3f1; color: #0b0b0d; }
 
 	.versions { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr)); gap: 0.75rem; margin-top: 1.25rem; }
 	/* A quiet tile, lit from one corner in the color of that version's category. */
@@ -401,5 +414,5 @@
 		.streaming a { justify-content: center; width: 2.75rem; }
 		.streaming a span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 	}
-	@media (prefers-reduced-motion: reduce) { .pill, .more { transition: none; } .lamp i, .lamp b { animation: none; } .related a:hover :is(img, .blank) { transform: none; } }
+	@media (prefers-reduced-motion: reduce) { .pill, .outlined { transition: none; } .lamp i, .lamp b { animation: none; } .related a:hover :is(img, .blank) { transform: none; } }
 </style>

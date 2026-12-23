@@ -6,6 +6,7 @@
 
 	const milestones = [
 		{ who: 'Memphis Symphony Orchestra', what: 'Premiere, 2025 Memphis Composers Institute', piece: 'Stranger of Kin', id: 'StrangerOfKinForOrchestra' },
+		{ who: 'Banff Centre for Arts & Creativity', what: 'Chamber Music Festival, 2026', piece: 'I Hate, and I Love', id: 'ihateandiloveforstringquartet' },
 		{ who: 'Salastina Composer Collective', what: 'Written for the 2026 collective', piece: 'Saharnaz', id: 'saharnazforviolaandpiano' },
 		{ who: 'Bergamot Quartet', what: 'Commission and premiere, 2025', piece: 'Orison', id: 'orisonForStringQuartet' },
 		{ who: 'International Contemporary Ensemble', what: 'Performed and recorded by its members', piece: 'Stranger of Kin', id: 'StrangerOfKinForMixedQuartet' },
