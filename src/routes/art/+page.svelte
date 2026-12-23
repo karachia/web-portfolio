@@ -112,11 +112,12 @@
 	/* The last row stops growing at --most, and stays in the middle. */
 	li { flex: calc(var(--r) * 100) 1 calc(var(--r) * var(--row)); max-width: calc(var(--r) * var(--row) * var(--most)); }
 	li button { position: relative; display: block; width: 100%; aspect-ratio: var(--r); overflow: hidden; border-radius: 0.4rem; background: #17171a; cursor: pointer; text-align: left; }
-	li img { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.86); transition: filter 0.4s, transform 0.7s ease-out; }
+	/* will-change keeps Safari from moving a drawing to a new layer for each animation, which makes it jump. */
+	li img { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.86); transition: filter 0.4s, transform 0.7s ease-out; will-change: filter, transform; }
 	li span { position: absolute; inset: auto 0 0; padding: 3rem 1rem 0.85rem; background: linear-gradient(transparent, rgb(11 11 13 / 0.88)); opacity: 0; transition: opacity 0.3s; }
 	li strong { display: block; font-weight: 500; line-height: 1.35; }
 	li small { color: #cfcdca; }
-	li button:hover img, li button:focus-visible img { filter: none; transform: scale(1.025); }
+	li button:hover img, li button:focus-visible img { filter: brightness(1); transform: scale(1.025); }
 	li button:hover span, li button:focus-visible span { opacity: 1; }
 
 	.viewer { display: grid; grid-template-rows: minmax(0, 1fr) auto; height: 100%; }

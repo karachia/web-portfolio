@@ -154,12 +154,12 @@
 	li button, .release { display: block; width: 100%; text-align: left; cursor: pointer; border-radius: 0.75rem; }
 	.picture { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 0.75rem; background: #17171a; box-shadow: 0 0 0 1px #ffffff1c; transition: box-shadow 0.4s; }
 	img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-	/* Pictures rest in half-light. Pointing at one brings its own light up, and fills the play button. Nothing moves:
-	   brightness(1) instead of none keeps the picture on its own layer, so it can't jump by a pixel. */
-	.picture img { filter: brightness(0.74); transition: filter 0.5s; }
+	/* Pictures rest in half-light. Pointing at one brings its own light up, and fills the play button.
+	   Safari would move a picture to a new layer for each animation, which makes it jump. will-change keeps it on one. */
+	.picture img { filter: brightness(0.74); transition: filter 0.5s, transform 0.8s ease-out; will-change: filter, transform; }
 	.picture svg { position: absolute; left: 0.9rem; bottom: 0.9rem; width: 2.75rem; padding: 0.7rem; border-radius: 50%; background: rgb(11 11 13 / 0.72); box-shadow: inset 0 0 0 1px #ffffff40; fill: #fff; transition: background 0.3s, fill 0.3s; }
 	li button:hover .picture, li button:focus-visible .picture { box-shadow: 0 0 0 1px #ffffff47; }
-	li button:hover .picture img, li button:focus-visible .picture img { filter: brightness(1); }
+	li button:hover .picture img, li button:focus-visible .picture img { filter: brightness(1); transform: scale(1.02); }
 	li button:hover .picture svg, li button:focus-visible .picture svg { background: #f4f3f1; fill: #0b0b0d; }
 	.text { display: block; padding: 0.9rem 0.15rem 0; line-height: 1.45; }
 	strong { display: block; font-size: 1.2rem; font-weight: 400; }

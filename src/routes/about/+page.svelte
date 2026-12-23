@@ -149,8 +149,9 @@
 	.picture { display: block; border-radius: 0.5rem; overflow: hidden; box-shadow: 0 0 0 1px #ffffff14, 0 1.5rem 5rem -1rem transparent; transition: box-shadow 0.5s; }
 	/* The light behind a picture. With the glow off, it only comes up on hover. */
 	.glowing .picture, .picture:hover, .picture:focus-visible { box-shadow: 0 0 0 1px #ffffff14, 0 1.5rem 5rem -1rem color-mix(in srgb, var(--light) 32%, transparent); }
-	.picture img { width: 100%; height: auto; max-height: 34rem; object-fit: cover; filter: brightness(0.9); transition: filter 0.4s; }
-	.picture:hover img { filter: none; }
+	/* will-change keeps Safari from moving a picture to a new layer for each animation, which makes it jump. */
+	.picture img { width: 100%; height: auto; max-height: 34rem; object-fit: cover; filter: brightness(0.9); transition: filter 0.4s; will-change: filter; }
+	.picture:hover img { filter: brightness(1); }
 	.story h2 { font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 200; }
 	.story p { margin-top: 1.1rem; font-size: 1.15rem; line-height: 1.75; color: #dddbd8; }
 	.story p a { color: #fff; text-decoration: underline; text-decoration-color: #ffffff4d; text-underline-offset: 0.25em; }
