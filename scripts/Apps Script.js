@@ -12,7 +12,7 @@ function TestGeneral() {
 			contents: JSON.stringify({
 				firstName: 'Jane',
 				lastName: 'Doe',
-				email: 'skarachiani@apple.com',
+				email: 'name@example.com',
         phone: '+1 (555) 123-4567',
 				subject: 'Test: Subject',
 				message: 'This is a test message from the contact form.',
