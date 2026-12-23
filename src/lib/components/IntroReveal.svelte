@@ -7,7 +7,7 @@
 	type Word = 'music' | 'art' | 'software' | 'intersect';
 	const images = ['music', 'art', 'software'] as const;
 	const ensembles = ['Memphis Symphony Orchestra', 'Bergamot Quartet', 'Salastina'];
-	let active: Word = 'intersect';
+	let active: Word = 'music';
 	$: file = { music: `music-${$musicShot}`, art: 'art', software: 'software' };
 
 	const hover = (word: Word) => (e: PointerEvent) => {
