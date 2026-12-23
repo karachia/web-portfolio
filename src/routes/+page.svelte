@@ -15,7 +15,7 @@
 	import { coverOf, loadHomeData, splitTitle, year } from '$lib/homeData';
 
 	const tone = createTone('bw');
-	const shot = createShot(1);
+	const shot = createShot(3);
 	const alts = {
 		1: 'Sina seated at the piano, one arm resting along the top',
 		2: 'Sina at the piano, looking over one shoulder',
