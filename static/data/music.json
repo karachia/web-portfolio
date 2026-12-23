@@ -185,9 +185,8 @@
 		"thumb": "/assets/music/thumbs/artwork-12.webp",
 		"tags": ["string quartet", "quartet", "viola", "violin", "cello"],
 		"length": {
-			"min": 7.5,
-			"max": 10,
-			"default": 7.5
+			"min": 8.5,
+			"max": 9
 		},
 		"date": "2025-05-12",
 		"detailed_instrumentation": "2 Violins, Viola, Cello",
@@ -203,14 +202,7 @@
 			"spotify": "https://open.spotify.com/track/5kZmcf3vGlVSYFRogDa4My",
 			"youtubeMusic": "https://music.youtube.com/watch?v=Ec1cUd8SvS4",
 			"amazonMusic": "https://music.amazon.com/tracks/B0HTBVMPRP/?ref=dm_sh_q9VLhylPkM38bvnCB7HpLwv0V",
-			"soundcloud": ""
-		},
-		"soundcloud": {
-			"url": "https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/2162692143&color=%23000000",
-			"width": "100%",
-			"height": 180,
-			"link": "https://soundcloud.com/sinakarachiani/orison-for-string-quartet",
-			"title": "Orison for String Quartet"
+			"soundcloud": "https://soundcloud.com/sinakarachiani/orison-for-string-quartet"
 		},
 		"score": {
 			"payhipPage": "https://payhip.com/b/4hmKI", 
