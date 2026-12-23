@@ -16,6 +16,11 @@
 		'10-15': { label: '10 to 15 min', from: 10, to: 15 },
 		'15-up': { label: '15 min or more', from: 15, to: Infinity }
 	};
+	/** By the category and subcategory in music.json, so new pieces join by themselves. */
+	const groups: Record<string, { label: string; category: string; subcategory: string }> = {
+		'solo-piano': { label: 'Solo pianos', category: 'Solo', subcategory: 'Piano' },
+		duo: { label: 'Duos', category: 'Chamber', subcategory: 'Duo' }
+	};
 	const sorts = {
 		newest: { label: 'Newest', by: (a: any, b: any) => b.piece.date.localeCompare(a.piece.date) },
 		oldest: { label: 'Oldest', by: (a: any, b: any) => a.piece.date.localeCompare(b.piece.date) },
@@ -31,12 +36,19 @@
 	let query = params.get('q') ?? '';
 	let category = params.get('type') ?? '';
 	let length = params.get('length') ?? '';
+	let only = params.get('only') ?? '';
 	let listen = params.has('recording');
 	let score = params.has('score');
 	let view = params.get('view') === 'category' ? 'By category' : 'Full list';
 	$: byCategory = view === 'By category';
 	let sort: Sort = (params.get('sort') ?? '') in sorts ? (params.get('sort') as Sort) : 'newest';
 	if (!(length in lengths)) length = '';
+	if (!(only in groups)) only = '';
+	function pick(name: string) {
+		only = only === name ? '' : name;
+		// Another category chosen earlier would leave nothing to show.
+		if (only && category !== groups[only].category) category = '';
+	}
 
 	let rows: any[] = [];
 	let ready = false;
@@ -68,7 +80,7 @@
 		returnToPlace();
 	});
 
-	$: remember(query, category, length, listen, score, sort, byCategory);
+	$: remember(query, category, length, only, listen, score, sort, byCategory);
 	function remember(..._: unknown[]) {
 		if (!ready) return;
 		const url = new URL(window.location.href);
@@ -76,6 +88,7 @@
 		put('q', query.trim());
 		put('type', category);
 		put('length', length);
+		put('only', only);
 		put('recording', listen ? '1' : '');
 		put('score', score ? '1' : '');
 		put('view', byCategory ? 'category' : '');
@@ -103,6 +116,7 @@
 		(r) =>
 			matches(r.text, query) &&
 			(!length || (r.minutes >= lengths[length].from && r.minutes <= lengths[length].to)) &&
+			(!only || (r.piece.category === groups[only].category && r.piece.subcategory === groups[only].subcategory)) &&
 			(!listen || r.plays) &&
 			(!score || r.score)
 	);
@@ -114,10 +128,10 @@
 	$: sections = byCategory
 		? categoryOrder.map((name) => ({ name, groups: group(shown.filter((r) => r.piece.category === name)) })).filter((s) => s.groups.length)
 		: [{ name: '', groups: group(shown) }];
-	$: filtered = Boolean(query.trim() || category || length || listen || score);
+	$: filtered = Boolean(query.trim() || category || length || only || listen || score);
 
 	function clear() {
-		query = category = length = '';
+		query = category = length = only = '';
 		listen = score = false;
 	}
 	// The filters panel, and a removable tag for each filter in use.
@@ -129,6 +143,7 @@
 	$: wide = innerWidth > 800;
 	$: used = [
 		!wide && length && { label: lengths[length].label, off: () => (length = '') },
+		only && { label: groups[only].label, off: () => (only = '') },
 		listen && { label: 'Has a recording', off: () => (listen = false) },
 		score && { label: 'Score available', off: () => (score = false) }
 	].filter(Boolean) as { label: string; off: () => void }[];
@@ -255,9 +270,13 @@
 						</fieldset>
 					{/if}
 					<fieldset>
-						<legend>Only show pieces with</legend>
-						<button type="button" aria-pressed={listen} on:click={() => (listen = !listen)}>A recording</button>
-						<button type="button" aria-pressed={score} on:click={() => (score = !score)}>A score</button>
+						<legend>Show only</legend>
+						{#each Object.entries(groups) as [name, g]}<button type="button" aria-pressed={only === name} on:click={() => pick(name)}>{g.label}</button>{/each}
+					</fieldset>
+					<fieldset>
+						<legend>Show pieces with</legend>
+						<button type="button" aria-pressed={listen} on:click={() => (listen = !listen)}>Recording</button>
+						<button type="button" aria-pressed={score} on:click={() => (score = !score)}>Score</button>
 					</fieldset>
 				</div>
 			{/if}
