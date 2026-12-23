@@ -39,6 +39,8 @@ Keep all your score PDFs in one folder, or always use the same `--out` folder. T
 | `--remove 20%` | The same, as a share of all pages |
 | `--keep-first 7` | Protects the first 7 pages instead of 5 (can't be lower than 5) |
 | `--remove-pages 9,14` | Leaves out exactly these pages, even among the first 5 |
+| `--note "TEXT"` | Uses this red text at the top of each page instead of "Preview score. Some pages have been removed." It only appears when pages are left out |
+| `--no-note` | Leaves out the red text |
 | `--no-watermark` | Adds no watermark, for a PDF that already has one |
 | `--watermark "TEXT"` | Uses this text instead of "PERUSAL SCORE" |
 | `--darkness 35` | Makes the watermark darker or lighter, from 5 (faint) to 100 (black). Normally 25 |
