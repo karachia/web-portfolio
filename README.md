@@ -77,8 +77,6 @@ git push origin main
 ```
 src/
 ├── lib/
-│   ├── components/     # Reusable Svelte components
-│   ├── utils/         # Utility functions
 │   └── components/     # Page parts, such as the menu, footer and players
 ├── routes/            # SvelteKit pages
 │   ├── about/         # About page
@@ -90,40 +88,26 @@ src/
 └── app.html          # HTML template
 
 static/
-├── assets/           # Images, icons, and media files
-└── data/            # JSON data files (music.json, art.json)
+├── assets/           # Icons, and the original pictures (not in git)
+├── images/           # Web versions of the pictures
+└── data/             # JSON data files (music.json, art.json, home.json...)
 ```
 
 ## Customization
 
 ### Adding Music Pieces
 
-Edit `static/data/music.json` to add new musical compositions:
+Add the piece to `static/data/music.json`. Every field is explained in `static/data/music.template.json`.
 
-```json
-{
-  "id": "unique-id",
-  "title": "Piece Title",
-  "category": "chamber",
-  "duration": 5,
-  "description": "Description...",
-  "coverImage": "path/to/image.png"
-}
-```
+For its cover, put the original in `static/assets/originals/music`, run `npm run images`, and use the file's name without the ending, such as `"image": "orison"`. See [scripts/IMAGES.md](scripts/IMAGES.md).
 
 ### Adding Artwork
 
-Edit `static/data/art.json` to add new artwork:
+Add the drawing to `static/data/art.json`, and its original to `static/assets/originals/art`. Then run `npm run images`.
 
-```json
-{
-  "id": "unique-id",
-  "title": "Artwork Title",
-  "description": "Description...",
-  "image": "path/to/image.png",
-  "thumbnail": "path/to/thumbnail.png"
-}
-```
+### Score previews
+
+See [scripts/README.md](scripts/README.md).
 
 ## Other
 ###sitemap generation:
