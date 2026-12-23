@@ -4,6 +4,11 @@ const list = (value: any): any[] => (Array.isArray(value) ? value.filter(Boolean
 
 export const hasScore = (piece: any) => list(piece.score?.scoreOptions).length > 0;
 
+export const cost = (price: number) => (price ? `$${Number.isInteger(price) ? price : price.toFixed(2)}` : 'Free');
+/** Payhip checkout, or the contact form for a score that isn't sold there. A variant is named the way Payhip's own buttons do it. */
+export const scoreLink = (piece: any, { productId: id, variantId }: any) =>
+	id ? `https://payhip.com/buy?link=${id}${variantId ? `&variant_combination[${id}]=${variantId}` : ''}` : `/contact?type=scorePurchase&piece=${piece.id}`;
+
 /** Versions of one piece share a title: "Cool & Good (Duo Version)" and "Dance Film: Whirling, Onward…" drop the extra words. */
 export const baseTitle = (piece: any) => piece.title.replace(/^Dance Film:\s*/i, '').replace(/\s*\([^)]*\bversion\)$/i, '');
 

@@ -6,10 +6,11 @@
 	import CinematicFooter from '$lib/components/CinematicFooter.svelte';
 	import DesignSwitch from '$lib/components/DesignSwitch.svelte';
 	import RecordingPlayer from '$lib/components/RecordingPlayer.svelte';
-	import { baseTitle, duration, forces, lights, pageSources, years, type Source } from '$lib/catalog';
+	import ScoreDialog from '$lib/components/ScoreDialog.svelte';
+	import { baseTitle, cost, duration, forces, lights, pageSources, scoreLink, years, type Source } from '$lib/catalog';
 	import { coverOf, loadMusic, splitTitle } from '$lib/homeData';
 
-	const services = { spotify: 'Spotify', appleMusic: 'Apple Music', youtubeMusic: 'YouTube Music', amazonMusic: 'Amazon Music', soundcloud: 'SoundCloud' };
+	const services = { spotify: ['Spotify', 'spotify'], appleMusic: ['Apple Music', 'apple-music'], youtubeMusic: ['YouTube Music', 'youtube-music'], amazonMusic: ['Amazon Music', 'amazon-music'], soundcloud: ['SoundCloud', 'soundcloud'] };
 
 	let music: any[] = [];
 	let state: 'loading' | 'ready' | 'failed' = 'loading';
@@ -32,6 +33,8 @@
 	$: current = options[0];
 	$: streaming = Object.entries(services).filter(([key]) => piece?.recordings?.[key]);
 	$: scores = piece?.score?.scoreOptions ?? [];
+	$: preview = scores.find((s: any) => s.preview)?.preview;
+	let choosing = false;
 	$: movements = (piece?.movements ?? []).map((m: any, i: number) => ({
 		name: m.numbered ? `${i + 1}. ${m.name}` : m.name.replace(/^[-\s]+/, ''),
 		length: m.duration ? duration({ default: m.duration }) : ''
@@ -49,14 +52,14 @@
 		{ name: 'Related pieces', versions: false, pieces: linked.filter((p: any) => latin(p) !== latin(piece)) }
 	].filter((g) => g.pieces.length);
 
-	// A variant is named the way Payhip's own buttons do it.
-	const checkout = ({ productId: id, variantId }: any) => `https://payhip.com/buy?link=${id}${variantId ? `&variant_combination[${id}]=${variantId}` : ''}`;
-	const price = (n: number) => `$${Number.isInteger(n) ? n : n.toFixed(2)}`;
 	const plain = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 
 	// Coming from the catalog, "All music" steps back to it, keeping the visitor's filters and place in the list.
 	let fromCatalog = false;
-	afterNavigate(({ from, type }) => (fromCatalog = type !== 'popstate' && from?.url?.pathname.replace(/\/$/, '') === '/music'));
+	afterNavigate(({ from, type }) => {
+		fromCatalog = type !== 'popstate' && from?.url?.pathname.replace(/\/$/, '') === '/music';
+		choosing = false;
+	});
 	function back(e: MouseEvent) {
 		if (!fromCatalog || e.metaKey || e.ctrlKey || e.shiftKey) return;
 		e.preventDefault();
@@ -94,20 +97,18 @@
 					<p class="facts"><span>{years(piece)}</span><span>{duration(piece.length)}</span><a href={`/music?type=${encodeURIComponent(piece.category)}`}>{piece.category}</a></p>
 
 					{#if scores.length}
-						<ul class="scores" aria-label="Scores">
-							{#each scores as s}
-								<li>
-									<span class="name">{s.name}{#if s.price !== undefined}<b>{s.price ? price(s.price) : 'Free'}</b>{/if}</span>
-									{#if s.preview}<a class="quiet" href={s.preview} target="_blank" rel="noopener">Preview</a>{/if}
-									{#if s.productId}
-										<a class="buy" href={checkout(s)} target="_blank" rel="noopener">{s.price === 0 ? 'Download' : 'Buy'}</a>
-									{:else}
-										<a class="buy ask" href={`/contact?type=scorePurchase&piece=${piece.id}`}>Request</a>
-									{/if}
-								</li>
-							{/each}
-						</ul>
-						<p class="small">Scores are PDF downloads, not printed copies.<br />Checkout opens in a new tab on Payhip.</p>
+						<!-- One score goes straight to checkout. Several are chosen in a pop-up. -->
+						<div class="score">
+							{#if scores.length > 1}
+								<button type="button" class="pill" aria-haspopup="dialog" on:click={() => (choosing = true)}><i class="clef"></i>Get the score</button>
+							{:else if scores[0].productId}
+								<a class="pill" href={scoreLink(piece, scores[0])} target="_blank" rel="noopener"><i class="clef"></i>{scores[0].price === 0 ? 'Download the score' : 'Buy the score'}{#if scores[0].price}<span class="price">{cost(scores[0].price)}</span>{/if}</a>
+							{:else}
+								<a class="pill" href={scoreLink(piece, scores[0])}><i class="clef"></i>Request the score{#if scores[0].price}<span class="price">{cost(scores[0].price)}</span>{/if}</a>
+							{/if}
+							{#if preview}<a class="quiet" href={preview} target="_blank" rel="noopener">Preview</a>{/if}
+						</div>
+						{#if scores.length === 1}<p class="small">{scores[0].name}, not a printed copy.{#if scores[0].productId}<br />Checkout opens in a new tab on Payhip.{/if}</p>{/if}
 					{/if}
 				</div>
 			</header>
@@ -126,7 +127,7 @@
 						{#key current}<RecordingPlayer {piece} title={title.latin} source={current} details />{/key}
 					</div>
 					{#if streaming.length}
-						<p class="streaming"><span class="dim">Also on</span>{#each streaming as [key, name]}<a href={piece.recordings[key]} target="_blank" rel="noopener">{name}</a>{/each}</p>
+						<p class="streaming"><span class="dim">Also on</span>{#each streaming as [key, [name, icon]]}<a href={piece.recordings[key]} target="_blank" rel="noopener"><img src={`/assets/${icon}.svg`} alt="" /><span>{name}</span></a>{/each}</p>
 					{/if}
 				</section>
 			{:else if piece.recordings?.comingSoon}
@@ -146,16 +147,16 @@
 					{/if}
 					{#if movements.length || instruments}
 						<div class="details">
-							{#if movements.length}
-								<div>
-									<h2>Movements</h2>
-									<ol>{#each movements as m}<li><span>{m.name}</span><span class="dim">{m.length}</span></li>{/each}</ol>
-								</div>
-							{/if}
 							{#if instruments}
 								<div>
 									<h2>Instrumentation</h2>
 									<p>{instruments}</p>
+								</div>
+							{/if}
+							{#if movements.length}
+								<div>
+									<h2>Movements</h2>
+									<ol>{#each movements as m}<li><span>{m.name}</span><span class="dim">{m.length}</span></li>{/each}</ol>
 								</div>
 							{/if}
 						</div>
@@ -180,16 +181,18 @@
 			{#each groups as g}
 				<section>
 					<h2>{g.name}</h2>
-					<ul class="linked">
+					<ul class={g.versions ? 'versions' : 'related'}>
 						{#each g.pieces as p}
 							<li style={`--light:${lights[p.category]}`}>
-								<a href={`/music/${p.id}`}>
-									{#if p.thumb ?? p.image}<img src={p.thumb ?? coverOf(p)} alt="" loading="lazy" />{:else}<i class="blank"></i>{/if}
-									<span class="what">
-										{#if g.versions}<b>{forces(p)}</b>{:else}<b>{splitTitle(baseTitle(p)).latin}</b><span class="dim">{forces(p)}</span>{/if}
-									</span>
-									<span class="dim">{years(p)}</span>
-								</a>
+								{#if g.versions}
+									<a href={`/music/${p.id}`}>{forces(p)}<span class="dim">{p.date.slice(0, 4)}</span></a>
+								{:else}
+									<a href={`/music/${p.id}`}>
+										{#if p.image}<img src={coverOf(p)} alt="" loading="lazy" />{:else}<i class="blank"></i>{/if}
+										<b>{splitTitle(baseTitle(p)).latin}</b>
+										<span class="dim">{forces(p)}</span>
+									</a>
+								{/if}
 							</li>
 						{/each}
 					</ul>
@@ -201,6 +204,7 @@
 				<p class="dim">I'd love to hear about it. Questions and collaborations are welcome, too.</p>
 				<a class="pill" href={`/contact?piece=${piece.id}`}>Get in touch</a>
 			</section>
+			{#if choosing}<ScoreDialog {piece} title={title.latin} {written} {light} on:close={() => (choosing = false)} />{/if}
 		{/key}
 	{:else if state !== 'loading'}
 		<div class="missing">
@@ -244,17 +248,15 @@
 	.facts { display: flex; flex-wrap: wrap; margin-top: 1.4rem; }
 	.facts > :not(:last-child)::after { content: '·'; margin: 0 0.7em; color: var(--dim); }
 	.facts a { text-decoration: underline; text-decoration-color: #ffffff4d; text-underline-offset: 0.3em; transition: text-decoration-color 0.2s; }
-	.facts a:hover, .streaming a:hover { text-decoration-color: var(--light); }
+	.facts a:hover { text-decoration-color: var(--light); }
 
-	.scores { max-width: 32rem; margin-top: 2rem; border-top: 1px solid #ffffff2e; }
-	.scores li { display: flex; align-items: center; gap: 1.25rem; min-height: 4rem; border-bottom: 1px solid #ffffff2e; }
-	.name { flex: 1; min-width: 0; }
-	.name b { margin-left: 0.75rem; font-weight: 500; }
+	.score { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; margin-top: 2rem; }
+	.clef { width: 1.5rem; height: 1.5rem; margin: 0 0.5rem 0 -0.35rem; background: currentColor; -webkit-mask: url(/assets/media-features/score.png) center / contain no-repeat; mask: url(/assets/media-features/score.png) center / contain no-repeat; }
+	.price { margin-left: 0.75rem; padding-left: 0.75rem; border-left: 1px solid #0b0b0d4d; }
 	.quiet { padding: 0.6rem 0; text-decoration: underline; text-decoration-color: #ffffff4d; text-underline-offset: 0.3em; }
 	.quiet:hover { text-decoration-color: var(--light); }
-	.buy, .pill { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: 0 1.4rem; border-radius: 999px; background: var(--light); color: #0b0b0d; font-weight: 500; white-space: nowrap; transition: filter 0.2s; }
-	.buy:hover, .pill:hover { filter: brightness(1.12); }
-	.ask { background: none; box-shadow: inset 0 0 0 1px var(--light); color: #f4f3f1; }
+	.pill { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: 0 1.4rem; border-radius: 999px; background: var(--light); color: #0b0b0d; font-weight: 500; white-space: nowrap; cursor: pointer; transition: filter 0.2s; }
+	.pill:hover { filter: brightness(1.12); }
 	.small { margin-top: 0.9rem; font-size: 0.9rem; line-height: 1.5; }
 
 	section { margin-top: clamp(4rem, 8vw, 6.5rem); }
@@ -266,8 +268,11 @@
 	.player { --player-pad: 0; --album-width: 100%; }
 	.soon { margin-top: 0.75rem; }
 	.framed { overflow: hidden; border-radius: 0.75rem; box-shadow: 0 0 0 1px #ffffff1c, 0 -1rem 6rem -2rem color-mix(in srgb, var(--light) 28%, transparent); }
-	.streaming { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 1.4rem; margin-top: 1.1rem; }
-	.streaming a { padding: 0.3rem 0; text-decoration: underline; text-decoration-color: #ffffff4d; text-underline-offset: 0.3em; }
+	.streaming { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.5rem; margin-top: 1.1rem; }
+	.streaming a { display: flex; align-items: center; gap: 0.45rem; min-height: 2.75rem; color: #dddbd8; transition: color 0.2s; }
+	.streaming a:hover { color: #fff; }
+	.streaming img { width: 1.75rem; height: 1.75rem; transition: transform 0.2s ease-out; }
+	.streaming a:hover img { transform: scale(1.1); }
 
 	.both { display: grid; grid-template-columns: minmax(0, 40rem) minmax(0, 1fr); gap: 3rem clamp(3rem, 8vw, 7rem); }
 	.note { max-width: 40rem; margin-top: 1.25rem; font-size: 1.1rem; line-height: 1.75; color: #dddbd8; white-space: pre-line; overflow-wrap: break-word; }
@@ -275,6 +280,7 @@
 	.note :global([dir='rtl']) { line-height: 2; }
 	.note :global(a) { text-decoration: underline; }
 	.details { display: grid; align-content: start; gap: 2.5rem; max-width: 40rem; }
+	.both .details { padding-top: 0.45rem; }
 	.details h2 { font-size: 1.25rem; font-weight: 400; letter-spacing: -0.01em; }
 	.details p { margin-top: 0.75rem; line-height: 1.65; color: #dddbd8; }
 	ol { margin-top: 0.5rem; }
@@ -293,14 +299,17 @@
 	.photos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem; margin-top: 1.75rem; }
 	.photos img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 0.375rem; }
 
-	.linked { margin-top: 1.1rem; border-top: 1px solid var(--line); }
-	.linked li { border-bottom: 1px solid var(--line); }
-	.linked a { display: flex; align-items: center; gap: 1.25rem; padding: 0.7rem 0; transition: background 0.2s; }
-	.linked a:hover b { color: var(--light); }
-	.linked img, .blank { flex: none; width: 3.25rem; height: 3.25rem; border-radius: 4px; object-fit: cover; }
-	.blank { background: repeating-linear-gradient(transparent 0 6px, color-mix(in srgb, var(--light) 45%, transparent) 6px 7px) #17171a; }
-	.what { flex: 1; min-width: 0; display: grid; }
-	.what b { font-size: 1.15rem; font-weight: 400; transition: color 0.2s; }
+	.versions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.25rem; }
+	.versions a { display: flex; align-items: center; gap: 0.7rem; min-height: 2.75rem; padding: 0.4rem 1.25rem; border-radius: 999px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--light) 60%, transparent); font-weight: 400; transition: background 0.2s; }
+	.versions a:hover { background: color-mix(in srgb, var(--light) 18%, transparent); }
+	.related { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: 2rem 1.5rem; max-width: 66rem; margin-top: 1.5rem; }
+	.related a { display: grid; line-height: 1.45; }
+	.related img, .blank { width: 100%; aspect-ratio: 1; margin-bottom: 0.8rem; border-radius: 0.5rem; object-fit: cover; transition: box-shadow 0.3s, transform 0.3s ease-out; }
+	.related a:hover :is(img, .blank) { transform: translateY(-3px); box-shadow: 0 1rem 3rem -0.75rem color-mix(in srgb, var(--light) 50%, transparent); }
+	/* No picture: an empty staff in the category's color. */
+	.blank { background: repeating-linear-gradient(transparent 0 11px, color-mix(in srgb, var(--light) 45%, transparent) 11px 12px) center / 100% 60px no-repeat #17171a; }
+	.related b { font-size: 1.1rem; font-weight: 400; transition: color 0.2s; }
+	.related a:hover b { color: var(--light); }
 
 	.touch { padding-top: clamp(3rem, 6vw, 4.5rem); border-top: 1px solid var(--line); }
 	.touch p { margin: 0.6rem 0 1.5rem; }
@@ -318,11 +327,16 @@
 		.note { font-size: 1.05rem; }
 	}
 	@media (max-width: 480px) {
-		.scores li { gap: 0.9rem; }
+		.related { grid-template-columns: 1fr 1fr; gap: 1.5rem 1rem; }
+		/* Logos alone fit on one line; their names stay for screen readers. */
+		.streaming { gap: 0.25rem; }
+		.streaming .dim { margin-right: 0.5rem; }
+		.streaming a { justify-content: center; width: 2.75rem; }
+		.streaming a span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 		.tabs { width: 100%; }
 		/* More tabs than fit slide sideways, fading at the edge. */
 		.many { padding-right: 2rem; -webkit-mask-image: linear-gradient(to left, transparent, #000 3rem); mask-image: linear-gradient(to left, transparent, #000 3rem); }
 		.tabs button { flex: 1 0 auto; padding: 0 0.8rem; }
 	}
-	@media (prefers-reduced-motion: reduce) { .lamp i, .lamp b { animation: none; } }
+	@media (prefers-reduced-motion: reduce) { .lamp i, .lamp b { animation: none; } .related a:hover :is(img, .blank) { transform: none; } }
 </style>
