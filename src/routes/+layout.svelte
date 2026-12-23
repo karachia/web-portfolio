@@ -1,15 +1,33 @@
 <script lang="ts">
 	import '../app.css';
 	import CinematicNav from '$lib/components/CinematicNav.svelte';
+	import { afterNavigate, onNavigate } from '$app/navigation';
 	import { page } from '$app/stores';
 
 	// Create canonical URL based on current page
 	$: canonicalUrl = `https://sinakarachiani.com${$page.url.pathname}`;
 
+	// Going to another page: the old one quickly fades to black, then the new one fades in. The menu stays.
+	let view: HTMLElement;
+	let leaving: Animation | null = null;
+	onNavigate(async ({ from, to, complete }) => {
+		if (from?.url.pathname === to?.url.pathname || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		const out = (leaving = view.animate({ opacity: [1, 0] }, { duration: 150, easing: 'ease-in', fill: 'forwards' }));
+		complete.catch(() => out.cancel());
+		// The timer is for tabs in the background, where animations stand still.
+		await Promise.race([out.finished.catch(() => {}), new Promise((done) => setTimeout(done, 250))]);
+	});
+	afterNavigate(() => {
+		if (!leaving) return;
+		leaving.cancel();
+		leaving = null;
+		view.animate({ opacity: [0, 1] }, { duration: 450, easing: 'ease-out' });
+	});
+
 </script>
 
 <CinematicNav />
-<div class="pt-20">
+<div class="pt-20" bind:this={view}>
 	<slot />
 </div>
 
