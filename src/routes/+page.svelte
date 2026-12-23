@@ -12,7 +12,7 @@
 	import PhotoToneSwitch from '$lib/components/PhotoToneSwitch.svelte';
 	import { nowPlaying } from '$lib/nowPlaying';
 	import { createShot, createTone, showHeroSocial, showReveal, showStrings, titleScale } from '$lib/photoTone';
-	import { loadHomeData, splitTitle, year } from '$lib/homeData';
+	import { loadHomeData, musicRow, splitTitle, year } from '$lib/homeData';
 
 	const tone = createTone('bw');
 	const shot = createShot(1);
@@ -61,7 +61,15 @@
 	onDestroy(() => nowPlaying.set(null));
 	$: progress = duration ? time / duration : 0;
 
-	const small: Record<string, string> = { whirlingOnward: '/assets/home/whirling.webp' };
+	// Light copies of covers whose originals are large files.
+	const small: Record<string, string> = {
+		whirlingOnward: '/assets/home/whirling.webp',
+		aulosInWonderland: '/assets/home/cover-aulos.webp',
+		carolyn: '/assets/home/cover-carolyn.webp',
+		persistenceOfMemory: '/assets/home/cover-persistence.webp',
+		coolAndGoodEnsemble: '/assets/home/cover-coolandgood.webp',
+		StrangerOfKinForOrchestra: '/assets/home/cover-stranger.webp'
+	};
 
 	// Going back here returns to the same spot. The page is short until its data arrives, so the
 	// browser's own attempt lands at the bottom; we scroll again once everything is in place.
@@ -91,12 +99,7 @@
 		});
 		excerpt = data.music.find((p) => p.customRecording) ?? null;
 		film = data.music.find((p) => p.id === 'whirlingOnwardDanceFilm') ?? null;
-		const seen = new Set<string>();
-		reel = data.music
-			.filter((p) => p.for && p.image)
-			.sort((a, b) => b.date.localeCompare(a.date))
-			.filter((p) => !seen.has(p.title) && seen.add(p.title))
-			.slice(0, 9);
+		reel = musicRow(data.music);
 		await tick();
 		filled = true;
 		returnToPlace();

@@ -41,3 +41,28 @@ export function splitTitle(title: string) {
 	const match = title.match(/^(.*?)\s*\(([\u0600-\u06FF\s\u200c]+)\)\s*$/);
 	return match ? { latin: match[1], persian: match[2] } : { latin: title, persian: '' };
 }
+
+// The Music row on the home page: these four always, then four picked at random from the rest.
+const ALWAYS = ['ihateandiloveforstringquartet', 'saharnazforviolaandpiano', 'transients', 'orisonForStringQuartet'];
+const ROTATING = [
+	'coolAndGoodEnsemble',
+	'whirlingOnward',
+	'carolyn',
+	'persistenceOfMemory',
+	'aulosInWonderland',
+	'StrangerOfKinForOrchestra',
+	'ForAva'
+];
+
+function shuffled<T>(items: T[]) {
+	const deck = [...items];
+	for (let i = deck.length - 1; i > 0; i--) {
+		const j = Math.floor(Math.random() * (i + 1));
+		[deck[i], deck[j]] = [deck[j], deck[i]];
+	}
+	return deck;
+}
+
+// Drawn once per visit, so going back to the home page shows the same row.
+const drawn = [...ALWAYS, ...shuffled(ROTATING).slice(0, 4)];
+export const musicRow = (music: any[]) => drawn.map((id) => music.find((p) => p.id === id)).filter(Boolean);
