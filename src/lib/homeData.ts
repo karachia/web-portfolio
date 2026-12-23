@@ -8,6 +8,8 @@ let music: Promise<any[]> | null = null;
 export function loadMusic() {
 	music ??= fetch('/data/music.json')
 		.then((r) => r.json())
+		// PREVIEW ONLY: two made-up pieces that use every option. Never part of the built site.
+		.then(async (all) => (import.meta.env.DEV ? [...(await import('$lib/testPieces.json')).default, ...all] : all))
 		.catch((err) => {
 			music = null;
 			throw err;

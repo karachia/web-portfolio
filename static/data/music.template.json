@@ -16,6 +16,7 @@
 			"default": 7.5
 		},
 		"date": "2025-07-12",
+		"origional_date": "2017-07-05",
 		"detailed_instrumentation": "2 Violins, Viola, Cello",
 		"image": "/assets/music/whirlingonward.png",
 		"thumb": "/assets/music/thumbs/whirling.webp",
@@ -45,6 +46,8 @@
 			"url": "https://static1.squarespace.com/static/62560d51a8c6693ad47609a9/t/68dac6d267df56156348e49b/1759168217170/Stranger+of+Kin+Excerpt+-+Short.mp3/original/Stranger+of+Kin+Excerpt+-+Short.mp3",
 			"title": "Stranger of Kin for Orchestra - Excerpt",
 			"subtitle": "Listen to the excerpt from the premiere performance by the Memphis Symphony Orchestra",
+			"description": "Shown on larger screens.",
+			"shortDescription": "Shown on phones.",
 			"image": "/assets/music/stranger_of_kin_medium.png",
 			"link": "https://memphissymphony.org/composer-hightlight",
 			"legalNote": "&#9432; This recording is hosted on and is embedded from <b><a href='https://memphissymphony.org/composer-hightlight'>memphissymphony.org</a></b>"

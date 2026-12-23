@@ -7,6 +7,7 @@
   import { fade } from 'svelte/transition';
   import { page } from '$app/stores';
   import { get } from 'svelte/store';
+  import { loadMusic } from '$lib/homeData';
   
   let submitted = false;
   let sending = false;
@@ -77,8 +78,7 @@
 
   async function loadMusicData() {
     try {
-      const response = await fetch('/data/music.json');
-      allMusic = await response.json();
+      allMusic = await loadMusic();
     } catch (error) {
       console.error('Error loading music data:', error);
     }

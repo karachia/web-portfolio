@@ -41,13 +41,16 @@
 	const words = (text = '') => text.toLowerCase().match(/[\p{L}\p{N}]+/gu)?.sort().join(' ') ?? '';
 	$: instruments = words(piece?.detailed_instrumentation) !== words(piece?.for) ? piece.detailed_instrumentation : '';
 
+	const latin = (p: any) => splitTitle(baseTitle(p)).latin;
 	// music.json lists related pieces together; the ones sharing this title are versions of it.
 	$: linked = (piece?.otherVersions ?? []).map((id: string) => music.find((p) => p.id === id)).filter(Boolean);
 	$: groups = [
-		{ name: 'Other versions', versions: true, pieces: linked.filter((p: any) => baseTitle(p) === baseTitle(piece)) },
-		{ name: 'Related pieces', versions: false, pieces: linked.filter((p: any) => baseTitle(p) !== baseTitle(piece)) }
+		{ name: 'Other versions', versions: true, pieces: linked.filter((p: any) => latin(p) === latin(piece)) },
+		{ name: 'Related pieces', versions: false, pieces: linked.filter((p: any) => latin(p) !== latin(piece)) }
 	].filter((g) => g.pieces.length);
 
+	// A variant is named the way Payhip's own buttons do it.
+	const checkout = ({ productId: id, variantId }: any) => `https://payhip.com/buy?link=${id}${variantId ? `&variant_combination[${id}]=${variantId}` : ''}`;
 	const price = (n: number) => `$${Number.isInteger(n) ? n : n.toFixed(2)}`;
 	const plain = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 
@@ -87,16 +90,17 @@
 					<h1>{title.latin}{#if title.persian}<span class="persian" lang="fa" dir="rtl">{title.persian}</span>{/if}</h1>
 					{#if written}<p class="written">{written}</p>{/if}
 					{#if piece.dedication}<p class="dim">{piece.dedication}</p>{/if}
+					{#if piece.commissionedBy}<p class="dim">{piece.commissionedBy}</p>{/if}
 					<p class="facts"><span>{years(piece)}</span><span>{duration(piece.length)}</span><a href={`/music?type=${encodeURIComponent(piece.category)}`}>{piece.category}</a></p>
 
 					{#if scores.length}
 						<ul class="scores" aria-label="Scores">
 							{#each scores as s}
 								<li>
-									<span class="name">{s.name}{#if s.price}<b>{price(s.price)}</b>{/if}</span>
+									<span class="name">{s.name}{#if s.price !== undefined}<b>{s.price ? price(s.price) : 'Free'}</b>{/if}</span>
 									{#if s.preview}<a class="quiet" href={s.preview} target="_blank" rel="noopener">Preview</a>{/if}
-									{#if s.productId && s.price}
-										<a class="buy" href={`https://payhip.com/buy?link=${s.productId}`} target="_blank" rel="noopener">Buy</a>
+									{#if s.productId}
+										<a class="buy" href={checkout(s)} target="_blank" rel="noopener">{s.price === 0 ? 'Download' : 'Buy'}</a>
 									{:else}
 										<a class="buy ask" href={`/contact?type=scorePurchase&piece=${piece.id}`}>Request</a>
 									{/if}
@@ -113,17 +117,22 @@
 					<div class="heading">
 						<h2 id="recordings">{options.some((o) => o.kind === 'video') ? (options.some((o) => o.kind !== 'video') ? 'Watch and listen' : 'Watch') : 'Listen'}</h2>
 						{#if options.length > 1}
-							<div class="tabs" role="group" aria-label="Recording">
+							<div class="tabs" class:many={options.length > 3} role="group" aria-label="Recording">
 								{#each options as o}<button type="button" aria-pressed={o === current} on:click={() => (current = o)}>{o.label}</button>{/each}
 							</div>
 						{/if}
 					</div>
 					<div class="player" class:framed={current.kind === 'video'}>
-						{#key current}<RecordingPlayer {piece} title={title.latin} source={current} />{/key}
+						{#key current}<RecordingPlayer {piece} title={title.latin} source={current} details />{/key}
 					</div>
 					{#if streaming.length}
 						<p class="streaming"><span class="dim">Also on</span>{#each streaming as [key, name]}<a href={piece.recordings[key]} target="_blank" rel="noopener">{name}</a>{/each}</p>
 					{/if}
+				</section>
+			{:else if piece.recordings?.comingSoon}
+				<section>
+					<h2>Listen</h2>
+					<p class="soon dim">A recording is coming soon.</p>
 				</section>
 			{/if}
 
@@ -250,11 +259,12 @@
 
 	section { margin-top: clamp(4rem, 8vw, 6.5rem); }
 	.heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.9rem 1.5rem; margin-bottom: 1.25rem; }
-	.tabs { display: flex; padding: 0.2rem; border-radius: 999px; background: rgb(20 20 23 / 0.7); box-shadow: inset 0 0 0 1px #ffffff33; }
+	.tabs { display: flex; max-width: 100%; overflow-x: auto; scrollbar-width: none; padding: 0.2rem; border-radius: 999px; background: rgb(20 20 23 / 0.7); box-shadow: inset 0 0 0 1px #ffffff33; }
 	.tabs button { min-height: 2.35rem; padding: 0 1.05rem; border-radius: 999px; color: #cfcdca; font-weight: 400; white-space: nowrap; cursor: pointer; transition: background 0.2s, color 0.2s; }
 	.tabs button:hover { color: #fff; }
 	.tabs [aria-pressed='true'], .tabs [aria-pressed='true']:hover { background: var(--light); color: #0b0b0d; font-weight: 500; }
 	.player { --player-pad: 0; --album-width: 100%; }
+	.soon { margin-top: 0.75rem; }
 	.framed { overflow: hidden; border-radius: 0.75rem; box-shadow: 0 0 0 1px #ffffff1c, 0 -1rem 6rem -2rem color-mix(in srgb, var(--light) 28%, transparent); }
 	.streaming { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 1.4rem; margin-top: 1.1rem; }
 	.streaming a { padding: 0.3rem 0; text-decoration: underline; text-decoration-color: #ffffff4d; text-underline-offset: 0.3em; }
@@ -271,6 +281,7 @@
 	ol li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.6rem 0; border-bottom: 1px solid var(--line); }
 
 	.story { display: grid; grid-template-columns: minmax(0, 13rem) minmax(0, 40rem); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: start; }
+	.story:not(:has(> img)) { grid-template-columns: minmax(0, 40rem); }
 	h2 + .story { margin-top: 1.5rem; }
 	.press:not(:has(> h2)) { margin-top: clamp(3rem, 6vw, 4.5rem); }
 	.story img { width: 100%; border-radius: 0.5rem; }
@@ -309,7 +320,9 @@
 	@media (max-width: 480px) {
 		.scores li { gap: 0.9rem; }
 		.tabs { width: 100%; }
-		.tabs button { flex: 1; padding: 0 0.5rem; }
+		/* More tabs than fit slide sideways, fading at the edge. */
+		.many { padding-right: 2rem; -webkit-mask-image: linear-gradient(to left, transparent, #000 3rem); mask-image: linear-gradient(to left, transparent, #000 3rem); }
+		.tabs button { flex: 1 0 auto; padding: 0 0.8rem; }
 	}
 	@media (prefers-reduced-motion: reduce) { .lamp i, .lamp b { animation: none; } }
 </style>

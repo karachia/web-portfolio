@@ -10,6 +10,7 @@
 	import OtherVersions from '$lib/components/OtherVersions.svelte';
 	import CategoryTags from '$lib/components/CategoryTags.svelte';
 	import { goto } from '$app/navigation';
+	import { loadMusic } from '$lib/homeData';
 	import Footer from '$lib/components/Footer.svelte';
 	import ScoreModal from '$lib/components/ScoreModal.svelte';
 	import Movements from '$lib/components/Movements.svelte';
@@ -27,8 +28,7 @@
 
 	onMount(async () => {
 		try {
-			const response = await fetch('/data/music.json');
-			allMusic = await response.json();
+			allMusic = await loadMusic();
 			const id = $page.params.id;
 
 			musicItem = allMusic.find((item: any) => item.id === id);
