@@ -5,9 +5,6 @@ import { goto } from '$app/navigation';
 import Icon from 'svelte-awesome';
 import chevronDown from 'svelte-awesome/icons/chevronDown';
 
-// The home page is dark, so the bar switches to a dark glass look there.
-$: dark = $page.url.pathname === '/';
-
 let menuOpen = false;
 let showMenu = false;
 let mobileDropdownOpen: string | null = null;
@@ -82,7 +79,7 @@ function closeMusicDropdown() {
 }
 </script>
 
-<nav class:dark class="w-full fixed top-0 left-0 z-50 flex justify-center pointer-events-none">
+<nav class="w-full fixed top-0 left-0 z-50 flex justify-center pointer-events-none">
   <div class="pointer-events-auto bg-white/40 backdrop-blur-lg shadow-xl rounded-3xl mt-4 mx-2 w-full max-w-2xl md:max-w-3xl lg:max-w-4xl flex items-center justify-between px-6 py-3 border border-white/30 relative">
     <div class="flex items-center space-x-3">
       <a href={"/"} on:click={handleLogoClick} class="flex items-center space-x-3 text-xl tracking-tight text-gray-700 select-none focus:outline-none focus:ring-2 focus:ring-gray-300 hover:text-black transition-colors duration-200" aria-label="Go to top">
@@ -188,11 +185,6 @@ function closeMusicDropdown() {
 .animate-fade-in-out.close {
   animation: fade-out 0.2s cubic-bezier(0.4,0,0.2,1) both;
 }
-
-.dark > div { background: rgb(12 12 14 / 0.45); border-color: rgb(255 255 255 / 0.12); box-shadow: none; }
-.dark > div > div > a, .dark > div > ul > li > a, .dark > div > ul > li > button, .dark > div > button :global(svg), .dark > div > ul > li > button :global(svg) { color: #f4f4f5; }
-.dark > div > div > a img { filter: invert(1); }
-.dark .animate-fade-in-out > li > a, .dark .animate-fade-in-out > li > button { color: #3f3f46; }
 
 nav {
   /* Account for iOS safe area at top */

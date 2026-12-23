@@ -2,7 +2,6 @@
 	import '../app.css';
 	import Navbar from '$lib/Navbar.svelte';
 	import CinematicNav from '$lib/components/CinematicNav.svelte';
-	import { navStyle } from '$lib/photoTone';
 	import { page } from '$app/stores';
 	
 	// Create canonical URL based on current page
@@ -10,7 +9,7 @@
 
 </script>
 
-{#if $page.url.pathname === '/' && $navStyle === 'new'}
+{#if $page.url.pathname === '/'}
 	<CinematicNav />
 {:else}
 	<Navbar />

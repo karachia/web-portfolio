@@ -26,7 +26,6 @@
 	const lineY = (i: number) => TOP + GAP * i;
 
 	export let notes: StringNote[] = [];
-	export let strung = true;
 
 	let field: HTMLDivElement;
 	let canvas: HTMLCanvasElement;
@@ -39,7 +38,6 @@
 	const strings = pitches.map(() => ({ at: 0.5, amp: 0, start: 0 }));
 
 	function strike(i: number, at = 0.5, strength = 0.6) {
-		if (!strung) return;
 		strings[i] = {
 			at: Math.min(0.97, Math.max(0.03, at)),
 			amp: 10 + 26 * Math.min(1, strength),
@@ -116,7 +114,7 @@
 	}
 
 	async function tap(e: MouseEvent) {
-		if (!strung || (e.target as HTMLElement).closest('a')) return;
+		if ((e.target as HTMLElement).closest('a')) return;
 		const r = field.getBoundingClientRect();
 		const i = Math.round(((e.clientY - r.top) / r.height - TOP) / GAP);
 		if (i < 0 || i > 4) return;
@@ -175,19 +173,17 @@
 			<h2>Latest Recordings</h2>
 			<a class="all" href="/media">Explore all recordings<Chevron /></a>
 		</div>
-		{#if strung}
-			<div class="sound">
-				<p id="strum-hint">Go on, strum me :)</p>
-				<button type="button" role="switch" aria-checked={sound} aria-describedby="strum-hint" on:click={toggleSound}>
-					Sound <i></i>
-				</button>
-			</div>
-		{/if}
+		<div class="sound">
+			<p id="strum-hint">Go on, strum me :)</p>
+			<button type="button" role="switch" aria-checked={sound} aria-describedby="strum-hint" on:click={toggleSound}>
+				Sound <i></i>
+			</button>
+		</div>
 	</div>
 
 	<!-- svelte-ignore a11y_click_events_have_key_events -->
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
-	<div class="field" class:plain={!strung} bind:this={field} on:pointermove={move} on:click={tap} on:pointerleave={() => (last = null)}>
+	<div class="field" bind:this={field} on:pointermove={move} on:click={tap} on:pointerleave={() => (last = null)}>
 		<canvas bind:this={canvas} aria-hidden="true"></canvas>
 		{#each notes as note (note.href)}
 			<a
@@ -239,20 +235,14 @@
 	.note:hover strong, .note:focus-visible strong { color: var(--c); }
 
 	/* Strings switched off: the same pieces in a simple row. */
-	.plain { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1.5rem; height: auto; padding: 2.5rem var(--gutter) 0; cursor: auto; }
-	.plain canvas, .plain .stem { display: none; }
-	.plain .note { position: static; width: auto; height: auto; margin: 0; }
-	.plain .note img { height: auto; aspect-ratio: 1; }
-	.plain .label { position: static; display: block; margin-top: 0.9rem; padding: 0; white-space: normal; text-align: center; }
 
 	@media (max-width: 900px) {
-		.field:not(.plain) { height: 32rem; }
-		.field:not(.plain) .note { --size: 4.4rem; --stem: 3.9rem; left: var(--mx); top: var(--my); }
-		.field:not(.plain) .label { left: 50%; top: calc(100% + 6px); bottom: auto; padding: 0 0.2rem; transform: translateX(-50%); text-align: center; }
+		.field { height: 32rem; }
+		.field .note { --size: 4.4rem; --stem: 3.9rem; left: var(--mx); top: var(--my); }
+		.field .label { left: 50%; top: calc(100% + 6px); bottom: auto; padding: 0 0.2rem; transform: translateX(-50%); text-align: center; }
 		.down .stem { left: auto; right: -2px; top: auto; bottom: 50%; }
 		.label strong { font-size: 0.92rem; }
 		.label span { font-size: 0.8rem; }
-		.plain { grid-template-columns: repeat(3, 1fr); }
 	}
 	@media (prefers-reduced-motion: reduce) { .note img, .sound i, .sound i::after { transition: none; } }
 </style>

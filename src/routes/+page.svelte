@@ -9,18 +9,8 @@
 	import CinematicFooter from '$lib/components/CinematicFooter.svelte';
 	import IntroReveal from '$lib/components/IntroReveal.svelte';
 	import LightStrings, { type StringNote } from '$lib/components/LightStrings.svelte';
-	import PhotoToneSwitch from '$lib/components/PhotoToneSwitch.svelte';
 	import { nowPlaying } from '$lib/nowPlaying';
-	import { createShot, createTone, showHeroSocial, showReveal, showStrings, titleScale } from '$lib/photoTone';
 	import { coverOf, loadHomeData, splitTitle, year } from '$lib/homeData';
-
-	const tone = createTone('bw');
-	const shot = createShot(3);
-	const alts = {
-		1: 'Sina seated at the piano, one arm resting along the top',
-		2: 'Sina at the piano, looking over one shoulder',
-		3: 'Sina sitting at the piano, leaning forward'
-	};
 
 	const heroSocial = ['YouTube', 'Instagram', 'LinkedIn', 'SoundCloud'];
 	const social = [
@@ -120,28 +110,22 @@
 
 <div class="page">
 	<section class="hero" class:playing>
-		{#key `${$shot}-${$tone}`}
-			{@const file = $tone === 'color' ? 'color' : $shot === 3 && $tone === 'bw' ? 'gray' : 'bw'}
-			{@const src = `/assets/home/portrait-${$shot}-${file}.webp`}
-			<div class={`photo shot-${$shot}`}>
-				<img {src} alt={alts[$shot]} />
-				<img class="above" {src} alt="" />
-			</div>
-		{/key}
+		<div class="photo">
+			<img src="/assets/home/portrait.webp" alt="Sina sitting at the piano, leaning forward" />
+			<img class="above" src="/assets/home/portrait.webp" alt="" />
+		</div>
 		<div class="shade"></div>
 		<div class="credits">
-			<div class="mark" style={`--s:${$titleScale / 100}`}>
+			<div class="mark">
 				<img src="/assets/home/logo.webp" alt="" width="290" height="600" />
 				<div>
 					<h1>Sina Karachiani</h1>
 					<p>Composer • Artist • Pianist • Engineer</p>
-					{#if $showHeroSocial}
-						<ul class="hero-social">
-							{#each heroSocial.flatMap((name) => social.filter((s) => s.name === name)) as s}
-								<li><a href={s.href} target="_blank" aria-label={s.name}><Icon data={s.icon} scale={(s.name === 'SoundCloud' ? 1.5 : 1.2) * ($titleScale / 100)} /></a></li>
-							{/each}
-						</ul>
-					{/if}
+					<ul class="hero-social">
+						{#each heroSocial.flatMap((name) => social.filter((s) => s.name === name)) as s}
+							<li><a href={s.href} target="_blank" aria-label={s.name}><Icon data={s.icon} scale={s.name === 'SoundCloud' ? 1.2 : 0.96} /></a></li>
+						{/each}
+					</ul>
 				</div>
 			</div>
 			{#if excerpt}
@@ -185,7 +169,7 @@
 		</div>
 	</section>
 
-	<IntroReveal reveal={$showReveal} />
+	<IntroReveal />
 
 	{#if reel.length}
 		<section class="works">
@@ -208,7 +192,7 @@
 		</section>
 	{/if}
 
-	{#if recordings.length}<LightStrings notes={recordings} strung={$showStrings} />{/if}
+	{#if recordings.length}<LightStrings notes={recordings} />{/if}
 
 	{#if film}
 		<section class="film">
@@ -270,17 +254,13 @@
 	<CinematicFooter />
 </div>
 
-<PhotoToneSwitch {tone} {shot} />
-
 <style>
 	.page { --gutter: clamp(1.25rem, 4.5vw, 4.5rem); --footer: calc(5.5rem + env(safe-area-inset-bottom)); --dim: #a5a3a8; position: relative; z-index: 2; margin-top: -5rem; background: #0b0b0d; color: #f4f3f1; font-weight: 300; }
 	a:focus-visible, button:focus-visible, .reel:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
 	h2 { font-size: clamp(2rem, 4vw, 3.5rem); font-weight: 200; line-height: 1.1; letter-spacing: -0.02em; }
 
 	.hero { position: relative; height: 100svh; min-height: 38rem; overflow: hidden; display: flex; align-items: flex-end; }
-	.photo { position: absolute; top: 4.25rem; left: 0; width: 100%; height: calc(100% - 4.25rem); --at: 60% 0; filter: brightness(0.72); transition: filter 3s ease, transform 14s ease-out; animation: lights 2.2s ease-out; }
-	.photo.shot-2 { --at: 50% 6%; }
-	.photo.shot-3 { --at: 50% 0; }
+	.photo { position: absolute; top: 4.25rem; left: 0; width: 100%; height: calc(100% - 4.25rem); --at: 50% 0; filter: brightness(0.72); transition: filter 3s ease, transform 14s ease-out; animation: lights 2.2s ease-out; }
 	.photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--at); -webkit-mask-image: var(--m, none); mask-image: var(--m, none); }
 	/* Continues the wall up behind the menu, so the fade has no edge to hide: the photo flipped upward and
 	   stretched, so only its top sliver of bare wall shows, never a reflection of the head. */
@@ -291,7 +271,7 @@
 	/* Eased at both ends: a straight fade leaves a visible line where it stops. */
 	.shade::before { content: ''; position: absolute; inset: 0 0 auto; height: 14rem; background: linear-gradient(#0b0b0d, #0b0b0def 15%, #0b0b0dc8 30%, #0b0b0d93 45%, #0b0b0d5a 60%, #0b0b0d28 75%, #0b0b0d0a 88%, #0b0b0d00); }
 	.credits { position: relative; width: 100%; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 2rem 4rem; padding: 0 var(--gutter) clamp(2rem, 5vh, 3.5rem); }
-	.mark { display: flex; align-items: center; gap: calc(clamp(0.9rem, 2vw, 2rem) * var(--s)); }
+	.mark { --s: 0.8; /* size of the logo, name and icons together */ display: flex; align-items: center; gap: calc(clamp(0.9rem, 2vw, 2rem) * var(--s)); }
 	.mark img { height: calc(clamp(5.5rem, 11vw, 10rem) * var(--s)); width: auto; filter: invert(1); }
 	h1 { font-family: 'Zen Kurenaido', sans-serif; font-size: calc(clamp(1.2rem, 4.1vw, 4.2rem) * var(--s)); line-height: 1.1; letter-spacing: 0.14em; text-transform: uppercase; }
 	.mark p { margin-top: calc(0.5rem * var(--s)); font-size: max(0.75rem, clamp(0.82rem, 1.4vw, 1.3rem) * var(--s)); color: #d6d4d2; }
@@ -360,21 +340,14 @@
 	.social a:hover { color: #fff; }
 	.social a:hover span { text-decoration: underline; text-underline-offset: 0.35em; }
 
-	/* Photo 3 sits a little higher, under a lighter shade, so the piano keys show. */
+	/* The photo sits a little higher, under a lighter shade, so the piano keys show. */
 	@media (min-width: 801px) {
-		.photo.shot-3 { top: calc(4.25rem - 2.8vw); height: calc(100% - 4.25rem + 2.8vw); }
-		.photo.shot-3 ~ .shade { background: linear-gradient(to top, #0b0b0d 1%, #0b0b0d80 15%, #0b0b0d40 32%, #0b0b0d00 55%); }
-	}
-
-	/* Photo 2 is square: filling a wide screen would enlarge it, so show it smaller and fade its sides. */
-	@media (min-width: 801px) and (min-aspect-ratio: 5/4) {
-		.photo.shot-2 { --m: linear-gradient(to right, transparent, #0008 14%, #000 32%, #000 70%, #0008 87%, transparent); left: auto; right: 9%; width: min(74%, 122svh); --at: 50% 0; }
+		.photo { top: calc(4.25rem - 2.8vw); height: calc(100% - 4.25rem + 2.8vw); }
+		.shade { background: linear-gradient(to top, #0b0b0d 1%, #0b0b0d80 15%, #0b0b0d40 32%, #0b0b0d00 55%); }
 	}
 
 	@media (max-width: 800px) {
-		.photo { --at: 58% 0; height: 74%; }
-		.photo.shot-2 { --at: 66% 0; }
-		.photo.shot-3 { --at: 72% 0; }
+		.photo { --at: 72% 0; height: 74%; }
 		.shade::before { height: 12rem; }
 		.shade { background: linear-gradient(to top, #0b0b0d 24%, #0b0b0db3 42%, #0b0b0d00 66%); }
 		.film-text { background: linear-gradient(to top, #0b0b0df2 8%, #0b0b0db3 34%, #0b0b0d00 68%); }
