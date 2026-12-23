@@ -269,7 +269,7 @@
 	{:else if ready}
 		<div class="columns">
 			<button type="button" class="c-title" class:on={sort === 'title'} on:click={press('title')}>Title</button>
-			<span>For</span>
+			<span class="c-for">For</span>
 			<button type="button" class:on={sort === 'newest' || sort === 'oldest'} class:up={sort === 'oldest'} on:click={press('newest', 'oldest')}>Year</button>
 			<button type="button" class:on={sort === 'shortest' || sort === 'longest'} class:up={sort === 'shortest'} on:click={press('shortest', 'longest')}>Length</button>
 		</div>
@@ -429,6 +429,23 @@
 	.empty a { background: #000; color: #f4f3f1; box-shadow: inset 0 0 0 1.5px #f4f3f1; }
 
 
+	/* As the window narrows, year and length close up to leave room for the words... */
+	@media (max-width: 1300px) {
+		.columns, .row { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) clamp(7.4rem, 10.5vw, 8.5rem) clamp(5.6rem, 9.8vw, 8rem); column-gap: clamp(1rem, 1.85vw, 1.5rem); }
+	}
+	/* ...and then "for" moves under the title. */
+	@media (min-width: 801px) and (max-width: 1130px) {
+		.columns, .row { grid-template-columns: minmax(0, 1fr) 7.4rem 6.5rem; column-gap: 1.5rem; }
+		.c-for { display: none; }
+		.row { grid-template-areas: 'title year length' 'for year length'; row-gap: 0.1rem; padding: 0.15rem 0; }
+		.row.again { grid-template-areas: 'for year length'; }
+		.again .title { display: none; }
+		.title { grid-area: title; }
+		.for { grid-area: for; color: #cfcdca; }
+		.year { grid-area: year; }
+		.length { grid-area: length; }
+		.thumb { top: 0.7rem; }
+	}
 	@media (max-width: 800px) {
 		.page, .foot { --footer: calc(8.5rem + env(safe-area-inset-bottom)); }
 		.lights i { width: 20rem; margin-left: -10rem; height: 34rem; left: calc(14% + var(--i) * 24%); filter: blur(30px); }
