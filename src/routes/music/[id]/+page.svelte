@@ -161,6 +161,7 @@
 						</div>
 						{#if options.length > 1}<RecordingList {options} {current} {choose} cover={piece.thumb ?? (piece.image && coverOf(piece))} />{/if}
 					</div>
+					{#if piece.recordings?.credit}<p class="credit">{@html piece.recordings.credit}</p>{/if}
 					{#if streaming.length}
 						<p class="streaming"><span class="dim">Also on</span>{#each streaming as { name, icon, href }}<a {href} target="_blank" rel="noopener"><img src={`/assets/mono/${icon}.svg`} alt="" /><span>{name}</span></a>{/each}</p>
 					{/if}
@@ -313,6 +314,8 @@
 	.player { --player-pad: 0; --album-width: 100%; }
 	.soon { margin-top: 0.75rem; }
 	.framed { overflow: hidden; border-radius: 0.75rem; box-shadow: 0 0 0 1px #ffffff1c, 0 -1rem 6rem -2rem color-mix(in srgb, var(--light) 28%, transparent); }
+	.credit { max-width: 40rem; margin-top: 1.25rem; line-height: 1.6; color: #dddbd8; }
+	.credit + .streaming { margin-top: 0.5rem; }
 	.streaming { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.5rem; margin-top: 1.1rem; }
 	.streaming a { display: flex; align-items: center; gap: 0.45rem; min-height: 2.75rem; color: #dddbd8; transition: color 0.2s; }
 	.streaming a:hover { color: #fff; }

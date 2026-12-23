@@ -16,7 +16,7 @@
 			"image": "The cover. Square, at least 1000 x 1000. White covers are dimmed a little by themselves.",
 			"cover, thumb, coverRound": "Optional lighter copies of the image: for pages, for the Music list, and for the round notes on the home page. Without them the image is used.",
 			"videos": "\"title\" is its name in the list of recordings. \"url\" is the YouTube embed address. \"related\": true is for a video that is not a recording of the piece itself: it comes last, and stays out of the Music page's player.",
-			"recordings": "A release on streaming services. \"preview\" is the Spotify embed address. \"comingSoon\": true announces it before there are links. Any of the links can be left out.",
+			"recordings": "A release on streaming services. \"preview\" is the Spotify embed address. \"comingSoon\": true announces it before there are links. Any of the links can be left out. \"credit\" is a line under the player on the piece's page, such as who recorded it and for which album. It may contain HTML.",
 			"soundcloud": "\"url\" is the SoundCloud embed address, and \"height\" the height of its player: 180 for one track, 340 for a playlist.",
 			"customRecording": "An audio file. \"description\" is for large screens and \"shortDescription\" for phones. \"linkText\" names the link; without it, it says \"Read the article\". \"legalNote\" is always shown in full.",
 			"listTitle": "In recordings, soundcloud and customRecording: its name in the list of recordings. Without it, it says \"Audio recording\".",
@@ -70,6 +70,7 @@
 		],
 		"recordings": {
 			"listTitle": "Full album",
+			"credit": "Recorded by the Example Quartet for the album <i>Example Album</i>, released in November 2026.",
 			"comingSoon": false,
 			"preview": "https://open.spotify.com/embed/album/ALBUM_ID",
 			"spotify": "https://open.spotify.com/album/ALBUM_ID",
