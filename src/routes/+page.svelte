@@ -34,7 +34,7 @@
 		{ id: 'StrangerOfKinForOrchestra', image: 'stranger_of_kin_small.png', string: 1, x: 24, mobileString: 0, mobileX: 50, stemDown: true },
 		{ id: 'ihateandiloveforstringquartet', image: 'I_hate_and_I_love_medium.png', string: 4, x: 39, mobileString: 3, mobileX: 20 },
 		{ id: 'carolyn', image: 'carolyn_small.png', string: 2, x: 56, mobileString: 1, mobileX: 83 },
-		{ id: 'transients', image: 'Transients_small.png', string: 0, x: 72, mobileString: 4, mobileX: 52, stemDown: true },
+		{ id: 'whirlingOnward', image: 'whirlingonward_small.png', string: 0, x: 72, mobileString: 4, mobileX: 52, stemDown: true },
 		{ id: 'orisonForStringQuartet', image: 'orison_small.png', string: 3, x: 83, mobileString: 3, mobileX: 82 }
 	];
 	let recordings: StringNote[] = [];
