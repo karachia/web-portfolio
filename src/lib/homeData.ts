@@ -8,7 +8,7 @@ export type HomeItem = {
 };
 
 /** Latest releases (featured_items.json order), each joined to its piece in music.json. */
-export async function loadHomeData(): Promise<{ latest: HomeItem[]; music: any[] }> {
+async function fetchHomeData(): Promise<{ latest: HomeItem[]; music: any[] }> {
 	const [featured, music] = await Promise.all(
 		['/data/featured_items.json', '/data/music.json'].map((url) => fetch(url).then((r) => r.json()))
 	);
@@ -22,6 +22,16 @@ export async function loadHomeData(): Promise<{ latest: HomeItem[]; music: any[]
 		};
 	});
 	return { latest, music };
+}
+
+/** Kept for the visit, so coming back to the home page fills it in at once. */
+let cached: ReturnType<typeof fetchHomeData> | null = null;
+export function loadHomeData() {
+	cached ??= fetchHomeData().catch((err) => {
+		cached = null;
+		throw err;
+	});
+	return cached;
 }
 
 export const year = (piece: any) => piece.date.slice(0, 4);

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onDestroy, onMount } from 'svelte';
+	import { onDestroy, onMount, tick } from 'svelte';
 	import Icon from 'svelte-awesome';
 	import linkedin from 'svelte-awesome/icons/linkedin';
 	import instagram from 'svelte-awesome/icons/instagram';
@@ -63,6 +63,25 @@
 
 	const small: Record<string, string> = { whirlingOnward: '/assets/home/whirling.webp' };
 
+	// Going back here returns to the same spot. The page is short until its data arrives, so the
+	// browser's own attempt lands at the bottom; we scroll again once everything is in place.
+	let filled = false;
+	let place: { y: number; reel: number } | null = null;
+	let reelBox: HTMLElement;
+	function returnToPlace() {
+		if (!filled || !place) return;
+		window.scrollTo({ top: place.y, behavior: 'instant' });
+		if (reelBox) reelBox.scrollLeft = place.reel;
+		place = null;
+	}
+	export const snapshot = {
+		capture: () => ({ y: window.scrollY, reel: reelBox?.scrollLeft ?? 0 }),
+		restore: (saved: { y: number; reel: number }) => {
+			place = saved;
+			returnToPlace();
+		}
+	};
+
 	onMount(async () => {
 		const data = await loadHomeData();
 		recordings = onStrings.flatMap(({ id, image, ...spot }) => {
@@ -78,6 +97,9 @@
 			.sort((a, b) => b.date.localeCompare(a.date))
 			.filter((p) => !seen.has(p.title) && seen.add(p.title))
 			.slice(0, 9);
+		await tick();
+		filled = true;
+		returnToPlace();
 	});
 
 	async function toggle() {
@@ -175,7 +197,7 @@
 				<a class="quiet" href="/music">Full catalog and scores<Chevron /></a>
 			</div>
 			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-			<div class="reel" tabindex="0" role="region" aria-label="Pieces, scrolls sideways">
+			<div class="reel" bind:this={reelBox} tabindex="0" role="region" aria-label="Pieces, scrolls sideways">
 				{#each reel as piece (piece.id)}
 					{@const title = splitTitle(piece.title)}
 					<a href={`/music/${piece.id}`}>
@@ -214,10 +236,10 @@
 	<section class="art">
 		<div class="art-head">
 			<h2>I love drawing, too</h2>
-			<a class="quiet" href="/art">See all the art</a>
+			<a class="quiet" href="/art">See all the art<Chevron /></a>
 		</div>
 		{#each drawings as d}
-			<a class="drawing" href="/art" aria-label={`${d.title}, in the art gallery`}>
+			<a class="drawing" href={`/art?piece=artwork-${d.n}`} aria-label={`${d.title}, in the art gallery`}>
 				<img src={`/assets/home/art-${d.n}.webp`} alt={d.alt} loading="lazy" />
 			</a>
 		{/each}
@@ -305,7 +327,7 @@
 
 	.art { margin-top: clamp(5rem, 9vw, 8rem); display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(0.75rem, 1.5vw, 1.5rem); padding: 0 var(--gutter); }
 	.art img { width: 100%; aspect-ratio: 3/4; object-fit: cover; }
-	.art-head { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem 2rem; margin-bottom: 1rem; }
+	.art-head { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: flex-start; gap: 0.75rem; margin-bottom: 1rem; }
 	.drawing img { filter: brightness(0.88); transition: filter 0.4s; }
 	.drawing:hover img, .drawing:focus-visible img { filter: none; }
 
@@ -324,6 +346,12 @@
 	.social a { display: flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; color: #cfcdca; transition: color 0.2s; }
 	.social a:hover { color: #fff; }
 	.social a:hover span { text-decoration: underline; text-underline-offset: 0.35em; }
+
+	/* Photo 3 sits a little higher, under a lighter shade, so the piano keys show. */
+	@media (min-width: 801px) {
+		.photo.shot-3 { object-position: 50% -2.8vw; }
+		.photo.shot-3 ~ .shade { background: linear-gradient(to top, #0b0b0d 1%, #0b0b0d80 15%, #0b0b0d40 32%, #0b0b0d00 55%), linear-gradient(to bottom, #0b0b0d 4rem, #0b0b0d00 10rem); }
+	}
 
 	/* Photo 2 is square: filling a wide screen would enlarge it, so show it smaller and fade its sides. */
 	@media (min-width: 801px) and (min-aspect-ratio: 5/4) {

@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onDestroy, onMount } from 'svelte';
   import Footer from '$lib/components/Footer.svelte';
-  import { goto } from '$app/navigation';
+  import { goto, replaceState } from '$app/navigation';
   import { fade } from 'svelte/transition';
 
   let artwork: any[] = [];
@@ -20,6 +20,16 @@
       loading = false;
     }
     mounted = true;
+
+    // /art?piece=artwork-4 opens that piece, for example from the home page.
+    const wanted = new URLSearchParams(window.location.search).get('piece');
+    const piece = wanted && artwork.find((a) => a.id === wanted);
+    if (piece) openModal(piece);
+  });
+
+  // Leaving with a piece open must not keep the next page from scrolling.
+  onDestroy(() => {
+    if (typeof document !== 'undefined') document.body.style.overflow = '';
   });
 
   // Prevent background scrolling when modal is open
@@ -44,6 +54,7 @@
   function closeModal() {
     showModal = false;
     selectedArtwork = null;
+    if (window.location.search) replaceState('/art', {});
   }
 
   function showPrev() {
