@@ -15,7 +15,7 @@
 
 <!-- The menu bar's frosted glass, laid over the end of the page. The page sets --footer, its height. -->
 <footer>
-	<a class="contact-link" href="/#contact">Contact Me!</a>
+	<a class="contact-link" href="/#contact">Contact</a>
 	<div class="copy">
 		<p>© {new Date().getFullYear()} Sina Karachiani. All rights reserved.</p>
 		<p>Made with ❤️ by myself in San Francisco, CA</p>

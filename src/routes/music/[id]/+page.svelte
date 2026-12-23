@@ -45,6 +45,13 @@
 	$: streaming = Object.entries(services).filter(([key]) => piece?.recordings?.[key]);
 	$: scores = piece?.score?.scoreOptions ?? [];
 	$: preview = scores.find((s: any) => s.preview)?.preview;
+	// PREVIEW ONLY: on large screens, the cover's edges blur into the dark, or it is reflected below.
+	let soft = localStorage.getItem('preview-cover') === 'blur';
+	function changeEdges() {
+		soft = !soft;
+		localStorage.setItem('preview-cover', soft ? 'blur' : 'reflection');
+	}
+
 	let choosing = false;
 	let perusing = false;
 	$: movements = (piece?.movements ?? []).map((m: any, i: number) => ({
@@ -125,7 +132,7 @@
 			<a class="back" href="/music" on:click={back}><svg viewBox="0 0 8 12" aria-hidden="true"><path d="M6.5 1.5 2 6l4.5 4.5" /></svg>All music</a>
 
 			<header class:pictured={piece.image}>
-				{#if piece.image}<div class="cover"><img src={coverOf(piece)} alt={`Cover of ${title.latin}`} /></div>{/if}
+				{#if piece.image}<div class="cover" class:soft><img src={coverOf(piece)} alt={`Cover of ${title.latin}`} /><img class="echo" src={coverOf(piece)} alt="" /></div>{/if}
 				<div class="intro">
 					<h1>{title.latin}{#if title.persian}<span class="persian" lang="fa" dir="rtl">{title.persian}</span>{/if}</h1>
 					{#if written}<p class="written">{written}</p>{/if}
@@ -257,7 +264,7 @@
 	{/if}
 </div>
 <div class="foot"><CinematicFooter /></div>
-<DesignSwitch />
+<DesignSwitch>{#if piece?.image}<button type="button" class="edges" on:click={changeEdges}>Cover: {soft ? 'blurred edges' : 'reflection'}</button>{/if}</DesignSwitch>
 
 <style>
 	.page, .foot { --gutter: clamp(1.25rem, 4.5vw, 4.5rem); --footer: calc(5.5rem + env(safe-area-inset-bottom)); --dim: #a5a3a8; --line: #ffffff1f; position: relative; z-index: 2; background: #0b0b0d; color: #f4f3f1; font-weight: 300; }
@@ -285,8 +292,17 @@
 
 	header { display: grid; gap: clamp(2rem, 5vw, 5rem); align-items: center; }
 	.pictured { grid-template-columns: minmax(0, 1fr) minmax(0, 25rem); }
-	.cover { position: relative; grid-column: 2; grid-row: 1; aspect-ratio: 1; border-radius: 0.5rem; overflow: hidden; box-shadow: 0 1.5rem 5rem -1rem color-mix(in srgb, var(--light) 38%, transparent), 0 1rem 2.5rem #0008; }
-	.cover img { width: 100%; height: 100%; object-fit: cover; }
+	.cover { position: relative; grid-column: 2; grid-row: 1; aspect-ratio: 1; border-radius: 0.5rem; box-shadow: 0 0 6rem -1rem color-mix(in srgb, var(--light) 34%, transparent); }
+	.cover img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+	/* The cover stands on a dark, polished stage floor: a mirrored copy, blurred and quickly lost in the dark. */
+	.cover .echo { position: absolute; top: calc(100% + 3px); left: 0; transform: scaleY(-1); filter: blur(3px); pointer-events: none; -webkit-mask-image: linear-gradient(to top, rgb(0 0 0 / 0.34), rgb(0 0 0 / 0.12) 11%, rgb(0 0 0 / 0.03) 20%, transparent 26%); mask-image: linear-gradient(to top, rgb(0 0 0 / 0.34), rgb(0 0 0 / 0.12) 11%, rgb(0 0 0 / 0.03) 20%, transparent 26%); }
+	/* The other option: the picture stays sharp in the middle, and its edges melt into a blurred copy behind it. */
+	@media (min-width: 901px) {
+		.soft { isolation: isolate; box-shadow: none; }
+		.soft img:first-child { --fade: transparent, rgb(0 0 0 / 0.35) 5%, #000 15%, #000 85%, rgb(0 0 0 / 0.35) 95%, transparent; -webkit-mask-image: linear-gradient(var(--fade)), linear-gradient(to right, var(--fade)); mask-image: linear-gradient(var(--fade)), linear-gradient(to right, var(--fade)); -webkit-mask-composite: source-in; mask-composite: intersect; }
+		.soft .echo { z-index: -1; top: 0; transform: none; filter: blur(26px); opacity: 0.6; -webkit-mask-image: none; mask-image: none; }
+	}
+	@media (max-width: 900px) { .edges { display: none; } }
 	.intro { position: relative; min-width: 0; }
 	.written { margin-top: 0.6rem; font-size: clamp(1.2rem, 2vw, 1.5rem); font-style: italic; color: #dddbd8; }
 	.written + .dim { margin-top: 0.4rem; }
@@ -381,10 +397,11 @@
 	   and its lower part blurs and fades into the dark, where the title overlaps it. */
 	@media (max-width: 900px) {
 		.pictured { --overlap: clamp(5.5rem, 17vw, 8.5rem); grid-template-columns: minmax(0, 1fr); gap: 0; }
-		.cover { grid-column: 1; width: 100%; height: min(100vw - 2 * var(--gutter), 34rem, 75svh); aspect-ratio: auto; box-shadow: none; -webkit-mask-image: linear-gradient(#000 38%, rgb(0 0 0 / 0.72) 54%, rgb(0 0 0 / 0.27) 72%, rgb(0 0 0 / 0.07) 88%, transparent); mask-image: linear-gradient(#000 38%, rgb(0 0 0 / 0.72) 54%, rgb(0 0 0 / 0.27) 72%, rgb(0 0 0 / 0.07) 88%, transparent); }
+		.cover { --edge: 0.6rem; grid-column: 1; margin-inline: calc(var(--edge) - var(--gutter)); height: min(100vw - 2 * var(--edge), 34rem, 75svh); overflow: hidden; aspect-ratio: auto; box-shadow: none; -webkit-mask-image: linear-gradient(#000 38%, rgb(0 0 0 / 0.72) 54%, rgb(0 0 0 / 0.27) 72%, rgb(0 0 0 / 0.07) 88%, transparent); mask-image: linear-gradient(#000 38%, rgb(0 0 0 / 0.72) 54%, rgb(0 0 0 / 0.27) 72%, rgb(0 0 0 / 0.07) 88%, transparent); }
 		.cover::after { content: ''; position: absolute; inset: 45% 0 0; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); -webkit-mask-image: linear-gradient(transparent, #000 60%); mask-image: linear-gradient(transparent, #000 60%); }
 		.pictured .intro { margin-top: calc(-1 * var(--overlap)); }
 		.cover img { object-position: top; }
+		.cover .echo { display: none; }
 		.pictured .persian { color: #dddbd8; }
 		.pictured h1, .pictured .written { text-shadow: 0 0 1.25rem #0b0b0dcc; }
 	}
