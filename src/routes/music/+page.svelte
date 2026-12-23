@@ -336,11 +336,11 @@
 	.by-length { grid-area: length; }
 	/* The original design's sliding pill. */
 	.views { grid-area: title; justify-self: end; align-self: end; margin-bottom: clamp(0.5rem, 1.5vw, 1.25rem); position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 0.3rem; border-radius: 999px; background: rgb(20 20 23 / 0.7); box-shadow: inset 0 0 0 1px #ffffff33; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
-	.views::before { content: ''; position: absolute; inset: 0.3rem 50% 0.3rem 0.3rem; border-radius: 999px; background: #f4f3f1; transition: transform 0.3s cubic-bezier(0.3, 0.9, 0.3, 1); }
+	.views::before { content: ''; position: absolute; inset: 0.3rem 50% 0.3rem 0.3rem; border-radius: 999px; background: #ffffff26; box-shadow: inset 0 0 0 1px #ffffff2e; transition: transform 0.3s cubic-bezier(0.3, 0.9, 0.3, 1); }
 	.views.second::before { transform: translateX(100%); }
 	.views button { position: relative; min-width: 8rem; height: 2.4rem; padding: 0 1.1rem; border-radius: 999px; font-weight: 500; color: #cfcdca; transition: color 0.3s; }
 	.views button:hover { color: #fff; }
-	.views [aria-pressed='true'], .views [aria-pressed='true']:hover { color: #0b0b0d; }
+	.views [aria-pressed='true'] { color: #fff; }
 
 	.search { grid-area: search; position: relative; min-width: 0; }
 	.search svg { position: absolute; z-index: 1; left: 1.1rem; top: 50%; width: 1.1rem; transform: translateY(-50%); stroke: var(--dim); pointer-events: none; }

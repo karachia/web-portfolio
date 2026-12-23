@@ -355,7 +355,7 @@
 									I'd love to hear from you about performances of this piece, questions, or collaborations!
 								</p>
 								<a
-									href="/contact"
+									href={`/contact?piece=${musicItem.id}`}
 									class="inline-flex items-center rounded-3xl bg-zinc-800 px-6 py-3 text-sm font-medium text-white shadow-md transition-all duration-200 hover:bg-zinc-700 hover:shadow-lg"
 								>
 									Contact Me!

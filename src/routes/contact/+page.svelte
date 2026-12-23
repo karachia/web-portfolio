@@ -55,6 +55,10 @@
   // Load music data for preselection
   let allMusic: any[] = [];
 
+  // The piece the visitor came from, for messages that have no piece menu
+  $: linkedPiece = allMusic.find((piece) => piece.id === capturedPiece);
+  $: linkedName = linkedPiece ? `${linkedPiece.title}${linkedPiece.for ? ` for ${linkedPiece.for}` : ''}` : '';
+
   // Reactive preselection when data is loaded
   $: if (allMusic.length > 0 && capturedPiece && !selectedPiece && 
          ((capturedType === 'scorePurchase' || messageType === 'scorePurchase') || 
@@ -124,9 +128,8 @@
   // Function to handle message type selection
   function selectMessageType(type: string) {
     messageType = type;
-    // Clear captured values since user is manually selecting
+    // The piece from the link is kept, so it fills in whichever form is chosen
     capturedType = null;
-    capturedPiece = null;
     selectedPiece = null;
     if (!hasNavigatedToForm) {
       // When message type is selected, add to history
@@ -140,9 +143,7 @@
   // Function to clear message type
   function clearMessageType() {
     messageType = '';
-    // Clear captured values and selected piece
     capturedType = null;
-    capturedPiece = null;
     selectedPiece = null;
     if (hasNavigatedToForm) {
       hasNavigatedToForm = false;
@@ -260,6 +261,7 @@
         form.reset();
         // Reset all data
         clearMessageType();
+        capturedPiece = null;
         musicCommissionData = { duration: '', estimatedDate: '', instrumentation: '', performer: '', performanceLocation: '' };
         artCommissionData = { dateNeeded: '', size: '', delivery: '' };
         performanceNoticeData = { date: '', location: '', performer: '' };
@@ -323,6 +325,9 @@
         <!-- Message Type Selection -->
         <div class="space-y-6">
           <h2 class="text-2xl font-semibold text-gray-800">What type of message would you like to send?</h2>
+          {#if linkedName}
+            <p class="text-gray-600">About <i>{linkedPiece.title}</i>{linkedPiece.for ? ` for ${linkedPiece.for}` : ''}</p>
+          {/if}
           <div class="grid gap-4">
             <button
               type="button"
@@ -419,7 +424,7 @@
           </div>
           <div>
             <label for="subject" class="block text-gray-700 font-medium mb-1">Subject *</label>
-            <input id="subject" name="subject" type="text" required class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-purple-400" />
+            <input id="subject" name="subject" type="text" required value={messageType === 'general' && linkedName ? `About ${linkedName}` : ''} class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-purple-400" />
           </div>
           
           <!-- Conditional Fields -->
