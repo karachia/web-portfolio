@@ -13,6 +13,9 @@
 		"tags": ["string quartet", "quartet", "viola", "violin", "cello"],
 		"date": "2026-06-28",
 		"detailed_instrumentation": "2 Violins, Viola, Cello",
+		"videos": [
+			{ "title": "Score video", "url": "https://www.youtube.com/embed/aSxK-7-jl_k?si=fYCxJBQkH37D0UbH" }
+		],
 		"soundcloud": {
 			"url": "https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/soundcloud%253Atracks%253A2394151272&color=%23a8e0fc",
 			"width": "100%",
