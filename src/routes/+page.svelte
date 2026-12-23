@@ -276,7 +276,7 @@
 	.quiet { text-decoration: underline; text-decoration-color: #ffffff66; text-underline-offset: 0.35em; }
 	.quiet:hover { text-decoration-color: #fff; }
 
-	.works-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem 2rem; padding: 0 var(--gutter); }
+	.works-head { display: flex; flex-direction: column; align-items: flex-start; gap: 0.75rem; padding: 0 var(--gutter); }
 	.reel { display: flex; gap: clamp(1rem, 2vw, 2rem); margin-top: 2rem; padding: 0.5rem var(--gutter) 2rem; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-left: var(--gutter); scrollbar-width: thin; scrollbar-color: #55545a transparent; }
 	.reel a { flex: none; width: clamp(15rem, 26vw, 24rem); scroll-snap-align: start; }
 	.reel img { width: 100%; aspect-ratio: 1; object-fit: cover; margin-bottom: 1rem; filter: brightness(0.82); transition: filter 0.4s; }
@@ -312,6 +312,11 @@
 	.social a { display: flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; color: #cfcdca; transition: color 0.2s; }
 	.social a:hover { color: #fff; }
 	.social a:hover span { text-decoration: underline; text-underline-offset: 0.35em; }
+
+	/* Photo 2 is square: filling a wide screen would enlarge it, so show it smaller and fade its sides. */
+	@media (min-width: 801px) and (min-aspect-ratio: 5/4) {
+		.photo.shot-2 { --m: linear-gradient(to right, transparent, #0008 14%, #000 32%, #000 70%, #0008 87%, transparent); left: auto; right: 9%; width: min(74%, 122svh); object-position: 50% 0; -webkit-mask-image: var(--m); mask-image: var(--m); }
+	}
 
 	@media (max-width: 800px) {
 		.photo { object-position: 58% 0; height: 74%; }
