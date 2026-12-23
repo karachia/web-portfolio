@@ -1,7 +1,5 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import Icon from 'svelte-awesome';
-	import volumeUp from 'svelte-awesome/icons/volumeUp';
 	import Chevron from '$lib/components/Chevron.svelte';
 	import PlayerModal from '$lib/components/PlayerModal.svelte';
 	import StagePage from '$lib/components/StagePage.svelte';
@@ -114,7 +112,7 @@
 		</section>
 		{#if listen.length}
 			<section>
-				<div class="heading"><Icon data={volumeUp} scale={1.7} /><h2>Listen</h2></div>
+				<div class="heading"><i class="wave" style="--icon:url(/assets/media-features/audio.png)"></i><h2>Listen</h2></div>
 				<ul class="listen">
 					{#each listen as c (c.piece.id)}
 						<li style={`--light:${c.light}`}>
@@ -140,6 +138,8 @@
 	.lead { margin-top: 1rem; font-size: 1.15rem; color: #cfcdca; }
 	.heading { display: flex; align-items: center; gap: 0.7rem; color: var(--accent); }
 	.heading i { width: 1.6rem; height: 1.6rem; background: currentColor; -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; }
+	/* Its thin lines need a little more size to match the others. */
+	.heading .wave { width: 2rem; height: 2rem; }
 	section { margin-top: clamp(2.25rem, 4.5vw, 3.5rem); }
 	section + section { margin-top: clamp(3.5rem, 7vw, 6rem); }
 	ul { display: grid; gap: clamp(2rem, 4vw, 3.25rem) clamp(1rem, 2.2vw, 2rem); align-content: start; margin-top: 1.25rem; }
@@ -179,11 +179,11 @@
 	.releases { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 	/* Each release sits on a card in the colors of its own cover: a blurred, darkened copy of it. */
 	.releases { gap: clamp(0.75rem, 1.6vw, 1.5rem); }
-	.releases li { position: relative; isolation: isolate; overflow: hidden; padding: clamp(0.6rem, 1.1vw, 1rem); border-radius: 1rem; background: #17171a; box-shadow: 0 0 0 1px #ffffff1c, 0 1rem 4rem -1rem color-mix(in srgb, var(--light) 25%, transparent); transition: box-shadow 0.4s; }
-	.releases li:has(.release:hover), .releases li:has(.release:focus-visible) { box-shadow: 0 0 0 1px color-mix(in srgb, var(--light) 60%, transparent), 0 1rem 5rem -0.5rem color-mix(in srgb, var(--light) 50%, transparent); }
-	.backdrop { z-index: -1; filter: blur(40px) saturate(1.5) brightness(0.3); transform: scale(1.5); }
+	.releases li { position: relative; isolation: isolate; overflow: hidden; padding: clamp(0.6rem, 1.1vw, 1rem); border-radius: 1rem; background: #17171a; box-shadow: 0 0 0 1px #ffffff1c, 0 1rem 4rem -1rem color-mix(in srgb, var(--light) 14%, transparent); transition: box-shadow 0.4s; }
+	.releases li:has(.release:hover), .releases li:has(.release:focus-visible) { box-shadow: 0 0 0 1px color-mix(in srgb, var(--light) 38%, transparent), 0 1rem 5rem -0.5rem color-mix(in srgb, var(--light) 28%, transparent); }
+	.backdrop { z-index: -1; filter: blur(40px) saturate(1.25) brightness(0.26); transform: scale(1.5); }
 	/* A touch of the piece's spotlight, so black and white covers don't turn plain gray. */
-	.releases li::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(165deg, color-mix(in srgb, var(--light) 16%, transparent), #0b0b0d80 85%); }
+	.releases li::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(165deg, color-mix(in srgb, var(--light) 11%, transparent), #0b0b0d80 85%); }
 	.releases .picture { aspect-ratio: 1; border-radius: 0.5rem; box-shadow: 0 0.5rem 1.5rem #0007; }
 	.releases .release:hover .picture { box-shadow: 0 0.5rem 1.5rem #0007; }
 	.releases .picture img { filter: brightness(0.9); }
