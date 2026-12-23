@@ -3,6 +3,7 @@
 	import { replaceState } from '$app/navigation';
 	import { page } from '$app/stores';
 	import CinematicFooter from '$lib/components/CinematicFooter.svelte';
+	import Tabs from '$lib/components/Tabs.svelte';
 	import PlayerModal from '$lib/components/PlayerModal.svelte';
 	import { baseTitle, duration, forces, hasScore, lights, matches, searchText, sources, span, years } from '$lib/catalog';
 	import { coverOf, loadMusic, splitTitle } from '$lib/homeData';
@@ -32,7 +33,8 @@
 	let length = params.get('length') ?? '';
 	let listen = params.has('recording');
 	let score = params.has('score');
-	let byCategory = params.get('view') === 'category';
+	let view = params.get('view') === 'category' ? 'By category' : 'Full list';
+	$: byCategory = view === 'By category';
 	let sort: Sort = (params.get('sort') ?? '') in sorts ? (params.get('sort') as Sort) : 'newest';
 	if (!(length in lengths)) length = '';
 
@@ -206,10 +208,7 @@
 			<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" /><path d="m13 13 4.5 4.5" /></svg>
 			<input type="search" bind:value={query} placeholder="Title, instrument, or year" aria-label="Search by title, instrument, or year" autocomplete="off" spellcheck="false" />
 		</label>
-		<div class="views" class:second={byCategory} role="group" aria-label="View">
-			<button type="button" aria-pressed={!byCategory} on:click={() => (byCategory = false)}>Full list</button>
-			<button type="button" aria-pressed={byCategory} on:click={() => (byCategory = true)}>By category</button>
-		</div>
+		<div class="views"><Tabs label="View" options={['Full list', 'By category']} bind:value={view} /></div>
 		<select class="sort" bind:value={sort} aria-label="Sort">
 			{#each Object.entries(sorts) as [value, s]}<option {value}>{s.label}</option>{/each}
 		</select>
@@ -322,11 +321,11 @@
 
 	/* Stage lights, one per category, fixed above the screen. The one in use swings to its piece. */
 	.lights { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
-	.lights i { position: absolute; top: -5rem; left: calc(24% + var(--i) * 18%); width: 38rem; height: 44rem; margin-left: -19rem; filter: blur(48px); opacity: 0.5; transform-origin: 50% 0; transform: rotate(calc(24deg - var(--i) * 13deg)); transition: opacity 0.8s, transform 0.9s cubic-bezier(0.3, 0.7, 0.2, 1); will-change: transform, opacity; animation: arrive 1.4s ease-out; }
+	.lights i { position: absolute; top: -5rem; left: calc(24% + var(--i) * 18%); width: 38rem; height: 44rem; margin-left: -19rem; filter: blur(48px); opacity: 0.36; transform-origin: 50% 0; transform: rotate(calc(24deg - var(--i) * 13deg)); transition: opacity 0.8s, transform 0.9s cubic-bezier(0.3, 0.7, 0.2, 1); will-change: transform, opacity; animation: arrive 1.4s ease-out; }
 	.lights b { position: absolute; inset: 0; background: linear-gradient(var(--light), color-mix(in srgb, var(--light) 40%, transparent) 45%, transparent 92%); clip-path: polygon(43% 0, 57% 0, 96% 100%, 4% 100%); transform-origin: 50% 0; animation: sway 14s calc(var(--i) * -4.3s) ease-in-out infinite alternate; }
-	.lights.away i { opacity: 0.16; }
-	.lights.any i { opacity: 0.12; }
-	.lights.any .lit { opacity: 0.62; }
+	.lights.away i { opacity: 0.13; }
+	.lights.any i { opacity: 0.09; }
+	.lights.any .lit { opacity: 0.48; }
 	@keyframes arrive { from { opacity: 0; } }
 	@keyframes sway { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }
 	.controls, .columns, .lists, .empty { position: relative; }
@@ -336,12 +335,7 @@
 	.sort { grid-area: sort; }
 	.by-length { grid-area: length; }
 	/* The original design's sliding pill. */
-	.views { grid-area: title; justify-self: end; align-self: end; margin-bottom: clamp(0.5rem, 1.5vw, 1.25rem); position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 0.3rem; border-radius: 999px; background: rgb(20 20 23 / 0.7); box-shadow: inset 0 0 0 1px #ffffff33; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
-	.views::before { content: ''; position: absolute; inset: 0.3rem 50% 0.3rem 0.3rem; border-radius: 999px; background: #ffffff26; box-shadow: inset 0 0 0 1px #ffffff2e; transition: transform 0.3s cubic-bezier(0.3, 0.9, 0.3, 1); }
-	.views.second::before { transform: translateX(100%); }
-	.views button { position: relative; min-width: 8rem; height: 2.4rem; padding: 0 1.1rem; border-radius: 999px; font-weight: 500; color: #cfcdca; transition: color 0.3s; }
-	.views button:hover { color: #fff; }
-	.views [aria-pressed='true'] { color: #fff; }
+	.views { grid-area: title; justify-self: end; align-self: end; margin-bottom: clamp(0.5rem, 1.5vw, 1.25rem); }
 
 	.search { grid-area: search; position: relative; min-width: 0; }
 	.search svg { position: absolute; z-index: 1; left: 1.1rem; top: 50%; width: 1.1rem; transform: translateY(-50%); stroke: var(--dim); pointer-events: none; }
@@ -453,9 +447,7 @@
 		.page, .foot { --footer: calc(8.5rem + env(safe-area-inset-bottom)); }
 		.lights i { width: 20rem; margin-left: -10rem; height: 34rem; left: calc(14% + var(--i) * 24%); filter: blur(30px); }
 		.controls { grid-template: 'title title title' auto 'search search search' auto 'views sort sort' auto 'kinds kinds filter' auto 'status status status' auto / auto 1fr auto; gap: 0.6rem; }
-		.views { grid-area: views; margin: 0; padding: 0.2rem; }
-		.views::before { inset: 0.2rem 50% 0.2rem 0.2rem; }
-		.views button { min-width: 0; height: 2.35rem; padding: 0 0.75rem; font-size: 0.9rem; white-space: nowrap; }
+		.views { grid-area: views; margin: 0; }
 		select { width: 100%; min-width: 0; padding: 0 2rem 0 1rem; }
 		/* One line that scrolls sideways, fading where there's more. */
 		.kinds { justify-self: stretch; min-width: 0; flex-wrap: nowrap; margin-left: calc(-1 * var(--gutter)); padding: 0.2rem 1.5rem 0.2rem var(--gutter); max-width: none; overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(to right, transparent, #000 1.25rem, #000 calc(100% - 2rem), transparent); mask-image: linear-gradient(to right, transparent, #000 1.25rem, #000 calc(100% - 2rem), transparent); }
@@ -476,11 +468,10 @@
 		.length { grid-area: length; font-size: 0.9rem; }
 	}
 	@media (max-width: 380px) {
-		.views button { padding: 0 0.55rem; font-size: 0.85rem; }
 		select { padding: 0 1.75rem 0 0.8rem; background-position: right 0.35rem center; }
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.lights i, .lights b, .panel { animation: none; }
-		.lights i, .row, .row::before, .views::before, .play { transition: none; }
+		.lights i, .row, .row::before, .play { transition: none; }
 	}
 </style>

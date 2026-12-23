@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Chevron from '$lib/components/Chevron.svelte';
 	import StagePage from '$lib/components/StagePage.svelte';
+	import Tabs from '$lib/components/Tabs.svelte';
 	import { bios } from '$lib/bios';
 
 	const milestones = [
@@ -41,7 +42,7 @@
 	<meta name="description" content="Sina Karachiani is an Iranian-American composer, pianist, artist, and software engineer based in San Francisco. Read his story, and a bio for programs and press." />
 </svelte:head>
 
-<StagePage lightSwitch glow={0.28} beams={['#b592ff', '#f5b83d']} accent={['#ffc08a', '#ff7f96']}>
+<StagePage lightSwitch lightsOn={false} glow={0.28} beams={['#b592ff', '#f5b83d']} accent={['#ffc08a', '#ff7f96']}>
 	<section class="hero">
 		<div class="photo">
 			<img srcset="/assets/about/portrait-small.webp 900w, /assets/about/portrait.webp 1600w" sizes="(max-width: 800px) 130vw, 65vw" src="/assets/about/portrait.webp" alt="Sina at the piano, turning to look at the camera" />
@@ -100,9 +101,7 @@
 		<div>
 			<h2>For programs and press</h2>
 			<div class="tools">
-				<div class="lengths" role="group" aria-label="Length of the bio">
-					{#each bios as b}<button type="button" aria-pressed={b === bio} on:click={() => (bio = b)}>{b.name}</button>{/each}
-				</div>
+				<Tabs label="Length of the bio" options={bios.map((b) => ({ value: b, label: b.name }))} bind:value={bio} />
 				<button type="button" class="copy" on:click={copy}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2" /><path d="M15.5 8.5v-2a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2" /></svg><span aria-live="polite">{copied || 'Copy'}</span></button>
 			</div>
 			<div class="bio" bind:this={bioBox}>
@@ -162,10 +161,6 @@
 	.press { display: grid; grid-template-columns: minmax(0, 22rem) minmax(0, 42rem); justify-content: space-between; align-items: start; gap: clamp(2rem, 6vw, 5rem); scroll-margin-top: 6rem; }
 	.press > img { width: 100%; height: auto; border-radius: 0.5rem; filter: brightness(0.86); }
 	.tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1rem; margin-top: 1.25rem; }
-	.lengths { display: flex; padding: 0.2rem; border-radius: 999px; box-shadow: inset 0 0 0 1px #ffffff33; }
-	.lengths button { min-height: 2.35rem; padding: 0 1rem; border-radius: 999px; font-weight: 400; color: #cfcdca; white-space: nowrap; cursor: pointer; transition: color 0.2s; }
-	.lengths button:not([aria-pressed='true']):hover { color: #fff; }
-	.lengths [aria-pressed='true'] { background: #f4f3f1; color: #0b0b0d; font-weight: 500; }
 	.copy { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; color: #f4f3f1; cursor: pointer; transition: color 0.2s; }
 	.copy:hover { color: var(--accent); }
 	.copy svg { width: 1.6rem; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linejoin: round; }
@@ -177,7 +172,7 @@
 	.end p { font-size: clamp(2rem, 4.6vw, 3.6rem); font-weight: 200; line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; }
 	.end div { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.75rem 1rem; margin-top: 2rem; }
 
-	@media (max-width: 1000px) { .press { grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: 2rem; } .lengths button { padding: 0 0.7rem; } }
+	@media (max-width: 1000px) { .press { grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: 2rem; } }
 	@media (max-width: 800px) {
 		.hero { min-height: 0; padding-top: 78vw; }
 		.photo { left: calc(-1 * var(--gutter)); right: auto; width: 100vw; height: 118vw; --m: linear-gradient(#0008, #000 22%, #000 58%, transparent 96%), linear-gradient(#000, #000); }
@@ -190,7 +185,6 @@
 		.milestones em { justify-self: start; }
 		.press { grid-template-columns: minmax(0, 1fr); }
 		.press > img { max-width: 16rem; }
-		.lengths { width: 100%; }
-		.lengths button { flex: 1 1 auto; padding: 0 0.4rem; font-size: 0.92rem; }
+		.tools { --tabs-width: 100%; }
 	}
 </style>

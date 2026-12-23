@@ -62,7 +62,7 @@
 	<meta name="description" content="Drawings, digital paintings, cartoons, and cards by Sina Karachiani." />
 </svelte:head>
 
-<StagePage beams={['#ff8370', '#f5b83d', '#b592ff']} accent={['#ffc08a', '#ff7f96']}>
+<StagePage waves glow={0.38} beams={['#ff8370', '#f5b83d', '#b592ff']} accent={['#ffc08a', '#ff7f96']}>
 	<div class="top">
 		<h1>Art</h1>
 		<p>I've been drawing and painting since before I could speak, and it's still a joyful, therapeutic way for me to express myself. Many of my pieces are gifts for friends and family: sketches, digital paintings, logos, cartoons, and cards.</p>

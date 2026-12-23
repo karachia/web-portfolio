@@ -15,9 +15,14 @@
 
 	/** PREVIEW ONLY: adds a switch for the lights, remembered for each page. */
 	export let lightSwitch = false;
-	let lit = true;
-	const key = () => `preview-lights:${location.pathname}`;
-	onMount(() => (lit = !lightSwitch || localStorage.getItem(key()) !== 'off'));
+	/** Whether the lights start on. */
+	export let lightsOn = true;
+	let lit = lightsOn;
+	const key = () => `preview-spotlights:${location.pathname}`;
+	onMount(() => {
+		const saved = lightSwitch && localStorage.getItem(key());
+		if (saved) lit = saved === 'on';
+	});
 	function flip() {
 		lit = !lit;
 		localStorage.setItem(key(), lit ? 'on' : 'off');
