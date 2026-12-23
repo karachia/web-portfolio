@@ -5,21 +5,11 @@
 		<meta http-equiv="X-UA-Compatible" content="IE=edge" />
 		<meta name="format-detection" content="telephone=no" />
 		
-		<!-- Resource hints for better performance -->
-		<link rel="dns-prefetch" href="//fonts.googleapis.com">
-		<link rel="dns-prefetch" href="//fonts.gstatic.com">
-		<link rel="dns-prefetch" href="//www.google.com">
-		<link rel="dns-prefetch" href="//script.google.com">
-
 		<link rel="icon" type="image/png" href="%sveltekit.assets%/images/site/icon.png" />
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-		<!-- Preconnect to Google Fonts for faster loading -->
-		<link rel="preconnect" href="https://fonts.googleapis.com">
-		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-		
-		<!-- Load only essential font weights to reduce bundle size -->
-		<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&family=Zen+Kurenaido&display=swap" rel="stylesheet">
-		<!-- <link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@100;200;300;400;500;600;700;800;900&family=Manrope:wght@200..800&family=Noto+Serif+Display:ital,wght@0,100..900;1,100..900&family=Zen+Kurenaido&display=swap" rel="stylesheet"> -->
+		<!-- Both are at the top of every page, so they load right away. The rest of the fonts are in app.css. -->
+		<link rel="preload" href="%sveltekit.assets%/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin />
+		<link rel="preload" href="%sveltekit.assets%/fonts/zen-kurenaido-latin.woff2" as="font" type="font/woff2" crossorigin />
 		<!-- Link previews. Kept here because the apps that show them don't run scripts. -->
 		<title>Sina Karachiani</title>
 		<meta property="og:type" content="website" />
