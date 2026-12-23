@@ -33,12 +33,12 @@
 			<button type="button" class="close" aria-label="Close" on:click={() => dialog.close()}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 4 12 12M16 4 4 16" /></svg></button>
 			<div class="details" class:tabbed={options.length > 1}>
 				<p class="dim">{written}</p>
+				<a href={`/music/${piece.id}`}><span>About <span class="rest">this piece</span></span><Chevron /></a>
 				{#if options.length > 1}
 					<div class="tabs" role="group" aria-label="Recording">
 						{#each options as o}<button type="button" aria-pressed={o === current} on:click={() => (current = o)}>{o.label}</button>{/each}
 					</div>
 				{/if}
-				<a href={`/music/${piece.id}`}><span>About <span class="rest">this piece</span></span><Chevron /></a>
 			</div>
 		</header>
 
@@ -79,13 +79,12 @@
 	.tabs button:focus-visible { background: #ffffff2e; color: #fff; }
 	.tabs [aria-pressed='true']:focus-visible { background: #fff; color: #0b0b0d; }
 	a:focus-visible span { text-decoration: underline; text-underline-offset: 0.3em; }
-	header { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; padding: 1rem 1.25rem 0.9rem; }
+	header { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; padding: 1rem 1.25rem 0.75rem; }
 	h2 { font-size: clamp(1.5rem, 3vw, 1.9rem); font-weight: 300; letter-spacing: -0.02em; line-height: 1.25; }
-	.details { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1.25rem; }
-	.details p { flex: 1; min-width: 0; font-style: italic; line-height: 1.4; }
-	.details a { margin: -0.6rem 0 -0.6rem auto; padding: 0.6rem 0; white-space: nowrap; }
-	/* With several recordings, the tabs and link sit on a lower line. */
-	.tabbed p { flex-basis: 100%; margin-bottom: 0.9rem; }
+	.details { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.25rem; }
+	.details p { flex-basis: 100%; margin-bottom: 0.4rem; font-style: italic; line-height: 1.4; }
+	.details a { display: flex; align-items: center; min-height: 2.5rem; white-space: nowrap; }
+	.tabs { margin-left: auto; }
 	.dim, .note { color: #a5a3a8; }
 	.close { margin: -0.25rem -0.75rem 0 0; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; cursor: pointer; transition: background 0.2s; }
 	.close:hover { background: #ffffff1a; }
