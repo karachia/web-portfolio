@@ -122,7 +122,6 @@
 	let filterBox: HTMLElement;
 	let filterButton: HTMLButtonElement;
 	$: used = [
-		category && { label: category, off: () => (category = '') },
 		length && { label: lengths[length].label, off: () => (length = '') },
 		listen && { label: 'Has a recording', off: () => (listen = false) },
 		score && { label: 'Score available', off: () => (score = false) }
@@ -137,9 +136,49 @@
 	}
 
 	let playing: any = null;
-	// The category being pointed at, or filtered to: its stage light comes up.
-	let pointed = '';
-	$: lit = pointed || category;
+	// Follow spots. The lights hang above the screen, and the one for the piece in question swings round to
+	// it: the piece under the mouse or keyboard focus or, until a mouse is used, the one nearest mid-screen.
+	let target: { row: HTMLElement; id: string; category: string } | null = null;
+	let aim = '';
+	let mouse = false;
+	let scrollY = 0;
+	let lamps: HTMLElement;
+	$: lit = target?.category || category;
+	$: shown, byCategory, (target = null);
+
+	function point(row: HTMLElement, id: string, kind: string) {
+		target = { row, id, category: kind };
+		follow();
+	}
+	function follow() {
+		if (!target) return;
+		const lamp = lamps?.querySelector<HTMLElement>(`[data-kind="${target.category}"]`);
+		if (!lamp) return;
+		const row = target.row.getBoundingClientRect();
+		const dx = row.left + Math.min(130, row.width / 3) - lamp.offsetLeft - lamp.offsetWidth / 2;
+		const dy = row.top + row.height / 2 - lamp.offsetTop;
+		aim = `rotate(${Math.atan2(-dx, dy)}rad) scaleY(${Math.max(0.3, (Math.hypot(dx, dy) * 1.2) / lamp.offsetHeight)})`;
+	}
+	let queued = false;
+	function scrolled() {
+		if (queued) return;
+		queued = true;
+		requestAnimationFrame(() => {
+			queued = false;
+			if (mouse) return follow();
+			if (window.scrollY < 60) return void (target = null);
+			const middle = window.innerHeight * 0.45;
+			let best: HTMLElement | null = null;
+			let gap = Infinity;
+			for (const row of document.querySelectorAll<HTMLElement>('.row')) {
+				const r = row.getBoundingClientRect();
+				const away = Math.abs((r.top + r.bottom) / 2 - middle);
+				if (away < gap) [best, gap] = [row, away];
+			}
+			if (best && gap < 160) point(best, best.dataset.id!, best.dataset.kind!);
+			else target = null;
+		});
+	}
 
 	// PREVIEW ONLY: compare the list with and without thumbnails, then remove.
 	let thumbs = params.get('thumbs') !== 'off';
@@ -153,11 +192,11 @@
 	<meta name="description" content="Explore the complete music catalog of compositions by Sina Karachiani" />
 </svelte:head>
 
-<svelte:window on:pointerdown={pressAway} on:keydown={escape} />
+<svelte:window bind:scrollY on:scroll={scrolled} on:resize={follow} on:pointermove={(e) => e.pointerType === 'mouse' && (mouse = true)} on:pointerdown={pressAway} on:keydown={escape} />
 
 <div class="page" class:thumbs>
-	<div class="lights" class:any={lit} aria-hidden="true">
-		{#each categories as c, i}<i class:lit={lit === c.name} style={`--light:${lights[c.name]};--i:${i}`}><b></b></i>{/each}
+	<div class="lights" class:any={lit} class:away={scrollY > 200} bind:this={lamps} aria-hidden="true">
+		{#each categories as c, i}<i class:lit={lit === c.name} data-kind={c.name} style={`--light:${lights[c.name]};--i:${i};${target?.category === c.name ? `transform:${aim}` : ''}`}><b></b></i>{/each}
 	</div>
 
 	<div class="top">
@@ -173,6 +212,9 @@
 			<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" /><path d="m13 13 4.5 4.5" /></svg>
 			<input type="search" bind:value={query} placeholder="Title, instrument, or year" aria-label="Search by title, instrument, or year" autocomplete="off" spellcheck="false" />
 		</label>
+		<select bind:value={sort} aria-label="Sort">
+			{#each Object.entries(sorts) as [value, s]}<option {value}>{s.label}</option>{/each}
+		</select>
 		<div class="filters" bind:this={filterBox}>
 			<button type="button" class="round" class:used={used.length} bind:this={filterButton} aria-expanded={open} aria-controls="filters" aria-label={used.length ? `Filters, ${used.length} in use` : 'Filters'} title="Filters" on:click={() => (open = !open)}>
 				<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 6h7M14.5 6h3M2.5 14h3M10.5 14h7" /><circle cx="12" cy="6" r="2.25" /><circle cx="8" cy="14" r="2.25" /></svg>
@@ -180,12 +222,6 @@
 			</button>
 			{#if open}
 				<div class="panel" id="filters">
-					<fieldset>
-						<legend>Category</legend>
-						{#each categories as c}
-							<button type="button" class:none={!c.count} aria-pressed={category === c.name} style={`--light:${lights[c.name]}`} on:click={() => (category = category === c.name ? '' : c.name)}>{c.name}<small>{c.count}</small></button>
-						{/each}
-					</fieldset>
 					<fieldset>
 						<legend>Length</legend>
 						{#each Object.entries(lengths) as [value, l]}
@@ -200,12 +236,14 @@
 				</div>
 			{/if}
 		</div>
-		<select bind:value={sort} aria-label="Sort">
-			{#each Object.entries(sorts) as [value, s]}<option {value}>{s.label}</option>{/each}
-		</select>
 	</div>
 
 	<div class="status">
+		<div class="kinds" role="group" aria-label="Category">
+			{#each categories as c}
+				<button type="button" class:none={!c.count} aria-pressed={category === c.name} style={`--light:${lights[c.name]}`} on:click={() => (category = category === c.name ? '' : c.name)}>{c.name}<small>{c.count}</small></button>
+			{/each}
+		</div>
 		<p aria-live="polite">{#if filtered && ready && shown.length}{shown.length} of {rows.length} pieces{/if}</p>
 		{#each used as u}
 			<button type="button" class="tag" aria-label={`Remove filter: ${u.label}`} on:click={u.off}>{u.label}<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" /></svg></button>
@@ -227,12 +265,11 @@
 		<div class="columns">
 			<button type="button" class="c-title" class:on={sort === 'title'} on:click={press('title')}>Title</button>
 			<span>For</span>
-			<span></span>
 			<button type="button" class:on={sort === 'newest' || sort === 'oldest'} class:up={sort === 'oldest'} on:click={press('newest', 'oldest')}>Year</button>
 			<button type="button" class:on={sort === 'shortest' || sort === 'longest'} class:up={sort === 'shortest'} on:click={press('shortest', 'longest')}>Length</button>
 		</div>
 		<!-- svelte-ignore a11y_no_static_element_interactions -->
-		<div class="lists" on:pointerleave={() => (pointed = '')}>
+		<div class="lists" on:pointerleave={() => mouse && (target = null)}>
 			{#each sections as section (section.name)}
 				{#if section.name}<h2 style={`--light:${lights[section.name]}`}>{section.name}</h2>{/if}
 				<ul class="list">
@@ -242,7 +279,7 @@
 								<span class="thumb" style={`--light:${versions[0].light}`}>{#if versions[0].thumb}<img src={versions[0].thumb} alt="" width="48" height="48" loading="lazy" />{/if}</span>
 							{/if}
 							{#each versions as r, i (r.piece.id)}
-								<div class="row" class:again={i > 0} style={`--light:${r.light}`} on:pointerenter={(e) => e.pointerType === 'mouse' && (pointed = r.piece.category)}>
+								<div class="row" class:again={i > 0} class:spot={target?.id === r.piece.id} data-id={r.piece.id} data-kind={r.piece.category} style={`--light:${r.light}`} on:pointerenter={(e) => e.pointerType === 'mouse' && point(e.currentTarget, r.piece.id, r.piece.category)} on:focusin={(e) => point(e.currentTarget, r.piece.id, r.piece.category)}>
 									<span class="title">
 										{#if !i}
 											<a href={`/music/${r.piece.id}`}>{r.title.latin}{#if r.title.persian}<span class="persian" lang="fa" dir="rtl">{r.title.persian}</span>{/if}</a>
@@ -251,13 +288,12 @@
 											{/if}
 										{/if}
 									</span>
-									<span class="for" class:scored={r.score}>
+									<span class="for">
 										{#if i}<a href={`/music/${r.piece.id}`}><span class="hide">{r.title.latin}, </span>{r.forces}</a>{:else}<span>{r.forces}</span>{/if}
 										{#if r.plays && versions.length > 1}
 											<button type="button" class="play" aria-label={`Play ${r.title.latin}, ${r.forces}`} on:click={() => (playing = r)}><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 2v8l6.5-4z" /></svg></button>
 										{/if}
 									</span>
-									<span class="score">{r.score ? 'Score' : ''}</span>
 									<span class="year">{r.years}</span>
 									<span class="length">{r.duration}</span>
 								</div>
@@ -278,18 +314,19 @@
 
 <style>
 	.page, .foot { --gutter: clamp(1.25rem, 4.5vw, 4.5rem); --footer: calc(5.5rem + env(safe-area-inset-bottom)); --dim: #a5a3a8; --line: #ffffff1f; position: relative; z-index: 2; background: #0b0b0d; color: #f4f3f1; font-weight: 300; }
-	.page { min-height: 100svh; margin-top: -5rem; padding: clamp(7rem, 11vw, 9.5rem) var(--gutter) calc(var(--footer) + clamp(4rem, 8vw, 7rem)); }
+	.page { overflow-x: clip; min-height: 100svh; margin-top: -5rem; padding: clamp(7rem, 11vw, 9.5rem) var(--gutter) calc(var(--footer) + clamp(4rem, 8vw, 7rem)); }
 	h1 { font-size: clamp(2.6rem, 6vw, 5rem); font-weight: 200; line-height: 1.05; letter-spacing: -0.03em; }
 	button { cursor: pointer; }
 	a:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
-	/* Stage lights over the title, one per category. Pointing at a piece brings up its light. */
-	.lights { position: absolute; inset: 0 0 auto; height: min(38rem, 90vw); overflow: hidden; pointer-events: none; -webkit-mask-image: linear-gradient(#000 35%, transparent); mask-image: linear-gradient(#000 35%, transparent); }
-	.lights i { position: absolute; top: -5rem; left: calc(30% + var(--i) * 17%); width: 24rem; height: 46rem; margin-left: -12rem; filter: blur(22px); mix-blend-mode: screen; opacity: 0.5; transform-origin: 50% 0; transform: rotate(calc(24deg - var(--i) * 13deg)); transition: opacity 0.7s; animation: sway 14s calc(var(--i) * -4.3s) ease-in-out infinite alternate; }
-	.lights b { position: absolute; inset: 0; background: linear-gradient(var(--light), color-mix(in srgb, var(--light) 35%, transparent) 45%, transparent 88%); clip-path: polygon(47% 0, 53% 0, 88% 100%, 12% 100%); }
-	.lights.any i { opacity: 0.14; }
-	.lights.any .lit { opacity: 0.8; }
-	@keyframes sway { from { rotate: -4deg; } to { rotate: 4deg; } }
+	/* Stage lights, one per category, fixed above the screen. The one in use swings to its piece. */
+	.lights { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+	.lights i { position: absolute; top: -5rem; left: calc(24% + var(--i) * 18%); width: 38rem; height: 44rem; margin-left: -19rem; filter: blur(48px); opacity: 0.5; transform-origin: 50% 0; transform: rotate(calc(24deg - var(--i) * 13deg)); transition: opacity 0.8s, transform 0.9s cubic-bezier(0.3, 0.7, 0.2, 1); will-change: transform, opacity; }
+	.lights b { position: absolute; inset: 0; background: linear-gradient(var(--light), color-mix(in srgb, var(--light) 40%, transparent) 45%, transparent 92%); clip-path: polygon(43% 0, 57% 0, 96% 100%, 4% 100%); transform-origin: 50% 0; animation: sway 14s calc(var(--i) * -4.3s) ease-in-out infinite alternate; }
+	.lights.away i { opacity: 0.16; }
+	.lights.any i { opacity: 0.12; }
+	.lights.any .lit { opacity: 0.62; }
+	@keyframes sway { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }
 	.top, .tools, .status, .columns, .lists, .empty { position: relative; }
 	.tools { z-index: 3; }
 
@@ -328,17 +365,21 @@
 	.panel button { --light: #f4f3f1; min-height: 2.5rem; padding: 0 1rem; border-radius: 999px; box-shadow: inset 0 0 0 1px #ffffff33; font-weight: 400; transition: background 0.2s, box-shadow 0.2s; }
 	.panel button:hover { box-shadow: inset 0 0 0 1px var(--light); }
 	.panel [aria-pressed='true'] { background: var(--light); color: #0b0b0d; font-weight: 500; }
-	.panel .none:not([aria-pressed='true']) { opacity: 0.5; }
 	small { margin-left: 0.4em; font-size: 0.8em; opacity: 0.75; }
 
-	.status { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; min-height: 2.75rem; margin-top: 0.75rem; color: var(--dim); }
+	.status { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; min-height: 2.75rem; margin: 1rem 0 1.25rem; color: var(--dim); }
+	.kinds { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-right: auto; }
+	.kinds button { min-height: 2.25rem; padding: 0 0.95rem; border-radius: 999px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--light) 65%, transparent); color: #f4f3f1; font-size: 0.95rem; font-weight: 400; transition: background 0.2s, color 0.2s, box-shadow 0.2s; }
+	.kinds button:hover { box-shadow: inset 0 0 0 1.5px var(--light); }
+	.kinds [aria-pressed='true'] { background: var(--light); color: #0b0b0d; font-weight: 500; }
+	.kinds .none:not([aria-pressed='true']) { opacity: 0.5; }
 	.status p:not(:empty) { margin-right: 0.5rem; }
 	.tag { display: flex; align-items: center; gap: 0.4rem; min-height: 2rem; padding: 0 0.6rem 0 0.9rem; border-radius: 999px; background: #ffffff1a; color: #f4f3f1; font-size: 0.9rem; }
 	.tag:hover { background: #ffffff33; }
 	.tag svg { width: 0.9rem; stroke: currentColor; }
 	.clear { height: 2.75rem; padding: 0 0.6rem; color: #f4f3f1; text-decoration: underline; text-decoration-color: #ffffff66; text-underline-offset: 0.35em; }
 
-	.columns, .row { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) 4rem 8.5rem 8rem; column-gap: 1.5rem; align-items: center; }
+	.columns, .row { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) 8.5rem 8rem; column-gap: 1.5rem; align-items: center; }
 	.thumbs .columns, .thumbs li { padding-left: 4.5rem; }
 	.columns { border-bottom: 1px solid #ffffff40; font-size: 0.875rem; color: var(--dim); }
 	.columns button { justify-self: start; min-height: 2.5rem; font-weight: 400; transition: color 0.2s; }
@@ -365,13 +406,15 @@
 	.play::before { content: ''; position: absolute; inset: -0.5rem; }
 	.play svg { width: 0.8rem; fill: currentColor; }
 	.play:hover { background: var(--light); color: #0b0b0d; transform: scale(1.12); }
-	.score { font-size: 0.875rem; color: var(--dim); }
 	.year, .length { font-variant-numeric: tabular-nums; color: #cfcdca; white-space: nowrap; }
 	/* Pointing at a line lets the others step back, and its own takes on its light. */
 	@media (hover: hover) {
 		.lists:has(.row:hover) .row:not(:hover) { opacity: 0.5; }
-		.row:hover a { color: var(--light); }
 	}
+	/* Where the light lands. */
+	.row::before { content: ''; position: absolute; inset: -0.4rem -4rem -0.4rem -9rem; background: linear-gradient(to right, transparent, color-mix(in srgb, var(--light) 24%, transparent) 22%, transparent 85%); opacity: 0; transition: opacity 0.6s; pointer-events: none; }
+	.spot::before { opacity: 1; }
+	.spot a { color: var(--light); }
 
 	.empty { padding: clamp(2rem, 6vw, 5rem) 0; }
 	.empty p { font-size: clamp(1.5rem, 3vw, 2.25rem); font-weight: 200; }
@@ -385,12 +428,11 @@
 
 	@media (max-width: 800px) {
 		.page, .foot { --footer: calc(8.5rem + env(safe-area-inset-bottom)); }
-		.lights i { width: 15rem; margin-left: -7.5rem; height: 30rem; left: calc(14% + var(--i) * 24%); }
+		.lights i { width: 20rem; margin-left: -10rem; height: 34rem; left: calc(14% + var(--i) * 24%); filter: blur(30px); }
 		.views { width: 100%; }
 		.tools { flex-wrap: wrap; gap: 0.6rem; }
-		.search { flex: 1 0 calc(100% - 3.5rem); order: 0; width: calc(100% - 3.5rem); }
-		.search { flex: 1 1 0; }
-		select { order: 3; width: 100%; }
+		.search { flex: 1 0 100%; }
+		select { flex: 1; }
 		.columns { display: none; }
 		.list { border-top: 1px solid var(--line); }
 		h2 + .list { border-top: 0; }
@@ -400,14 +442,13 @@
 		.row { grid-template: 'title year' 'for length' / minmax(0, 1fr) auto; gap: 0.1rem 1rem; min-height: 0; }
 		.row.again { grid-template: 'for year' '. length' / minmax(0, 1fr) auto; min-height: 0; margin-top: 0.75rem; }
 		.title { grid-area: title; font-size: 1.15rem; }
-		.again .title, .score { display: none; }
+		.again .title { display: none; }
 		.for { grid-area: for; color: #cfcdca; }
-		.scored::after { content: 'Score'; font-size: 0.875rem; color: var(--dim); }
 		.year { grid-area: year; justify-self: end; font-size: 0.9rem; }
 		.length { grid-area: length; font-size: 0.9rem; }
 	}
 	@media (prefers-reduced-motion: reduce) {
-		.lights i, .panel { animation: none; }
-		.row, .views::before, .play { transition: none; }
+		.lights b, .panel { animation: none; }
+		.lights i, .row, .row::before, .views::before, .play { transition: none; }
 	}
 </style>

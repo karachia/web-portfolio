@@ -55,16 +55,17 @@ export type Source = { label: string; kind: 'video' | 'soundcloud' | 'album' | '
 
 /** Everything playable for a piece, videos first. */
 export function sources(piece: any): Source[] {
-	const withParam = (url: string, key: string, value: string) => {
+	const withParams = (url: string, params: Record<string, string>) => {
 		const u = new URL(url);
-		u.searchParams.set(key, value);
+		for (const key in params) u.searchParams.set(key, params[key]);
 		return u.href;
 	};
-	const videos = list(piece.videos);
-	const found: Source[] = videos.map((url, i) => ({ label: videos.length > 1 ? `Video ${i + 1}` : 'Video', kind: 'video', url: withParam(url, 'autoplay', '1') }));
-	if (piece.recordings?.preview) found.push({ label: 'Audio', kind: 'album', url: piece.recordings.preview, height: 352 });
+	// "player": "audio" in music.json keeps a piece's videos out of this player, for a video that isn't of the piece itself.
+	const videos = piece.player === 'audio' ? [] : list(piece.videos);
+	const found: Source[] = videos.map((url, i) => ({ label: videos.length > 1 ? `Video ${i + 1}` : 'Video', kind: 'video', url: withParams(url, { autoplay: '1' }) }));
+	if (piece.recordings?.preview) found.push({ label: 'Audio', kind: 'album', url: withParams(piece.recordings.preview, { theme: '0' }), height: piece.recordings.preview.includes('/track/') ? 152 : 380 });
 	else if (piece.customRecording?.url) found.push({ label: 'Audio', kind: 'file', url: piece.customRecording.url, recording: piece.customRecording });
-	else if (piece.soundcloud?.url) found.push({ label: 'Audio', kind: 'soundcloud', url: withParam(piece.soundcloud.url, 'auto_play', 'true'), height: piece.soundcloud.height });
+	else if (piece.soundcloud?.url) found.push({ label: 'Audio', kind: 'soundcloud', url: withParams(piece.soundcloud.url, { auto_play: 'true', show_artwork: 'false', color: lights[piece.category] ?? '#ff5500' }), height: piece.soundcloud.height });
 	return found;
 }
 

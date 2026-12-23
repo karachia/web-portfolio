@@ -43,6 +43,11 @@
 						{#if current.recording.legalNote}<p class="note">{@html current.recording.legalNote}</p>{/if}
 					</div>
 				</div>
+			{:else if current.kind === 'soundcloud'}
+				<div class="file">
+					{#if piece.cover ?? piece.image}<img src={coverOf(piece)} alt="" />{/if}
+					<iframe class="cloud" src={current.url} height={current.height ?? 180} title={`${title}, audio`} allow="autoplay"></iframe>
+				</div>
 			{:else}
 				<iframe src={current.url} height={current.height ?? 180} title={`${title}, audio`} allow="autoplay; encrypted-media; clipboard-write"></iframe>
 			{/if}
@@ -71,6 +76,8 @@
 	.close { display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; cursor: pointer; }
 	.close svg { width: 1.1rem; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
 	iframe { display: block; width: 100%; background: #000; }
+	/* SoundCloud's player only comes in white, so its colors are flipped: white turns black and hues stay put. */
+	.cloud { flex: 1; min-width: 0; background: #fff; filter: invert(0.955) hue-rotate(180deg); }
 	.video { aspect-ratio: 16 / 9; }
 	.file { display: flex; align-items: center; gap: 1.5rem; padding: 1.25rem; background: #0b0b0d; }
 	.file img { flex: none; width: 10rem; aspect-ratio: 1; object-fit: cover; }
@@ -83,6 +90,6 @@
 	footer button:hover, footer [aria-pressed='true'] { color: #fff; }
 	footer [aria-pressed='true'] { text-decoration: underline; text-decoration-color: var(--light); text-decoration-thickness: 2px; text-underline-offset: 0.45em; }
 	footer a { margin-left: auto; padding: 0.7rem 0.75rem; }
-	@media (max-width: 600px) { .file { flex-direction: column; align-items: stretch; } .file img { width: 7rem; } }
+	@media (max-width: 600px) { .cloud { flex: none; } .file { flex-direction: column; align-items: stretch; } .file img { width: 7rem; } }
 	@media (prefers-reduced-motion: reduce) { dialog { animation: none; } }
 </style>

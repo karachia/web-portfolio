@@ -532,6 +532,7 @@
 	},
 	{
 		"id": "whirlingOnward",
+		"player": "audio",
 		"title": "Whirling, Onward…",
 		"for": "Orchestra",
 		"category": "Large Ensemble",
