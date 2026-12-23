@@ -120,7 +120,7 @@
 			<a class="back" href="/music" on:click={back}><svg viewBox="0 0 8 12" aria-hidden="true"><path d="M6.5 1.5 2 6l4.5 4.5" /></svg>All music</a>
 
 			<header class:pictured={piece.image}>
-				{#if piece.image}<img class="cover" src={coverOf(piece)} alt={`Cover of ${title.latin}`} />{/if}
+				{#if piece.image}<div class="cover"><img src={coverOf(piece)} alt={`Cover of ${title.latin}`} /></div>{/if}
 				<div class="intro">
 					<h1>{title.latin}{#if title.persian}<span class="persian" lang="fa" dir="rtl">{title.persian}</span>{/if}</h1>
 					{#if written}<p class="written">{written}</p>{/if}
@@ -279,8 +279,9 @@
 
 	header { display: grid; gap: clamp(2rem, 5vw, 5rem); align-items: center; }
 	.pictured { grid-template-columns: minmax(0, 1fr) minmax(0, 25rem); }
-	.cover { grid-column: 2; grid-row: 1; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 0.5rem; box-shadow: 0 1.5rem 5rem -1rem color-mix(in srgb, var(--light) 38%, transparent), 0 1rem 2.5rem #0008; }
-	.intro { min-width: 0; }
+	.cover { position: relative; grid-column: 2; grid-row: 1; aspect-ratio: 1; border-radius: 0.5rem; overflow: hidden; box-shadow: 0 1.5rem 5rem -1rem color-mix(in srgb, var(--light) 38%, transparent), 0 1rem 2.5rem #0008; }
+	.cover img { width: 100%; height: 100%; object-fit: cover; }
+	.intro { position: relative; min-width: 0; }
 	.written { margin-top: 0.6rem; font-size: clamp(1.2rem, 2vw, 1.5rem); font-style: italic; color: #dddbd8; }
 	.written + .dim { margin-top: 0.4rem; }
 	.facts { display: flex; flex-wrap: wrap; margin-top: 1.4rem; }
@@ -310,7 +311,7 @@
 	.streaming img { width: 1.75rem; height: 1.75rem; transition: transform 0.2s ease-out; }
 	.streaming a:hover img { transform: scale(1.1); }
 
-	.both { display: grid; grid-template-columns: minmax(0, 40rem) minmax(0, 1fr); gap: 3rem clamp(3rem, 8vw, 7rem); }
+	.both { display: grid; grid-template-columns: minmax(0, 40rem) minmax(15rem, 1fr); gap: 3rem clamp(3rem, 8vw, 7rem); }
 	.title { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; max-width: 40rem; }
 	.title h2 { white-space: nowrap; }
 	.copy { flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin: -0.4rem -0.75rem -0.4rem 0; border-radius: 50%; color: var(--accent-2); cursor: pointer; transition: background 0.2s, color 0.2s; }
@@ -362,11 +363,22 @@
 	.missing p { margin: 1rem 0 2rem; }
 
 	@media (max-width: 960px) { .several { grid-template-columns: minmax(0, 1fr); } }
+	/* Before the lines under the title would have to break, the cover moves above them. It fills the width,
+	   and its lower part blurs and fades into the dark, where the title overlaps it. */
+	@media (max-width: 900px) {
+		.pictured { --overlap: clamp(5.5rem, 17vw, 8.5rem); grid-template-columns: minmax(0, 1fr); gap: 0; }
+		.cover { grid-column: 1; width: 100%; height: min(100vw - 2 * var(--gutter), 34rem, 75svh); aspect-ratio: auto; box-shadow: none; -webkit-mask-image: linear-gradient(#000 38%, rgb(0 0 0 / 0.72) 54%, rgb(0 0 0 / 0.27) 72%, rgb(0 0 0 / 0.07) 88%, transparent); mask-image: linear-gradient(#000 38%, rgb(0 0 0 / 0.72) 54%, rgb(0 0 0 / 0.27) 72%, rgb(0 0 0 / 0.07) 88%, transparent); }
+		.cover::after { content: ''; position: absolute; inset: 45% 0 0; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); -webkit-mask-image: linear-gradient(transparent, #000 60%); mask-image: linear-gradient(transparent, #000 60%); }
+		.pictured .intro { margin-top: calc(-1 * var(--overlap)); }
+		.cover img { object-position: top; }
+		.pictured .persian { color: #dddbd8; }
+		.pictured h1, .pictured .written { text-shadow: 0 0 1.25rem #0b0b0dcc; }
+	}
+	/* Very narrow phones: slightly smaller type keeps these on one line. */
+	@media (max-width: 480px) { .intro > .dim, .facts { font-size: min(1rem, 4.1vw); } }
 	@media (max-width: 800px) {
 		.page, .foot { --footer: calc(8.5rem + env(safe-area-inset-bottom)); }
 		.lamp i { width: 40rem; margin-left: -20rem; height: 46rem; filter: blur(36px); }
-		.pictured { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
-		.cover { grid-column: 1; width: 10rem; }
 		.both, .story { grid-template-columns: minmax(0, 1fr); }
 		.both .details, .both .program { grid-column: 1; grid-row: auto; }
 		.story img { max-width: 10rem; }
