@@ -26,7 +26,9 @@ function checkMusic(music, ids) {
 	const seen = new Set();
 	for (const [i, piece] of music.entries()) {
 		const name = piece.id ? `"${piece.id}"` : `Piece number ${i + 1}`;
-		for (const field of ['id', 'title', 'category', 'date', 'length']) if (!piece[field]) problems.push(`${name} has no "${field}"`);
+		for (const field of ['id', 'title', 'category', 'subcategory', 'date', 'length']) if (!piece[field]) problems.push(`${name} has no "${field}"`);
+		if (piece.id && !/^[\w-]+$/.test(piece.id)) problems.push(`${name} should have an "id" of only letters, numbers and dashes, as it's part of the web address`);
+		for (const field of ['date', 'origional_date']) if (piece[field] && !(/^\d{4}-\d\d-\d\d$/.test(piece[field]) && !isNaN(Date.parse(piece[field])))) problems.push(`${name} has the ${field === 'date' ? 'date' : 'original date'} "${piece[field]}", which should look like 2026-08-01`);
 		if (seen.has(piece.id)) problems.push(`${name} is used by two pieces`);
 		seen.add(piece.id);
 		if (piece.category && !categories.includes(piece.category)) problems.push(`${name} has the category "${piece.category}", which should be one of: ${categories.join(', ')}`);
