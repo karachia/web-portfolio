@@ -36,4 +36,4 @@ export const TITLE_MIN = 50;
 export const TITLE_MAX = 130;
 export const validScale = (n: number) => Number.isFinite(n) && n >= TITLE_MIN && n <= TITLE_MAX;
 const scaleFromUrl = typeof window !== 'undefined' ? Number(new URLSearchParams(window.location.search).get('title')) : NaN;
-export const titleScale = writable<number>(validScale(scaleFromUrl) ? scaleFromUrl : 85);
+export const titleScale = writable<number>(validScale(scaleFromUrl) ? scaleFromUrl : 80);
