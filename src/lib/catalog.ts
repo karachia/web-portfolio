@@ -17,7 +17,7 @@ export const forces = (piece: any): string =>
 
 export function years(piece: any) {
 	const latest = piece.date.slice(0, 4);
-	return piece.origional_date ? `${piece.origional_date.slice(0, 4)}, rev. ${latest}` : latest;
+	return piece.origional_date ? `${piece.origional_date.slice(0, 4)} / rev. ${latest}` : latest;
 }
 
 const minutes = (n: number) => {

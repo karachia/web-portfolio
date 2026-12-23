@@ -366,7 +366,7 @@
 	legend { margin-bottom: 0.6rem; font-size: 0.9rem; color: var(--dim); }
 	.panel button { --light: #f4f3f1; min-height: 2.5rem; padding: 0 1rem; border-radius: 999px; box-shadow: inset 0 0 0 1px #ffffff33; font-weight: 400; transition: background 0.2s, box-shadow 0.2s; }
 	.panel button:hover { box-shadow: inset 0 0 0 1px var(--light); }
-	.panel [aria-pressed='true'] { background: var(--light); color: #0b0b0d; font-weight: 500; }
+	.panel [aria-pressed='true'] { background: var(--fill); box-shadow: inset 0 0 0 1px #ffffff80; color: #fff; font-weight: 500; }
 	small { margin-left: 0.4em; font-size: 0.8em; opacity: 0.75; }
 
 	.status { grid-area: status; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; color: var(--dim); }
@@ -377,7 +377,7 @@
 	.kinds { grid-area: kinds; justify-self: start; display: flex; flex-wrap: wrap; gap: 0.5rem; max-width: 100%; }
 	.kinds button { min-height: 2.25rem; padding: 0 0.95rem; border-radius: 999px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--light) 65%, transparent); color: #f4f3f1; font-size: 0.95rem; font-weight: 400; transition: background 0.2s, color 0.2s, box-shadow 0.2s; }
 	.kinds button:hover { box-shadow: inset 0 0 0 1.5px var(--light); }
-	.kinds [aria-pressed='true'] { background: var(--light); color: #0b0b0d; font-weight: 500; }
+	.kinds [aria-pressed='true'] { background: var(--fill); box-shadow: inset 0 0 0 1.5px var(--light); color: #fff; font-weight: 500; }
 	.kinds .none:not([aria-pressed='true']) { opacity: 0.5; }
 	.status p:not(:empty) { margin-right: 0.5rem; }
 	.tag { display: flex; align-items: center; gap: 0.4rem; min-height: 2rem; padding: 0 0.6rem 0 0.9rem; border-radius: 999px; background: #ffffff1a; color: #f4f3f1; font-size: 0.9rem; }
@@ -411,7 +411,7 @@
 	.play { position: relative; z-index: 1; flex: none; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; color: var(--light); box-shadow: inset 0 0 0 1.25px color-mix(in srgb, var(--light) 70%, transparent); transition: background 0.2s, color 0.2s, transform 0.2s; }
 	.play::before { content: ''; position: absolute; inset: -0.5rem; }
 	.play svg { width: 0.8rem; fill: currentColor; }
-	.play:hover { background: var(--light); color: #0b0b0d; transform: scale(1.12); }
+	.play:hover { background: var(--fill-hover); transform: scale(1.12); }
 	.year, .length { font-variant-numeric: tabular-nums; color: #cfcdca; white-space: nowrap; }
 	/* Pointing at a line lets the others step back, and its own takes on its light. */
 	@media (hover: hover) {

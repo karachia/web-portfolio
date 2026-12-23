@@ -50,7 +50,7 @@
 	.tabs { display: flex; padding: 0.2rem; border-radius: 999px; box-shadow: inset 0 0 0 1px #ffffff33; }
 	.tabs button { min-height: 2.1rem; padding: 0 0.95rem; border-radius: 999px; font-size: 0.95rem; font-weight: 400; color: #cfcdca; white-space: nowrap; cursor: pointer; transition: background 0.2s, color 0.2s; }
 	.tabs button:hover { color: #fff; }
-	.tabs [aria-pressed='true'], .tabs [aria-pressed='true']:hover { background: var(--light); color: #0b0b0d; font-weight: 500; }
+	.tabs [aria-pressed='true'], .tabs [aria-pressed='true']:hover { background: var(--fill); box-shadow: inset 0 0 0 1px #ffffff2e; color: #fff; font-weight: 500; }
 	@media (max-width: 480px) {
 		.tabbed { column-gap: 0.5rem; }
 		.tabs button { padding: 0 0.65rem; }

@@ -51,8 +51,8 @@
 	audio { width: 100%; margin-top: 1rem; color-scheme: dark; }
 	.about { max-width: 40rem; margin-top: 1rem; line-height: 1.6; color: #dddbd8; }
 	.short { display: none; }
-	.file a { display: table; margin-top: 0.4rem; padding: 0.4rem 0; }
-	.note :global(a) { display: inline; margin: 0; padding: 0; }
+	.file a { display: table; margin-top: 0.4rem; padding: 0.4rem 0; color: var(--light); font-weight: 500; }
+	.note :global(a) { display: inline; margin: 0; padding: 0; color: inherit; font-weight: inherit; }
 	.dim, .note { color: #a5a3a8; }
 	.note { margin-top: 0.75rem; font-size: 0.875rem; }
 	.note :global(a) { text-decoration: underline; }

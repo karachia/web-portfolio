@@ -5,6 +5,7 @@
 	import Chevron from '$lib/components/Chevron.svelte';
 	import CinematicFooter from '$lib/components/CinematicFooter.svelte';
 	import DesignSwitch from '$lib/components/DesignSwitch.svelte';
+	import PhotoWall from '$lib/components/PhotoWall.svelte';
 	import RecordingPlayer from '$lib/components/RecordingPlayer.svelte';
 	import ScoreDialog from '$lib/components/ScoreDialog.svelte';
 	import { baseTitle, cost, duration, forces, lights, pageSources, scoreLink, years, type Source } from '$lib/catalog';
@@ -127,7 +128,7 @@
 						{#key current}<RecordingPlayer {piece} title={title.latin} source={current} details />{/key}
 					</div>
 					{#if streaming.length}
-						<p class="streaming"><span class="dim">Also on</span>{#each streaming as [key, [name, icon]]}<a href={piece.recordings[key]} target="_blank" rel="noopener"><img src={`/assets/${icon}.svg`} alt="" /><span>{name}</span></a>{/each}</p>
+						<p class="streaming"><span class="dim">Also on</span>{#each streaming as [key, [name, icon]]}<a href={piece.recordings[key]} target="_blank" rel="noopener"><img src={`/assets/mono/${icon}.svg`} alt="" /><span>{name}</span></a>{/each}</p>
 					{/if}
 				</section>
 			{:else if piece.recordings?.comingSoon}
@@ -174,7 +175,7 @@
 							{#if s.link}<a class="more" href={s.link} target="_blank" rel="noopener">{s.linkText || 'Read the article'}<Chevron /></a>{/if}
 						</div>
 					</div>
-					{#if s.images?.length}<div class="photos">{#each s.images as src}<img {src} alt="" loading="lazy" />{/each}</div>{/if}
+					{#if s.images?.length}<PhotoWall images={s.images} />{/if}
 				</section>
 			{/each}
 
@@ -185,7 +186,7 @@
 						{#each g.pieces as p}
 							<li style={`--light:${lights[p.category]}`}>
 								{#if g.versions}
-									<a href={`/music/${p.id}`}>{forces(p)}<span class="dim">{p.date.slice(0, 4)}</span></a>
+									<a href={`/music/${p.id}`}><b>{forces(p)}</b><span class="dim">{years(p)}{#if p.length}<span class="dot">·</span>{duration(p.length)}{/if}</span></a>
 								{:else}
 									<a href={`/music/${p.id}`}>
 										{#if p.image}<img src={coverOf(p)} alt="" loading="lazy" />{:else}<i class="blank"></i>{/if}
@@ -252,11 +253,11 @@
 
 	.score { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; margin-top: 2rem; }
 	.clef { width: 1.5rem; height: 1.5rem; margin: 0 0.5rem 0 -0.35rem; background: currentColor; -webkit-mask: url(/assets/media-features/score.png) center / contain no-repeat; mask: url(/assets/media-features/score.png) center / contain no-repeat; }
-	.price { margin-left: 0.75rem; padding-left: 0.75rem; border-left: 1px solid #0b0b0d4d; }
+	.price { margin-left: 0.75rem; padding-left: 0.75rem; border-left: 1px solid #ffffff40; }
 	.quiet { padding: 0.6rem 0; text-decoration: underline; text-decoration-color: #ffffff4d; text-underline-offset: 0.3em; }
 	.quiet:hover { text-decoration-color: var(--light); }
-	.pill { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: 0 1.4rem; border-radius: 999px; background: var(--light); color: #0b0b0d; font-weight: 500; white-space: nowrap; cursor: pointer; transition: filter 0.2s; }
-	.pill:hover { filter: brightness(1.12); }
+	.pill { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: 0 1.4rem; border-radius: 999px; background: var(--fill); box-shadow: inset 0 0 0 1px #ffffff2e, 0 0.5rem 1.5rem #0006; color: #fff; font-weight: 500; white-space: nowrap; cursor: pointer; }
+	.pill:hover { background: var(--fill-hover); }
 	.small { margin-top: 0.9rem; font-size: 0.9rem; line-height: 1.5; }
 
 	section { margin-top: clamp(4rem, 8vw, 6.5rem); }
@@ -264,7 +265,7 @@
 	.tabs { display: flex; max-width: 100%; overflow-x: auto; scrollbar-width: none; padding: 0.2rem; border-radius: 999px; background: rgb(20 20 23 / 0.7); box-shadow: inset 0 0 0 1px #ffffff33; }
 	.tabs button { min-height: 2.35rem; padding: 0 1.05rem; border-radius: 999px; color: #cfcdca; font-weight: 400; white-space: nowrap; cursor: pointer; transition: background 0.2s, color 0.2s; }
 	.tabs button:hover { color: #fff; }
-	.tabs [aria-pressed='true'], .tabs [aria-pressed='true']:hover { background: var(--light); color: #0b0b0d; font-weight: 500; }
+	.tabs [aria-pressed='true'], .tabs [aria-pressed='true']:hover { background: var(--fill); box-shadow: inset 0 0 0 1px #ffffff2e; color: #fff; font-weight: 500; }
 	.player { --player-pad: 0; --album-width: 100%; }
 	.soon { margin-top: 0.75rem; }
 	.framed { overflow: hidden; border-radius: 0.75rem; box-shadow: 0 0 0 1px #ffffff1c, 0 -1rem 6rem -2rem color-mix(in srgb, var(--light) 28%, transparent); }
@@ -295,13 +296,15 @@
 	.story :global(h2) { margin-bottom: 0.5rem; font-size: 1.25rem; font-weight: 400; color: #f4f3f1; }
 	.story :global(strong) { font-weight: 500; }
 	.story :global(i) { font-style: normal; }
-	.more { display: table; margin-top: 1rem; padding: 0.4rem 0; color: #f4f3f1; }
-	.photos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem; margin-top: 1.75rem; }
-	.photos img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 0.375rem; }
+	.more { display: table; margin-top: 1rem; padding: 0.4rem 0; color: var(--light); font-weight: 500; }
+	.more:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
 
-	.versions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.25rem; }
-	.versions a { display: flex; align-items: center; gap: 0.7rem; min-height: 2.75rem; padding: 0.4rem 1.25rem; border-radius: 999px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--light) 60%, transparent); font-weight: 400; transition: background 0.2s; }
-	.versions a:hover { background: color-mix(in srgb, var(--light) 18%, transparent); }
+	.versions { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr)); gap: 0.75rem; margin-top: 1.25rem; }
+	/* A quiet tile, lit from one corner in the color of that version's category. */
+	.versions a { display: grid; gap: 0.2rem; height: 100%; padding: 1.1rem 1.3rem 1.2rem; border-radius: 0.6rem; background: radial-gradient(circle at 100% 0, color-mix(in srgb, var(--light) 20%, transparent), transparent 62%) #17171a; transition: background-color 0.2s; }
+	.versions b { font-size: 1.2rem; font-weight: 400; }
+	.dot { margin: 0 0.5em; }
+	.versions a:hover { background-color: #242428; }
 	.related { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: 2rem 1.5rem; max-width: 66rem; margin-top: 1.5rem; }
 	.related a { display: grid; line-height: 1.45; }
 	.related img, .blank { width: 100%; aspect-ratio: 1; margin-bottom: 0.8rem; border-radius: 0.5rem; object-fit: cover; transition: box-shadow 0.3s, transform 0.3s ease-out; }
@@ -323,7 +326,6 @@
 		.cover { grid-column: 1; width: 10rem; }
 		.both, .story { grid-template-columns: minmax(0, 1fr); }
 		.story img { max-width: 10rem; }
-		.photos { grid-template-columns: 1fr 1fr; }
 		.note { font-size: 1.05rem; }
 	}
 	@media (max-width: 480px) {
