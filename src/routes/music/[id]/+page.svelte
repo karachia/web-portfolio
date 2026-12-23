@@ -53,6 +53,27 @@
 		{ name: 'Related pieces', versions: false, pieces: linked.filter((p: any) => latin(p) !== latin(piece)) }
 	].filter((g) => g.pieces.length);
 
+	let noteBox: HTMLElement;
+	let copied = '';
+	let copiedTimer: ReturnType<typeof setTimeout>;
+	/** Copies the note with its bold and italics for documents and email, and as plain text for everything else. */
+	async function copyNote() {
+		const text = noteBox.innerText.trim();
+		try {
+			const html = note.replace(/\n/g, '<br>');
+			await navigator.clipboard.write([new ClipboardItem({ 'text/plain': new Blob([text], { type: 'text/plain' }), 'text/html': new Blob([html], { type: 'text/html' }) })]);
+			copied = 'Copied';
+		} catch {
+			// Older browsers, and pages without https: select the note and copy the selection.
+			const selection = getSelection();
+			selection?.selectAllChildren(noteBox);
+			copied = document.execCommand('copy') ? 'Copied' : 'Press and hold the text to copy it';
+			if (copied === 'Copied') selection?.removeAllRanges();
+		}
+		clearTimeout(copiedTimer);
+		copiedTimer = setTimeout(() => (copied = ''), 2500);
+	}
+
 	const plain = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 
 	// Coming from the catalog, "All music" steps back to it, keeping the visitor's filters and place in the list.
@@ -60,6 +81,7 @@
 	afterNavigate(({ from, type }) => {
 		fromCatalog = type !== 'popstate' && from?.url?.pathname.replace(/\/$/, '') === '/music';
 		choosing = false;
+		copied = '';
 	});
 	function back(e: MouseEvent) {
 		if (!fromCatalog || e.metaKey || e.ctrlKey || e.shiftKey) return;
@@ -142,8 +164,14 @@
 				<section class="about" class:both={note && (movements.length || instruments)}>
 					{#if note}
 						<div>
-							<h2>Program note</h2>
-							<div class="note">{@html note}</div>
+							<div class="title">
+								<h2>Program note</h2>
+								<button type="button" class="copy" aria-label="Copy the program note" title="Copy the program note" on:click={copyNote}>
+									<svg viewBox="0 0 20 20" aria-hidden="true">{#if copied === 'Copied'}<path d="m4 10.5 4 4 8-9" />{:else}<rect x="7" y="7" width="9.5" height="9.5" rx="2" /><path d="M13 7V5.5a2 2 0 0 0-2-2H5.5a2 2 0 0 0-2 2V11a2 2 0 0 0 2 2H7" />{/if}</svg>
+								</button>
+								<span class="copied" role="status">{copied}</span>
+							</div>
+							<div class="note" bind:this={noteBox}>{@html note}</div>
 						</div>
 					{/if}
 					{#if movements.length || instruments}
@@ -224,7 +252,7 @@
 	.page > :global(*) { position: relative; }
 	a:focus-visible, button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 4px; }
 	h1 { font-size: clamp(2.5rem, 6.2vw, 5rem); font-weight: 200; line-height: 1.05; letter-spacing: -0.03em; text-wrap: balance; }
-	h2 { font-size: clamp(1.5rem, 2.6vw, 2rem); font-weight: 300; letter-spacing: -0.02em; line-height: 1.2; }
+	h2 { font-size: clamp(1.5rem, 2.6vw, 2rem); font-weight: 300; letter-spacing: -0.02em; line-height: 1.2; color: var(--light); }
 	.dim, .small { color: var(--dim); }
 	.persian { display: inline-block; margin-left: 0.4em; font-size: 0.6em; color: var(--dim); letter-spacing: 0; }
 
@@ -276,12 +304,20 @@
 	.streaming a:hover img { transform: scale(1.1); }
 
 	.both { display: grid; grid-template-columns: minmax(0, 40rem) minmax(0, 1fr); gap: 3rem clamp(3rem, 8vw, 7rem); }
+	.title { display: flex; align-items: center; gap: 0.35rem; }
+	.title h2 { white-space: nowrap; }
+	.copy { flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin: -0.4rem 0; border-radius: 50%; color: #cfcdca; cursor: pointer; transition: background 0.2s, color 0.2s; }
+	.copy:hover { background: #ffffff1a; color: #fff; }
+	.copy svg { width: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+	.copied { font-size: 0.95rem; line-height: 1.3; color: #dddbd8; }
 	.note { max-width: 40rem; margin-top: 1.25rem; font-size: 1.1rem; line-height: 1.75; color: #dddbd8; white-space: pre-line; overflow-wrap: break-word; }
 	.note :global(b), .note :global(strong) { font-weight: 600; color: #f4f3f1; }
 	.note :global([dir='rtl']) { line-height: 2; }
 	.note :global(a) { text-decoration: underline; }
 	.details { display: grid; align-content: start; gap: 2.5rem; max-width: 40rem; }
 	.both .details { padding-top: 0.45rem; }
+	/* Smaller headings carry a paler tint of the same color. */
+	.details h2, .story :global(h2) { color: color-mix(in srgb, var(--light) 60%, #f4f3f1); }
 	.details h2 { font-size: 1.25rem; font-weight: 400; letter-spacing: -0.01em; }
 	.details p { margin-top: 0.75rem; line-height: 1.65; color: #dddbd8; }
 	ol { margin-top: 0.5rem; }
@@ -293,7 +329,7 @@
 	.press:not(:has(> h2)) { margin-top: clamp(3rem, 6vw, 4.5rem); }
 	.story img { width: 100%; border-radius: 0.5rem; }
 	.story > div { line-height: 1.7; color: #dddbd8; }
-	.story :global(h2) { margin-bottom: 0.5rem; font-size: 1.25rem; font-weight: 400; color: #f4f3f1; }
+	.story :global(h2) { margin-bottom: 0.5rem; font-size: 1.25rem; font-weight: 400; }
 	.story :global(strong) { font-weight: 500; }
 	.story :global(i) { font-style: normal; }
 	.more { display: inline-flex; align-items: center; min-height: 2.5rem; margin-top: 1.1rem; padding: 0 1.15rem; border-radius: 999px; background: var(--fill); box-shadow: inset 0 0 0 1px #ffffff2e; color: #fff; font-weight: 500; line-height: 1.4; }
