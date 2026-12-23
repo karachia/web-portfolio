@@ -35,6 +35,8 @@ function checkMusic(music, ids) {
 		if (piece.length && piece.length.default === undefined && (piece.length.min === undefined || piece.length.max === undefined)) problems.push(`${name} needs a "default" length, or both "min" and "max"`);
 		for (const old of ['cover', 'thumb', 'coverRound']) if (piece[old]) problems.push(`${name} has "${old}", which is no longer used: "image" is enough`);
 		for (const video of piece.videos ?? []) if (typeof video?.url !== 'string') problems.push(`${name} has a video that isn't written as { "title": "...", "url": "..." }`);
+		for (const [what, url] of [...(piece.videos ?? []).map((video) => ['a video', video?.url]), ['a Spotify player', piece.recordings?.preview], ['a SoundCloud player', piece.soundcloud?.url], ['an audio file', piece.customRecording?.url]])
+			if (typeof url === 'string' && url && !/^https:\/\/[^\s/]+\.[^\s]+$/.test(url)) problems.push(`${name} has ${what} with the address "${url}", which should be a link starting with https://`);
 		for (const image of [piece.image, piece.smallImage]) if (image) problems.push(...checkImage('music', image, name));
 		for (const s of piece.customSections ?? []) for (const image of [s.bannerImage, ...(s.images ?? [])]) if (image) problems.push(...checkImage('articles', image, name));
 		for (const other of piece.otherVersions ?? []) if (!ids.has(other)) problems.push(`${name} lists "${other}" in "otherVersions", which is not a piece id`);
