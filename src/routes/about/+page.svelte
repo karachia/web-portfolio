@@ -147,8 +147,9 @@
 	.story section:nth-child(even) { grid-template-columns: minmax(0, 34rem) minmax(0, 24rem); }
 	.story section:nth-child(even) .picture { order: 1; }
 	.picture { display: block; border-radius: 0.5rem; overflow: hidden; box-shadow: 0 0 0 1px #ffffff14, 0 1.5rem 5rem -1rem transparent; transition: box-shadow 0.5s; }
-	/* The light behind a picture. With the glow off, it only comes up on hover. */
-	.glowing .picture, .picture:hover, .picture:focus-visible { box-shadow: 0 0 0 1px #ffffff14, 0 1.5rem 5rem -1rem color-mix(in srgb, var(--light) 19%, transparent); }
+	/* The light behind a picture: barely there at rest, or gone with the glow off, and it comes up on hover. */
+	.glowing .picture { box-shadow: 0 0 0 1px #ffffff14, 0 1.5rem 5rem -1rem color-mix(in srgb, var(--light) 11%, transparent); }
+	.story .picture:hover, .story .picture:focus-visible { box-shadow: 0 0 0 1px #ffffff14, 0 1.5rem 5rem -1rem color-mix(in srgb, var(--light) 27%, transparent); }
 	/* will-change keeps Safari from moving a picture to a new layer for each animation, which makes it jump. */
 	.picture img { width: 100%; height: auto; max-height: 34rem; object-fit: cover; filter: brightness(0.9); transition: filter 0.4s; will-change: filter; }
 	.picture:hover img { filter: brightness(1); }
