@@ -264,7 +264,7 @@
 <div class="foot"><CinematicFooter /></div>
 
 <style>
-	.page, .foot { --gutter: clamp(1.25rem, 4.5vw, 4.5rem); --footer: calc(5.5rem + env(safe-area-inset-bottom)); --dim: #a5a3a8; --line: #ffffff1f; position: relative; z-index: 2; background: #0b0b0d; color: #f4f3f1; font-weight: 300; }
+	.page, .foot { --gutter: clamp(1.25rem, 4.5vw, 4.5rem); --dim: #a5a3a8; --line: #ffffff1f; position: relative; z-index: 2; background: #0b0b0d; color: #f4f3f1; font-weight: 300; }
 	.page { overflow-x: clip; min-height: 100svh; margin-top: -5rem; padding: clamp(6.5rem, 9vw, 8rem) max(var(--gutter), (100% - 82rem) / 2) calc(var(--footer) + clamp(4rem, 8vw, 7rem)); }
 	.page > :global(*) { position: relative; }
 	a:focus-visible, button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 4px; }
@@ -406,7 +406,6 @@
 	/* Very narrow phones: slightly smaller type keeps these on one line. */
 	@media (max-width: 480px) { .intro > .dim, .facts { font-size: min(1rem, 4.1vw); } }
 	@media (max-width: 800px) {
-		.page, .foot { --footer: calc(8.5rem + env(safe-area-inset-bottom)); }
 		.lamp i { width: 40rem; margin-left: -20rem; height: 46rem; filter: blur(36px); }
 		.both, .story { grid-template-columns: minmax(0, 1fr); }
 		.both .details, .both .program { grid-column: 1; grid-row: auto; }

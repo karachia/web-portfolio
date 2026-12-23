@@ -13,7 +13,7 @@
 	];
 </script>
 
-<!-- The menu bar's frosted glass, laid over the end of the page. The page sets --footer, its height. -->
+<!-- The menu bar's frosted glass, laid over the end of the page. Its height, --footer, is in app.css. -->
 <footer>
 	<a class="contact-link" href="/#contact">Contact</a>
 	<div class="copy">

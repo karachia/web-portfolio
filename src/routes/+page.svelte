@@ -261,7 +261,7 @@
 </div>
 
 <style>
-	.page { --gutter: clamp(1.25rem, 4.5vw, 4.5rem); --footer: calc(5.5rem + env(safe-area-inset-bottom)); --dim: #a5a3a8; position: relative; z-index: 2; margin-top: -5rem; background: #0b0b0d; color: #f4f3f1; font-weight: 300; }
+	.page { --gutter: clamp(1.25rem, 4.5vw, 4.5rem); --dim: #a5a3a8; position: relative; z-index: 2; margin-top: -5rem; background: #0b0b0d; color: #f4f3f1; font-weight: 300; }
 	a:focus-visible, button:focus-visible, .reel:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
 	h2 { font-size: clamp(2rem, 4vw, 3.5rem); font-weight: 200; line-height: 1.1; letter-spacing: -0.02em; }
 
@@ -361,7 +361,6 @@
 		.contact { grid-template-columns: 1fr; }
 		.contact { --edge: to top; min-height: 0; }
 		.contact-text { grid-column: 1; padding: 4.5rem var(--gutter) 0; }
-		.page { --footer: calc(8.5rem + env(safe-area-inset-bottom)); }
 		.sky { position: relative; inset: auto; grid-row: 2; width: 100%; margin: -32vw 0 calc(-1 * var(--footer)); padding-bottom: var(--footer); }
 		.drawn { position: relative; inset: auto; aspect-ratio: 3/4; }
 		.art { grid-template-columns: repeat(2, 1fr); }

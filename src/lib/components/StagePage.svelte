@@ -23,7 +23,7 @@
 <div class="foot"><CinematicFooter /></div>
 
 <style>
-	.stage-page, .foot { --gutter: clamp(1.25rem, 4.5vw, 4.5rem); --footer: calc(5.5rem + env(safe-area-inset-bottom)); --dim: #a5a3a8; --line: #ffffff1f; position: relative; z-index: 2; background: #0b0b0d; color: #f4f3f1; font-weight: 300; }
+	.stage-page, .foot { --gutter: clamp(1.25rem, 4.5vw, 4.5rem); --dim: #a5a3a8; --line: #ffffff1f; position: relative; z-index: 2; background: #0b0b0d; color: #f4f3f1; font-weight: 300; }
 	.stage-page { overflow-x: clip; min-height: 100svh; margin-top: -5rem; padding: clamp(7rem, 11vw, 9.5rem) max(var(--gutter), (100% - 82rem) / 2) calc(var(--footer) + clamp(4rem, 8vw, 7rem)); }
 	.stage-page > :global(*) { position: relative; }
 	:global(:where(.stage-page) h1) { font-size: clamp(2.6rem, 6vw, 5rem); font-weight: 200; line-height: 1.05; letter-spacing: -0.03em; text-wrap: balance; }
@@ -51,7 +51,6 @@
 	@keyframes sway { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }
 
 	@media (max-width: 800px) {
-		.stage-page, .foot { --footer: calc(8.5rem + env(safe-area-inset-bottom)); }
 		.beams i { width: 28rem; margin-left: -14rem; height: 40rem; filter: blur(34px); }
 	}
 	@media (prefers-reduced-motion: reduce) { .stage-page > .beams, .beams i, .beams b { animation: none; } }

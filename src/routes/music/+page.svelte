@@ -332,7 +332,7 @@
 {#if playing}<PlayerModal piece={playing.piece} light={playing.light} on:close={() => (playing = null)} />{/if}
 
 <style>
-	.page, .foot { --gutter: clamp(1.25rem, 4.5vw, 4.5rem); --footer: calc(5.5rem + env(safe-area-inset-bottom)); --dim: #a5a3a8; --line: #ffffff1f; position: relative; z-index: 2; background: #0b0b0d; color: #f4f3f1; font-weight: 300; }
+	.page, .foot { --gutter: clamp(1.25rem, 4.5vw, 4.5rem); --dim: #a5a3a8; --line: #ffffff1f; position: relative; z-index: 2; background: #0b0b0d; color: #f4f3f1; font-weight: 300; }
 	.page { overflow-x: clip; min-height: 100svh; margin-top: -5rem; padding: clamp(7rem, 11vw, 9.5rem) var(--gutter) calc(var(--footer) + clamp(4rem, 8vw, 7rem)); }
 	h1 { font-size: clamp(2.6rem, 6vw, 5rem); font-weight: 200; line-height: 1.05; letter-spacing: -0.03em; }
 	button { cursor: pointer; }
@@ -464,7 +464,6 @@
 		.thumb { top: 0.7rem; }
 	}
 	@media (max-width: 800px) {
-		.page, .foot { --footer: calc(8.5rem + env(safe-area-inset-bottom)); }
 		.lights i { width: 24rem; margin-left: -12rem; height: 35rem; left: calc(14% + var(--i) * 24%); filter: blur(44px); }
 		.controls { grid-template: 'title title title' auto 'search search search' auto 'views sort sort' auto 'kinds kinds filter' auto 'status status status' auto / auto 1fr auto; gap: 0.6rem; }
 		.views { grid-area: views; margin: 0; }
