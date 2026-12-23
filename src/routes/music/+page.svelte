@@ -1,210 +1,115 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
-	import MusicItem from '$lib/components/MusicItem.svelte';
-	import SortToggle from '$lib/components/SortToggle.svelte';
-	import CategorySection from '$lib/components/CategorySection.svelte';
-	import ExpandableSearch from '$lib/components/ExpandableSearch.svelte';
-	import Footer from '$lib/components/Footer.svelte';
-	import FilterButton from '$lib/components/FilterButton.svelte';
-	import RangeSlider from 'svelte-range-slider-pips';
-	import { fade, scale } from 'svelte/transition';
+	import { onMount, tick } from 'svelte';
+	import { replaceState } from '$app/navigation';
+	import { page } from '$app/stores';
+	import CinematicFooter from '$lib/components/CinematicFooter.svelte';
+	import { baseTitle, duration, forces, matches, offers, searchText, span, years } from '$lib/catalog';
+	import { loadMusic, splitTitle } from '$lib/homeData';
 
-	let music: any[] = [];
-	let sortMode: 'chronological' | 'category' = 'chronological';
-	let expandedCategories: { [key: string]: boolean } = {};
-	let searchQuery = '';
-	let prevExpandedCategories: { [key: string]: boolean } = {};
-	let filterActive = false;
-	let selectedCategory = "";
-	let mounted = false;
+	const categoryOrder = ['Large Ensemble', 'Chamber', 'Solo', 'Vocal', 'Open Instrumentation'];
+	const lengths: Record<string, { label: string; from: number; to: number }> = {
+		'0-5': { label: 'Up to 5 minutes', from: 0, to: 5 },
+		'5-10': { label: '5 to 10 minutes', from: 5, to: 10 },
+		'10-15': { label: '10 to 15 minutes', from: 10, to: 15 },
+		'15': { label: '15 minutes or more', from: 15, to: Infinity }
+	};
+	const sorts = {
+		newest: { label: 'Newest first', by: (a: any, b: any) => b.piece.date.localeCompare(a.piece.date) },
+		oldest: { label: 'Oldest first', by: (a: any, b: any) => a.piece.date.localeCompare(b.piece.date) },
+		title: { label: 'Title, A to Z', by: (a: any, b: any) => sortTitle(a).localeCompare(sortTitle(b)) },
+		shortest: { label: 'Shortest first', by: (a: any, b: any) => middle(a) - middle(b) },
+		longest: { label: 'Longest first', by: (a: any, b: any) => middle(b) - middle(a) }
+	};
+	type Sort = keyof typeof sorts;
+	const sortTitle = (row: any) => row.title.latin.replace(/^(the|a|an)\s+/i, '');
+	const middle = (row: any) => row.piece.length?.default ?? (row.span[0] + row.span[1]) / 2;
 
-	// Slider state for filter panel
-	let sliderMin = 0;
-	let sliderMax = 16;
-	const sliderMinLimit = 0;
-	const sliderMaxLimit = 16;
+	// The choices live in the address, so a filtered list can be shared and is still there on coming back.
+	const params = $page.url.searchParams;
+	let query = params.get('q') ?? '';
+	let category = params.get('type') ?? '';
+	let length = params.get('length') ?? '';
+	let listen = params.has('recording');
+	let score = params.has('score');
+	let sort: Sort = (params.get('sort') ?? '') in sorts ? (params.get('sort') as Sort) : 'newest';
+	if (!(length in lengths)) length = '';
+
+	let rows: any[] = [];
+	let ready = false;
+	let failed = false;
 
 	onMount(async () => {
-		const response = await fetch('/data/music.json');
-		music = await response.json();
-		// Initialize expanded state for all categories
-		const categories = [...new Set(music.map(item => item.category))];
-		categories.forEach(category => {
-			expandedCategories[category] = true;
-		});
+		try {
+			rows = (await loadMusic()).map((piece: any) => ({
+				piece,
+				title: splitTitle(baseTitle(piece)),
+				forces: forces(piece),
+				years: years(piece),
+				duration: duration(piece.length),
+				span: span(piece.length),
+				offers: offers(piece),
+				text: searchText(piece)
+			}));
+			if (category && !rows.some((r) => r.piece.category === category)) category = '';
+		} catch {
+			failed = true;
+			return;
+		}
+		ready = true;
+		await tick();
+		returnToPlace();
 	});
 
-	// Set mounted to true after a brief delay to trigger fade-in
-	setTimeout(() => {
-		mounted = true;
-	}, 100);
-
-	function handleSortToggle(mode: 'chronological' | 'category') {
-		sortMode = mode;
+	$: remember(query, category, length, listen, score, sort);
+	function remember(..._: unknown[]) {
+		if (!ready) return;
+		const url = new URL(window.location.href);
+		const put = (key: string, value: string) => (value ? url.searchParams.set(key, value) : url.searchParams.delete(key));
+		put('q', query.trim());
+		put('type', category);
+		put('length', length);
+		put('recording', listen ? '1' : '');
+		put('score', score ? '1' : '');
+		put('sort', sort === 'newest' ? '' : sort);
+		replaceState(url, {});
 	}
 
-	function handleCategoryToggle(event: CustomEvent<string>) {
-		const category = event.detail;
-		expandedCategories[category] = !expandedCategories[category];
-		expandedCategories = { ...expandedCategories };
+	// The list is empty until its data arrives, so going back restores the scroll position after that.
+	let place: number | null = null;
+	function returnToPlace() {
+		if (!ready || place === null) return;
+		window.scrollTo({ top: place, behavior: 'instant' });
+		place = null;
 	}
-
-	function handleSearch(e: CustomEvent<string>) {
-		const newQuery = e.detail.trim().toLowerCase();
-		if (sortMode === 'category') {
-			if (newQuery && !searchQuery) {
-				// Save previous state and expand all
-				prevExpandedCategories = { ...expandedCategories };
-				Object.keys(expandedCategories).forEach(cat => expandedCategories[cat] = true);
-			} else if (!newQuery && searchQuery) {
-				// Restore previous state
-				expandedCategories = { ...prevExpandedCategories };
-			}
+	export const snapshot = {
+		capture: () => window.scrollY,
+		restore: (y: number) => {
+			place = y;
+			returnToPlace();
 		}
-		searchQuery = newQuery;
-	}
-
-	function handleFilterButtonClick() {
-		filterActive = !filterActive;
-	}
-
-	function expandAllCategories() {
-		Object.keys(expandedCategories).forEach(cat => expandedCategories[cat] = true);
-		expandedCategories = { ...expandedCategories };
-	}
-
-	function collapseAllCategories() {
-		Object.keys(expandedCategories).forEach(cat => expandedCategories[cat] = false);
-		expandedCategories = { ...expandedCategories };
-	}
-
-	function handleClearFilters() {
-		selectedCategory = "";
-		sliderMin = sliderMinLimit;
-		sliderMax = sliderMaxLimit;
-	}
-
-	function handleCloseFilterPanel() {
-		filterActive = false;
-	}
-
-	// Extract options from music data
-	$: categories = Array.from(new Set(music.map(item => item.category)));
-	$: subcategories = Object.fromEntries(categories.map(cat => [cat, Array.from(new Set(music.filter(item => item.category === cat).map(item => item.subcategory)))]));
-	$: tags = Array.from(new Set(music.flatMap(item => item.tags || [])));
-
-	// Helper to parse selectedCategory value
-	function parseCategorySelection(value: string) {
-		if (!value) return { category: '', subcategory: '' };
-		const parts = value.split('::');
-		return parts.length === 2
-			? { category: parts[0], subcategory: parts[1] }
-			: { category: value, subcategory: '' };
-	}
-
-	// Filtered music by search query, category/subcategory, and duration
-	$: filteredMusic = music.filter(item => {
-		// Search filter
-		const words = searchQuery.split(/\s+/).filter(Boolean);
-		const fields = [
-			item.title?.toLowerCase() || '',
-			(('for ' + item.for) || '').toLowerCase(),
-			item.detailed_instrumentation?.toLowerCase() || ''
-		];
-		// For search, add alternate forms for "and" <-> "&" in fields
-		// let augmentedFields = [...fields];
-		for (const field of fields) {
-			if (field.includes(" and ")) {
-				fields.push("&");
-			}
-			if (field.includes(" & ")) {
-				fields.push("and");
-			}
-		}
-
-		const matchesSearch = !searchQuery || words.every(word => fields.some(field => field.includes(word)));
-
-		// Category/subcategory filter
-		const { category, subcategory } = parseCategorySelection(selectedCategory);
-		const matchesCategory = !category || (
-			item.category === category && (!subcategory || item.subcategory === subcategory)
-		);
-
-		// Duration filter
-		let matchesDuration = true;
-		const min = sliderMin;
-		const max = sliderMax;
-
-		if (item.length && typeof item.length === 'object') {
-			if ('min' in item.length && 'max' in item.length) {
-				const itemMin = item.length.min;
-				const itemMax = item.length.max;
-				const minCheck = min === 16 ? itemMin > 15 : itemMin >= min;
-				const maxCheck = max === 16 ? true : itemMax <= max;
-				matchesDuration = minCheck && maxCheck;
-			} else if ('default' in item.length) {
-				const itemDefault = item.length.default;
-				const minCheck = min === 16 ? itemDefault > 15 : itemDefault >= min;
-				const maxCheck = max === 16 ? true : itemDefault <= max;
-				matchesDuration = minCheck && maxCheck;
-			}
-		}
-
-		return matchesSearch && matchesCategory && matchesDuration;
-	});
-
-	// Sort music chronologically (newest first)
-	$: chronologicalMusic = [...filteredMusic].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-
-	// Group music by category and subcategory with custom ordering
-	const categoryOrder = [
-		'Large Ensemble',
-		'Chamber', 
-		'Solo',
-		'Vocal',
-		'Open Instrumentation'
-	];
-	const subcategoryOrder = {
-		'Large Ensemble': ['Orchestra', 'Chamber Orchestra', 'Mixed Ensemble', 'Wind Symphony', 'Brass Ensemble'],
-		'Chamber': ['Duo', 'Trio', 'Quartet', 'Quintet', 'Sextet', 'Septet'],
-		'Solo': ['Piano', 'String', 'Wind', 'Others'],
-		'Vocal': ['Choir', 'Voice'],
-		'Open Instrumentation': []
 	};
-	$: categoryMusic = filteredMusic.reduce((acc: { [key: string]: { [key: string]: any[] } }, item) => {
-		if (!acc[item.category]) {
-			acc[item.category] = {};
-		}
-		if (!acc[item.category][item.subcategory]) {
-			acc[item.category][item.subcategory] = [];
-		}
-		acc[item.category][item.subcategory].push(item);
-		return acc;
-	}, {} as { [key: string]: { [key: string]: any[] } });
-	$: sortedCategoryMusic = Object.fromEntries(
-		categoryOrder
-			.filter(category => categoryMusic[category])
-			.map(category => [
-				category,
-				Object.fromEntries(
-					subcategoryOrder[category as keyof typeof subcategoryOrder]
-						.filter(subcategory => categoryMusic[category][subcategory])
-						.map(subcategory => [
-							subcategory,
-							categoryMusic[category][subcategory]
-						])
-				)
-			])
-	);
 
-	function fadeScale(node: Element, params: any) {
-		const fadeTrans = fade(node, params);
-		const scaleTrans = scale(node, params);
-		return {
-			css: (t: number) =>
-				(fadeTrans.css ? fadeTrans.css(t, 1 - t) : '') + (scaleTrans.css ? scaleTrans.css(t, 1 - t) : '')
-		};
+	// Everything but the category, so each category can show how many pieces it would list.
+	$: found = rows.filter(
+		(r) =>
+			matches(r.text, query) &&
+			(!length || (r.span[1] >= lengths[length].from && r.span[0] <= lengths[length].to)) &&
+			(!listen || r.offers.audio || r.offers.video) &&
+			(!score || r.offers.score)
+	);
+	$: categories = categoryOrder
+		.filter((name) => rows.some((r) => r.piece.category === name))
+		.map((name) => ({ name, count: found.filter((r) => r.piece.category === name).length }));
+	$: shown = found.filter((r) => !category || r.piece.category === category).sort(sorts[sort].by);
+	$: groups = [...shown.reduce((map, r) => map.set(r.title.latin, [...(map.get(r.title.latin) ?? []), r]), new Map<string, any[]>()).values()];
+	$: filtered = Boolean(query.trim() || category || length || listen || score);
+
+	function clear() {
+		query = category = length = '';
+		listen = score = false;
 	}
+	/** A column heading sorts by that column, and a second press reverses it. */
+	const press = (first: Sort, second: Sort = first) => () => (sort = sort === first ? second : first);
 </script>
 
 <svelte:head>
@@ -212,154 +117,162 @@
 	<meta name="description" content="Explore the complete music catalog of compositions by Sina Karachiani" />
 </svelte:head>
 
-<div class="min-h-screen bg-gray-50 py-8">
-	{#if mounted}
-		<div class="mx-auto max-w-4xl px-4 md:mt-12 mt-0" in:fade={{ duration: 1200 }}>
-			<!-- Header -->
-			<div class="md:mb-12 mb-4 text-center relative z-[2]">
-				<h1 class="text-3xl md:text-5xl font-bold text-gray-900 mb-4">Music Catalog</h1>
-			</div>
+<div class="page">
+	<h1>Music</h1>
 
-			<!-- Controls Row -->
-			<div class="flex flex-col md:flex-row md:items-center md:justify-center gap-2 md:gap-4 mb-4">
-				<!-- Search bar: always on top on mobile, right on desktop -->
-				<div class="w-full md:w-auto md:order-2 mb-2 md:mb-0">
-					<!-- Mobile: always expanded -->
-					<div class="block md:hidden">
-						<ExpandableSearch on:search={handleSearch} alwaysExpanded={true} />
-					</div>
-					<!-- Desktop: expandable -->
-					<div class="hidden md:block">
-						<ExpandableSearch on:search={handleSearch} alwaysExpanded={false} />
-					</div>
-				</div>
-				<!-- Filter and Sort controls -->
-				<div class="flex flex-row gap-2 md:order-1 justify-center">
-					<FilterButton active={filterActive} on:click={handleFilterButtonClick} />
-					<SortToggle {sortMode} onToggle={handleSortToggle} />
-				</div>
-			</div>
-
-			<!-- Filter Panel -->
-			{#if filterActive}
-				<div in:fade={{ duration: 180 }} out:fade={{ duration: 120 }} class="w-full max-w-2xl mx-auto mb-0 md:mb-8 flex flex-col items-center relative z-[2]">
-					<div in:scale={{ duration: 180, start: 0.96 }} out:scale={{ duration: 120, start: 0.96 }} class="w-full bg-white border border-gray-100 rounded-2xl shadow-lg p-6 pt-2 pb-1 pr-2 grid grid-cols-1 md:grid-cols-2 gap-6">
-						<!-- Top Row: Clear and Close -->
-						<div class="col-span-1 md:col-span-2 flex justify-between items-center mt-2 relative">
-							<button
-								on:click={handleClearFilters}
-								class="text-xs font-semibold text-zinc-500 hover:text-zinc-700 bg-zinc-100 hover:bg-zinc-200 rounded-full px-4 py-1 transition-colors"
-							>
-								Clear All
-							</button>
-							<button
-								on:click={handleCloseFilterPanel}
-								class="text-lg text-zinc-400 hover:text-zinc-700 rounded-full px-2 py-1 transition-colors flex items-center justify-center absolute right-0 "
-								aria-label="Close filter panel"
-							>
-								<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1" class="w-8 h-8">
-									<line x1="5" y1="5" x2="15" y2="15" stroke-linecap="round" />
-									<line x1="15" y1="5" x2="5" y2="15" stroke-linecap="round" />
-								</svg>
-							</button>
-						</div>
-						<!-- Category Selector -->
-						<div class="flex flex-col gap-2">
-							<label class="block text-sm font-semibold text-zinc-600" for="category-dropdown">Category</label>
-							<select id="category-dropdown" bind:value={selectedCategory} class="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-300">
-								<option value="">All Categories</option>
-								{#each categoryOrder as category}
-									<option value={category}>{category}</option>
-									{#each subcategoryOrder[category as keyof typeof subcategoryOrder] as subcategory}
-										<option value={`${category}::${subcategory}`}> &nbsp; &nbsp; {subcategory}</option>
-									{/each}
-								{/each}
-							</select>
-						</div>
-						<!-- Range Slider -->
-						<div class="flex flex-col ">
-							<label class="block text-sm font-semibold text-zinc-600 mb-1">Duration (min)</label>
-							<div class="flex justify-between w-full px-1 -mb-1.5">
-								<span class="text-xs text-zinc-500 font-semibold ml-1.5">0</span>
-								<span class="text-xs text-zinc-500 font-semibold mr-1">15+</span>
-							</div>
-							<div class="flex items-center justify-center h-full">
-								<RangeSlider
-									min={sliderMinLimit}
-									max={sliderMaxLimit}
-									values={[sliderMin, sliderMax]}
-									range={true}
-									on:input={(e) => {
-										let [min, max] = e.detail.values;
-										sliderMin = min;
-										sliderMax = max;
-									}}
-									on:change={(e) => { [sliderMin, sliderMax] = e.detail.values; }}
-									step={1}
-									class="w-full"
-									style="--range: #a855f7;"
-								/>
-							</div>
-							<div class="flex justify-center w-full mb-4">
-								<span class="text-sm text-semibold text-zinc-600 -mt-1">
-									{sliderMin === 16 ? "15+'" : `${sliderMin}'`} - {sliderMax === 16 ? "15+'" : `${sliderMax}'`}
-								</span>
-							</div>
-						</div>
-					</div>
-				</div>
-			{/if}
-
-			<div class="mb-16 md:mb-22"></div>
-
-			<!-- Music Items -->
-			{#if sortMode === 'chronological'}
-				<div class="w-full flex flex-col items-center space-y-3 md:space-y-8 mt-6 md:mb-12">
-					{#each chronologicalMusic as item}
-						<MusicItem {item} />
-					{/each}
-				</div>
-			{:else}
-				<div class="w-full mt-6 md:mb-12 relative">
-					<!-- Expand/Collapse All Buttons above first category -->
-					<div class="w-full flex justify-center md:justify-end -top-10 md:mb-4 z-10 absolute md:static">
-						<div class="inline-flex rounded-full bg-gray-100 shadow-sm overflow-hidden">
-							<button
-								on:click={expandAllCategories}
-								class="px-4 py-1 text-xs font-medium text-zinc-500 hover:bg-gray-200 focus:outline-none"
-								aria-label="Expand all categories"
-								style="border-top-left-radius:9999px; border-bottom-left-radius:9999px;"
-							>
-								Expand All
-							</button>
-							<div class="w-px bg-gray-200 my-1"></div>
-							<button
-								on:click={collapseAllCategories}
-								class="px-4 py-1 text-xs font-medium text-zinc-500 hover:bg-gray-200 focus:outline-none"
-								aria-label="Collapse all categories"
-								style="border-top-right-radius:9999px; border-bottom-right-radius:9999px;"
-							>
-								Collapse All
-							</button>
-						</div>
-					</div>
-					{#each Object.entries(sortedCategoryMusic) as [category, subcategories]}
-						<CategorySection
-							{category}
-							{subcategories}
-							isExpanded={expandedCategories[category]}
-							on:toggle={handleCategoryToggle}
-						/>
-					{/each}
-				</div>
-			{/if}
+	<div class="tools" role="search">
+		<div class="kinds" role="group" aria-label="Category">
+			<button type="button" aria-pressed={!category} on:click={() => (category = '')}>All<span>{found.length}</span></button>
+			{#each categories as c}
+				<button type="button" class:none={!c.count} aria-pressed={category === c.name} on:click={() => (category = c.name)}>{c.name}<span>{c.count}</span></button>
+			{/each}
 		</div>
-	{:else}
-		<!-- Placeholder to maintain layout -->
-		<div class="mx-auto max-w-4xl px-4 mt-12">
-			<div class="h-96"></div>
+		<div class="fields">
+			<label class="search">
+				<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" /><path d="m13 13 4.5 4.5" /></svg>
+				<input type="search" bind:value={query} placeholder="Title, instrument, or year" aria-label="Search by title, instrument, or year" autocomplete="off" spellcheck="false" />
+			</label>
+			<select bind:value={length} aria-label="Length">
+				<option value="">Any length</option>
+				{#each Object.entries(lengths) as [value, l]}<option {value}>{l.label}</option>{/each}
+			</select>
+			<select class="sort" bind:value={sort} aria-label="Sort">
+				{#each Object.entries(sorts) as [value, s]}<option {value}>{s.label}</option>{/each}
+			</select>
+			<button type="button" class="toggle" aria-pressed={listen} on:click={() => (listen = !listen)}>Has a recording</button>
+			<button type="button" class="toggle" aria-pressed={score} on:click={() => (score = !score)}>Score available</button>
 		</div>
+	</div>
+
+	<p class="status" aria-live="polite">
+		{#if filtered && ready && shown.length}
+			{shown.length} of {rows.length} pieces <button type="button" on:click={clear}>Clear</button>
+		{/if}
+	</p>
+
+	{#if failed}
+		<div class="empty"><p>The catalog couldn't load. Refresh the page to try again.</p></div>
+	{:else if ready && !shown.length}
+		<div class="empty">
+			<p>Nothing here matches that, yet.</p>
+			<div>
+				<button type="button" on:click={clear}>Show all music</button>
+				<a href="/contact?type=musicCommission">Commission a Piece</a>
+			</div>
+		</div>
+	{:else if ready}
+		<div class="columns">
+			<button type="button" class:on={sort === 'title'} on:click={press('title')}>Title</button>
+			<span>For</span>
+			<span></span>
+			<button type="button" class:on={sort === 'newest' || sort === 'oldest'} class:up={sort === 'oldest'} on:click={press('newest', 'oldest')}>Year</button>
+			<button type="button" class:on={sort === 'shortest' || sort === 'longest'} class:up={sort === 'shortest'} on:click={press('shortest', 'longest')}>Length</button>
+		</div>
+		<ul class="list">
+			{#each groups as versions (versions[0].title.latin)}
+				<li>
+					{#each versions as r, i (r.piece.id)}
+						<a href={`/music/${r.piece.id}`} class:again={i > 0}>
+							<span class="title"><span class:hide={i > 0}>{r.title.latin}</span>{#if r.title.persian && !i}<span class="persian" lang="fa" dir="rtl">{r.title.persian}</span>{/if}</span>
+							<span class="for">{r.forces}</span>
+							<span class="offers">
+								{#if r.offers.audio}<span>Audio</span>{/if}
+								{#if r.offers.video}<span>Video</span>{/if}
+								{#if r.offers.score}<span>Score</span>{/if}
+							</span>
+							<span class="year">{r.years}</span>
+							<span class="length">{r.duration}</span>
+						</a>
+					{/each}
+				</li>
+			{/each}
+		</ul>
 	{/if}
 </div>
+<div class="foot"><CinematicFooter /></div>
 
-<Footer /> 
+<style>
+	.page, .foot { --gutter: clamp(1.25rem, 4.5vw, 4.5rem); --footer: calc(5.5rem + env(safe-area-inset-bottom)); --dim: #a5a3a8; --line: #ffffff1f; position: relative; z-index: 2; background: #0b0b0d; color: #f4f3f1; font-weight: 300; }
+	.page { min-height: 100svh; margin-top: -5rem; padding: clamp(7rem, 11vw, 9.5rem) var(--gutter) calc(var(--footer) + clamp(4rem, 8vw, 7rem)); }
+	h1 { font-size: clamp(2.6rem, 6vw, 5rem); font-weight: 200; line-height: 1.05; letter-spacing: -0.03em; }
+	button { cursor: pointer; }
+	a:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+	.tools { margin-top: clamp(1.5rem, 3vw, 2.5rem); }
+	.kinds { display: flex; flex-wrap: wrap; gap: 0 clamp(1.25rem, 2.4vw, 2.25rem); }
+	.kinds button { min-height: 2.75rem; font-size: 1.1rem; color: var(--dim); text-decoration: underline transparent; text-decoration-thickness: 1px; text-underline-offset: 0.45em; transition: color 0.2s, text-decoration-color 0.2s; }
+	.kinds span { display: inline-block; margin-left: 0.4em; font-size: 0.8rem; color: var(--dim); }
+	.kinds button:hover, .kinds [aria-pressed='true'] { color: #fff; }
+	.kinds [aria-pressed='true'] { text-decoration-color: #fff; }
+	.kinds .none:not([aria-pressed='true']) { opacity: 0.5; }
+
+	.fields { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1rem; }
+	.search { position: relative; flex: 1 1 18rem; }
+	.search svg { position: absolute; left: 1.1rem; top: 50%; width: 1.1rem; transform: translateY(-50%); fill: none; stroke: var(--dim); stroke-width: 1.5; stroke-linecap: round; pointer-events: none; }
+	input, select, .toggle { height: 2.75rem; border: 1px solid #ffffff40; border-radius: 999px; background-color: transparent; color: #f4f3f1; font-size: 1rem; font-weight: 400; transition: border-color 0.2s, background-color 0.2s, color 0.2s; }
+	input { width: 100%; padding: 0 1.1rem 0 2.9rem; }
+	input::placeholder { color: var(--dim); }
+	input:focus { border-color: #fff; outline: none; box-shadow: 0 0 0 1px #fff; }
+	input::-webkit-search-cancel-button { filter: invert(1) grayscale(1); cursor: pointer; }
+	select { padding: 0 2.6rem 0 1.1rem; cursor: pointer; color-scheme: dark; background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23a5a3a8' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e"); }
+	option { background: #1a1a1d; color: #f4f3f1; }
+	.toggle { padding: 0 1.25rem; }
+	input:hover, select:hover, .toggle:hover { border-color: #ffffff99; }
+	.toggle[aria-pressed='true'] { background-color: #f4f3f1; border-color: #f4f3f1; color: #0b0b0d; }
+
+	.status { min-height: 2.75rem; margin-top: 0.75rem; line-height: 2.75rem; color: var(--dim); }
+	.status button { height: 2.75rem; padding: 0 0.6rem; color: #f4f3f1; text-decoration: underline; text-decoration-color: #ffffff66; text-underline-offset: 0.35em; }
+
+	.columns, .list a { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) 9.5rem 8.5rem 8rem; column-gap: 1.5rem; align-items: baseline; }
+	.columns { border-bottom: 1px solid #ffffff40; font-size: 0.875rem; color: var(--dim); }
+	.columns button { justify-self: start; min-height: 2.5rem; font-weight: 400; transition: color 0.2s; }
+	.columns button:hover, .columns .on { color: #fff; }
+	.columns .on::after { content: ''; display: inline-block; width: 0.4em; height: 0.4em; margin-left: 0.5em; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-0.2em) rotate(45deg); }
+	.columns .up::after { transform: translateY(0.05em) rotate(225deg); }
+	.columns button:last-child, .length { justify-self: end; }
+
+	.list li { padding: 0.35rem 0; border-bottom: 1px solid var(--line); }
+	.list a { padding: 0.5rem 0; transition: opacity 0.25s; }
+	.list a.again { padding-top: 0.25rem; }
+	.title { font-size: 1.25rem; font-weight: 400; line-height: 1.35; }
+	.title > span:first-child { text-decoration: underline transparent; text-decoration-thickness: 1px; text-underline-offset: 0.3em; transition: text-decoration-color 0.25s; }
+	.persian { margin-left: 0.6rem; color: var(--dim); }
+	.hide { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+	.for { text-decoration: underline transparent; text-underline-offset: 0.35em; text-decoration-thickness: 1px; transition: text-decoration-color 0.25s; }
+	.offers { display: flex; gap: 0.9rem; font-size: 0.875rem; color: var(--dim); }
+	.year, .length { font-variant-numeric: tabular-nums; color: #cfcdca; white-space: nowrap; }
+	/* Pointing at a line lets the others step back, like a spotlight. */
+	@media (hover: hover) {
+		.list:has(a:hover) a:not(:hover) { opacity: 0.45; }
+		.list a:hover .title > span:first-child, .list a.again:hover .for { text-decoration-color: #ffffff99; }
+	}
+
+	.empty { padding: clamp(2rem, 6vw, 5rem) 0; }
+	.empty p { font-size: clamp(1.5rem, 3vw, 2.25rem); font-weight: 200; }
+	.empty div { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem; }
+	.empty button, .empty a { padding: 0.8rem 1.5rem; border-radius: 999px; background: #f4f3f1; color: #0b0b0d; font-weight: 600; }
+	.empty a { background: #000; color: #f4f3f1; box-shadow: inset 0 0 0 1.5px #f4f3f1; }
+
+	@media (min-width: 801px) { .sort { display: none; } }
+	@media (max-width: 800px) {
+		.page, .foot { --footer: calc(8.5rem + env(safe-area-inset-bottom)); }
+		.kinds { flex-wrap: nowrap; margin: 0 calc(-1 * var(--gutter)); padding: 0 var(--gutter); overflow-x: auto; scrollbar-width: none; }
+		.kinds button { flex: none; }
+		.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+		.search { grid-column: 1 / -1; }
+		select, .toggle { width: 100%; min-width: 0; padding-left: 0.9rem; font-size: 0.95rem; }
+		.toggle { padding: 0; }
+		.columns { display: none; }
+		.list { border-top: 1px solid var(--line); }
+		.list a { grid-template: 'title year' 'for length' 'offers offers' / minmax(0, 1fr) auto; gap: 0.1rem 1rem; }
+		.list a.again { grid-template: 'for year' 'offers length' / minmax(0, 1fr) auto; padding-top: 0.5rem; }
+		.title { grid-area: title; font-size: 1.15rem; }
+		.again .title { display: contents; }
+		.for { grid-area: for; color: #cfcdca; }
+		.year { grid-area: year; justify-self: end; font-size: 0.9rem; }
+		.length { grid-area: length; font-size: 0.9rem; }
+		.offers { grid-area: offers; }
+		.offers:not(:has(span)) { display: none; }
+	}
+	@media (prefers-reduced-motion: reduce) { .list a, .title > span:first-child, .for { transition: none; } }
+</style>

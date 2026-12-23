@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
+	import { page } from '$app/stores';
 	import { nowPlaying } from '$lib/nowPlaying';
 
 	const links = [
@@ -15,8 +16,9 @@
 	let open = false;
 	let menuButton: HTMLButtonElement;
 
-	// The hero already shows the logo and name, so the bar only takes them on once the hero has gone.
-	$: past = scrollY > innerHeight * 0.65;
+	// The home hero already shows the logo and name, so there the bar only takes them on once the hero has gone.
+	$: home = $page.url.pathname === '/';
+	$: past = !home || scrollY > innerHeight * 0.65;
 	$: document.body.style.overflow = open ? 'hidden' : '';
 	onDestroy(() => (document.body.style.overflow = ''));
 
@@ -27,8 +29,9 @@
 		}
 	}
 	function toTop(e: MouseEvent) {
-		e.preventDefault();
 		open = false;
+		if (!home) return;
+		e.preventDefault();
 		const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 		window.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
 	}
@@ -37,7 +40,7 @@
 <svelte:window bind:scrollY bind:innerHeight on:keydown={handleKey} on:resize={() => window.innerWidth > 760 && (open = false)} />
 
 <header class:past class:open>
-	<a class="brand" href="/" on:click={toTop} inert={!past && !open} aria-label="Sina Karachiani, back to top">
+	<a class="brand" href="/" on:click={toTop} inert={!past && !open} aria-label={home ? 'Sina Karachiani, back to top' : 'Sina Karachiani, home'}>
 		<img src="/assets/home/logo.webp" alt="" width="290" height="600" />
 		<span>Sina Karachiani</span>
 	</a>
@@ -50,7 +53,7 @@
 	{/if}
 
 	<nav class="bar" aria-label="Main">
-		{#each links as link}<a href={link.href}>{link.name}</a>{/each}
+		{#each links as link}<a href={link.href} aria-current={$page.url.pathname === link.href ? 'page' : undefined}>{link.name}</a>{/each}
 	</nav>
 
 	<button
@@ -85,7 +88,7 @@
 	.bar { display: flex; gap: clamp(1.5rem, 2.8vw, 2.75rem); margin-left: auto; }
 	.bar a { position: relative; padding: 0.6rem 0; }
 	.bar a::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0.4rem; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform 0.3s ease-out; }
-	.bar a:hover::after, .bar a:focus-visible::after { transform: scaleX(1); }
+	.bar a:hover::after, .bar a:focus-visible::after, .bar [aria-current]::after { transform: scaleX(1); }
 
 	.playing { display: flex; align-items: center; gap: 3px; height: 2.75rem; font-size: 0.9rem; color: #cfcdca; cursor: pointer; white-space: nowrap; }
 	.playing:hover { color: #fff; }

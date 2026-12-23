@@ -3,11 +3,23 @@ type HomeFile = {
 	recordings: string[];
 };
 
+/** Every piece, fetched once per visit. */
+let music: Promise<any[]> | null = null;
+export function loadMusic() {
+	music ??= fetch('/data/music.json')
+		.then((r) => r.json())
+		.catch((err) => {
+			music = null;
+			throw err;
+		});
+	return music;
+}
+
 /** What the home page shows, chosen in static/data/home.json and looked up in music.json. */
 async function fetchHomeData() {
 	const [home, music]: [HomeFile, any[]] = await Promise.all([
 		fetch('/data/home.json').then((r) => r.json()),
-		fetch('/data/music.json').then((r) => r.json())
+		loadMusic()
 	]);
 	const pieces = (ids: string[]) => ids.map((id) => music.find((p) => p.id === id)).filter(Boolean);
 	const { always, alwaysCount, random, randomCount } = home.music;

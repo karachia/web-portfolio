@@ -4,12 +4,16 @@
 	import CinematicNav from '$lib/components/CinematicNav.svelte';
 	import { page } from '$app/stores';
 	
+	// Pages already in the dark design; the rest keep the old menu until they're moved over.
+	const dark = ['/', '/music'];
+	$: path = $page.url.pathname.replace(/(.)\/$/, '$1');
+
 	// Create canonical URL based on current page
 	$: canonicalUrl = `https://sinakarachiani.com${$page.url.pathname}`;
 
 </script>
 
-{#if $page.url.pathname === '/'}
+{#if dark.includes(path)}
 	<CinematicNav />
 {:else}
 	<Navbar />
