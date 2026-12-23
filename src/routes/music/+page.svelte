@@ -364,7 +364,7 @@
 	fieldset { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 	fieldset + fieldset { margin-top: 1.4rem; }
 	legend { margin-bottom: 0.6rem; font-size: 0.9rem; color: var(--dim); }
-	.panel button { --light: #f4f3f1; min-height: 2.5rem; padding: 0 1rem; border-radius: 999px; box-shadow: inset 0 0 0 1px #ffffff33; font-weight: 400; transition: background 0.2s, box-shadow 0.2s; }
+	.panel button { --light: #a5a3a8; min-height: 2.5rem; padding: 0 1rem; border-radius: 999px; box-shadow: inset 0 0 0 1px #ffffff33; font-weight: 400; transition: background 0.2s, box-shadow 0.2s; }
 	.panel button:hover { box-shadow: inset 0 0 0 1px var(--light); }
 	.panel [aria-pressed='true'] { background: var(--fill); box-shadow: inset 0 0 0 1px #ffffff80; color: #fff; font-weight: 500; }
 	small { margin-left: 0.4em; font-size: 0.8em; opacity: 0.75; }

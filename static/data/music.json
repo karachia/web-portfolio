@@ -302,7 +302,8 @@
 			"description": "Listen to the excerpt from the premiere.",
 			"shortDescription": "Click the link to read the spotlight article on the MSO's website.",
 			"image": "/assets/music/stranger_of_kin_medium.png",
-			"link": "https://memphissymphony.org/composer-hightlight"
+			"link": "https://memphissymphony.org/composer-hightlight",
+			"legalNote": "&#9432; This recording is hosted on and is embedded from <b><a href='https://memphissymphony.org/composer-hightlight'>memphissymphony.org</a></b>"
 		},
 		"customSections": [
 			{

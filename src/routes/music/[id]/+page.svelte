@@ -125,7 +125,7 @@
 						{/if}
 					</div>
 					<div class="player" class:framed={current.kind === 'video'}>
-						{#key current}<RecordingPlayer {piece} title={title.latin} source={current} details />{/key}
+						{#key current}<RecordingPlayer {piece} title={title.latin} source={current} />{/key}
 					</div>
 					{#if streaming.length}
 						<p class="streaming"><span class="dim">Also on</span>{#each streaming as [key, [name, icon]]}<a href={piece.recordings[key]} target="_blank" rel="noopener"><img src={`/assets/mono/${icon}.svg`} alt="" /><span>{name}</span></a>{/each}</p>
@@ -296,8 +296,8 @@
 	.story :global(h2) { margin-bottom: 0.5rem; font-size: 1.25rem; font-weight: 400; color: #f4f3f1; }
 	.story :global(strong) { font-weight: 500; }
 	.story :global(i) { font-style: normal; }
-	.more { display: table; margin-top: 1rem; padding: 0.4rem 0; color: var(--light); font-weight: 500; }
-	.more:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
+	.more { display: inline-flex; align-items: center; min-height: 2.5rem; margin-top: 1.1rem; padding: 0 1.15rem; border-radius: 999px; background: var(--fill); box-shadow: inset 0 0 0 1px #ffffff2e; color: #fff; font-weight: 500; line-height: 1.4; }
+	.more:hover { background: var(--fill-hover); }
 
 	.versions { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr)); gap: 0.75rem; margin-top: 1.25rem; }
 	/* A quiet tile, lit from one corner in the color of that version's category. */
