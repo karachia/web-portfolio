@@ -159,12 +159,16 @@
 						<div class="player" class:framed={current.kind === 'video'}>
 							{#key current}<RecordingPlayer {piece} title={title.latin} source={current} />{/key}
 						</div>
+						{#if piece.recordings?.credit || streaming.length}
+							<div class="under">
+								{#if piece.recordings?.credit}<p class="credit">{@html piece.recordings.credit}</p>{/if}
+								{#if streaming.length}
+									<p class="streaming"><span class="dim">Also on</span>{#each streaming as { name, icon, href }}<a {href} target="_blank" rel="noopener"><img src={`/assets/mono/${icon}.svg`} alt="" /><span>{name}</span></a>{/each}</p>
+								{/if}
+							</div>
+						{/if}
 						{#if options.length > 1}<RecordingList {options} {current} {choose} cover={piece.thumb ?? (piece.image && coverOf(piece))} />{/if}
 					</div>
-					{#if piece.recordings?.credit}<p class="credit">{@html piece.recordings.credit}</p>{/if}
-					{#if streaming.length}
-						<p class="streaming"><span class="dim">Also on</span>{#each streaming as { name, icon, href }}<a {href} target="_blank" rel="noopener"><img src={`/assets/mono/${icon}.svg`} alt="" /><span>{name}</span></a>{/each}</p>
-					{/if}
 				</section>
 			{:else if piece.recordings?.comingSoon}
 				<section>
@@ -314,9 +318,12 @@
 	.player { --player-pad: 0; --album-width: 100%; }
 	.soon { margin-top: 0.75rem; }
 	.framed { overflow: hidden; border-radius: 0.75rem; box-shadow: 0 0 0 1px #ffffff1c, 0 -1rem 6rem -2rem color-mix(in srgb, var(--light) 28%, transparent); }
-	.credit { max-width: 40rem; margin-top: 1.25rem; line-height: 1.6; color: #dddbd8; }
-	.credit + .streaming { margin-top: 0.5rem; }
-	.streaming { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.5rem; margin-top: 1.1rem; }
+	/* The links stay right under the player, however long the list beside them is. */
+	.stage { grid-template-rows: auto 1fr; row-gap: 0.6rem; }
+	.stage > :global(ul) { grid-column: -2; grid-row: 1 / span 2; }
+	.credit { margin-top: 0.4rem; line-height: 1.6; color: #dddbd8; }
+	.credit + .streaming { margin-top: 0.2rem; }
+	.streaming { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.5rem; }
 	.streaming a { display: flex; align-items: center; gap: 0.45rem; min-height: 2.75rem; color: #dddbd8; transition: color 0.2s; }
 	.streaming a:hover { color: #fff; }
 	.streaming img { width: 1.75rem; height: 1.75rem; transition: transform 0.2s ease-out; }
@@ -384,7 +391,7 @@
 	.missing { padding-top: 12vh; }
 	.missing p { margin: 1rem 0 2rem; }
 
-	@media (max-width: 960px) { .several { grid-template-columns: minmax(0, 1fr); } }
+	@media (max-width: 960px) { .several { grid-template-columns: minmax(0, 1fr); } .stage { grid-template-rows: none; } .stage > :global(ul) { grid-column: 1; grid-row: auto; margin-top: 0.4rem; } }
 	/* Before the lines under the title would have to break, the cover moves above them. It fills the width,
 	   and its lower part blurs and fades into the dark, where the title overlaps it. */
 	@media (max-width: 900px) {
