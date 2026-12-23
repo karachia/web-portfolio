@@ -6,7 +6,7 @@
 	import soundcloud from 'svelte-awesome/icons/soundcloud';
 	import youtube from 'svelte-awesome/icons/youtube';
 	import Chevron from '$lib/components/Chevron.svelte';
-	import Footer from '$lib/components/Footer.svelte';
+	import CinematicFooter from '$lib/components/CinematicFooter.svelte';
 	import IntroReveal from '$lib/components/IntroReveal.svelte';
 	import LightStrings, { type StringNote } from '$lib/components/LightStrings.svelte';
 	import PhotoToneSwitch from '$lib/components/PhotoToneSwitch.svelte';
@@ -247,7 +247,10 @@
 
 	<section class="contact" id="contact">
 		<div class="sky">
-			<img src="/assets/home/girl-and-dog.webp" alt="My drawing of a girl and her dog on a small planet, looking at the stars" width="1100" height="1467" loading="lazy" />
+			<div class="drawn">
+				<img src="/assets/home/girl-and-dog.webp" alt="My drawing of a girl and her dog on a small planet, looking at the stars" width="1100" height="1467" loading="lazy" />
+				<img class="below" src="/assets/home/girl-and-dog.webp" alt="" loading="lazy" />
+			</div>
 			<i style="--blur:3px;--from:62%;--to:78%"></i>
 			<i style="--blur:8px;--from:72%;--to:90%"></i>
 			<i style="--blur:18px;--from:84%;--to:100%"></i>
@@ -266,13 +269,14 @@
 			</ul>
 		</div>
 	</section>
+
+	<CinematicFooter />
 </div>
 
-<Footer />
 <PhotoToneSwitch {tone} {shot} />
 
 <style>
-	.page { --gutter: clamp(1.25rem, 4.5vw, 4.5rem); --dim: #a5a3a8; position: relative; z-index: 2; margin-top: -5rem; background: #0b0b0d; color: #f4f3f1; font-weight: 300; }
+	.page { --gutter: clamp(1.25rem, 4.5vw, 4.5rem); --footer: calc(5.5rem + env(safe-area-inset-bottom)); --dim: #a5a3a8; position: relative; z-index: 2; margin-top: -5rem; background: #0b0b0d; color: #f4f3f1; font-weight: 300; }
 	a:focus-visible, button:focus-visible, .reel:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
 	h2 { font-size: clamp(2rem, 4vw, 3.5rem); font-weight: 200; line-height: 1.1; letter-spacing: -0.02em; }
 
@@ -338,8 +342,11 @@
 	.drawing:hover img, .drawing:focus-visible img { filter: none; }
 
 	/* The drawing slides under the text, getting blurrier and darker toward the edge they share. */
-	.contact { --edge: to right; position: relative; display: grid; grid-template-columns: 1fr 1fr; align-items: center; min-height: min(62vw, 58rem); margin-top: clamp(5rem, 11vw, 10rem); background: #000; overflow: hidden; }
+	.contact { --edge: to right; position: relative; display: grid; grid-template-columns: 1fr 1fr; align-items: center; min-height: calc(min(62vw, 58rem) + var(--footer)); margin-top: clamp(5rem, 11vw, 10rem); padding-bottom: var(--footer); background: #000; overflow: hidden; }
 	.sky { position: absolute; inset: 0 auto 0 0; width: 66%; -webkit-mask-image: linear-gradient(var(--edge), #000 66%, #0009 82%, transparent); mask-image: linear-gradient(var(--edge), #000 66%, #0009 82%, transparent); }
+	.drawn { position: absolute; inset: 0 0 var(--footer); }
+	/* Carries the planet on beneath the glass footer: the drawing flipped and stretched from its bottom edge. */
+	.sky .below { position: absolute; inset: 0; transform: scaleY(-5); transform-origin: bottom; }
 	.sky img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
 	.sky i { position: absolute; inset: 0; -webkit-backdrop-filter: blur(var(--blur)); backdrop-filter: blur(var(--blur)); -webkit-mask-image: linear-gradient(var(--edge), transparent var(--from), #000 var(--to)); mask-image: linear-gradient(var(--edge), transparent var(--from), #000 var(--to)); }
 	.contact-text { position: relative; grid-column: 2; padding: 4rem var(--gutter) 4rem 0; }
@@ -373,7 +380,9 @@
 		.contact { grid-template-columns: 1fr; }
 		.contact { --edge: to top; min-height: 0; }
 		.contact-text { grid-column: 1; padding: 4.5rem var(--gutter) 0; }
-		.sky { position: relative; inset: auto; grid-row: 2; width: 100%; aspect-ratio: 3/4; margin-top: -32vw; }
+		.page { --footer: calc(8.5rem + env(safe-area-inset-bottom)); }
+		.sky { position: relative; inset: auto; grid-row: 2; width: 100%; margin: -32vw 0 calc(-1 * var(--footer)); padding-bottom: var(--footer); }
+		.drawn { position: relative; inset: auto; aspect-ratio: 3/4; }
 		.art { grid-template-columns: repeat(2, 1fr); }
 	}
 	@media (prefers-reduced-motion: reduce) {
