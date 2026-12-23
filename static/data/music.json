@@ -181,8 +181,8 @@
 		"description": "\"Orison\" for string quartet invites listeners into a deeply personal realm of contemplation and introspection, akin to a prayer whispered in solitude. Drawing on influences from the composer's Iranian heritage, the piece weaves together ornate melodies that possess a free-flowing and improvisatory quality, following the rich and expressive traditions found in traditional and folk Persian music. The music unfolds as if detached from the external world, exploring the intricate landscape of inner emotions, marked by longing and yearning, turbulence, a sense of reaching and falling, and moments of hope and optimism.",
 		"category": "Chamber",
 		"subcategory": "Quartet",
-		"image": "/assets/art/thumbnails/artwork-12.png",
-		"thumb": "/assets/music/thumbs/artwork-12.webp",
+		"image": "/assets/home/cover-orison.webp",
+		"thumb": "/assets/music/thumbs/orison.webp",
 		"tags": ["string quartet", "quartet", "viola", "violin", "cello"],
 		"length": {
 			"min": 8.5,
