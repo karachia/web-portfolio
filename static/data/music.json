@@ -570,7 +570,13 @@
 		"image": "/assets/music/whirlingonward_large.png",
 		"thumb": "/assets/music/thumbs/whirling.webp",
 		"cover": "/assets/home/whirling.webp",
-		"soundcloud": "",
+		"soundcloud": {
+			"url": "https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/playlists/soundcloud%253Aplaylists%253A1251411223&color=%23ff5500",
+			"width": "100%",
+			"height": 340,
+			"link": "https://soundcloud.com/sinakarachiani/sets/whirling-onward",
+			"title": "Whirling, Onward…"
+		},
 		"videos": [
 			{ "title": "Dance film", "url": "https://www.youtube.com/embed/zbDhZ-TRa4A?si=H6nahyWuZ7YQCtdp", "related": true }
 		],
@@ -623,7 +629,13 @@
 		"image": "/assets/music/carolyn.png",
 		"thumb": "/assets/music/thumbs/carolyn.webp",
 		"cover": "/assets/home/cover-carolyn.webp",
-		"soundcloud": "",
+		"soundcloud": {
+			"url": "https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/soundcloud%253Atracks%253A531529713&color=%23ff5500",
+			"width": "100%",
+			"height": 180,
+			"link": "https://soundcloud.com/sinakarachiani/carolyn",
+			"title": "Carolyn"
+		},
 		"videos": [
 			{ "title": "Performance", "url": "https://www.youtube.com/embed/j8Gl8GBnBWI?si=jMhezp8BxJLLg0K-" },
 			{ "title": "Score video", "url": "https://www.youtube.com/embed/_nDSGgHhAjY?si=nMPSyhvSJ957PaGi" }
