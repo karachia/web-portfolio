@@ -351,7 +351,13 @@
 	.story > div { line-height: 1.7; color: #dddbd8; }
 	.story :global(h2) { margin-bottom: 0.5rem; font-size: 1.25rem; font-weight: 400; }
 	.story :global(strong) { font-weight: 500; }
-	.story :global(i) { font-style: normal; }
+	.story :global(p + p) { margin-top: 1em; }
+	/* Bullets in program notes and articles. */
+	.note :global(ul), .note :global(ol), .story :global(ul), .story :global(ol) { padding-inline-start: 1.3em; list-style: disc; white-space: normal; }
+	.note :global(ol), .story :global(ol) { list-style: decimal; }
+	.note :global(* + ul), .note :global(* + ol), .note :global(ul + *), .note :global(ol + *) { margin-top: 1.25em; }
+	.story :global(* + ul), .story :global(* + ol), .story :global(ul + *), .story :global(ol + *) { margin-top: 0.75em; }
+	.note :global(li + li), .story :global(li + li) { margin-top: 0.35em; }
 	/* The outlined button from the home page. */
 	.outlined { display: inline-flex; align-items: center; min-height: 2.75rem; margin-top: 1.1rem; padding: 0 1.4rem; border-radius: 999px; background: #0b0b0d; box-shadow: inset 0 0 0 1.5px #f4f3f1; color: #f4f3f1; font-weight: 600; line-height: 1.4; transition: background 0.2s, color 0.2s; }
 	.outlined:hover { background: #f4f3f1; color: #0b0b0d; }
