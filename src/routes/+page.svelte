@@ -7,6 +7,7 @@
 	import youtube from 'svelte-awesome/icons/youtube';
 	import Chevron from '$lib/components/Chevron.svelte';
 	import CinematicFooter from '$lib/components/CinematicFooter.svelte';
+	import DesignSwitch from '$lib/components/DesignSwitch.svelte';
 	import IntroReveal from '$lib/components/IntroReveal.svelte';
 	import LightStrings, { type StringNote } from '$lib/components/LightStrings.svelte';
 	import { nowPlaying } from '$lib/nowPlaying';
@@ -42,6 +43,13 @@
 	let excerpt: any = null;
 	let film: any = null;
 	let filmPlaying = false;
+
+	// PREVIEW ONLY: warm gold or white for the name, logo, icons and player.
+	let gold = localStorage.getItem('preview-gold') !== 'off';
+	function flip() {
+		gold = !gold;
+		localStorage.setItem('preview-gold', gold ? 'on' : 'off');
+	}
 
 	let audio: HTMLAudioElement;
 	let playing = false;
@@ -113,7 +121,7 @@
 </svelte:head>
 
 <div class="page">
-	<section class="hero" class:playing>
+	<section class="hero" class:playing class:gold>
 		<div class="photo">
 			<img src="/assets/home/portrait.webp" alt="Sina sitting at the piano, leaning forward" />
 			<img class="above" src="/assets/home/portrait.webp" alt="" />
@@ -258,6 +266,8 @@
 	<CinematicFooter />
 </div>
 
+<DesignSwitch compare={false} high><button type="button" on:click={flip}>Color: {gold ? 'gold' : 'white'}</button></DesignSwitch>
+
 <style>
 	.page { --gutter: clamp(1.25rem, 4.5vw, 4.5rem); --footer: calc(5.5rem + env(safe-area-inset-bottom)); --dim: #a5a3a8; position: relative; z-index: 2; margin-top: -5rem; background: #0b0b0d; color: #f4f3f1; font-weight: 300; }
 	a:focus-visible, button:focus-visible, .reel:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
@@ -292,9 +302,17 @@
 	.now a span { font-weight: 300; }
 	.now p { font-size: 0.9rem; color: #cfcdca; }
 	.scrub { display: flex; align-items: center; gap: 0.75rem; font-size: 0.8rem; font-variant-numeric: tabular-nums; color: #cfcdca; white-space: nowrap; }
-	input[type='range'] { flex: 1; min-width: 0; height: 1.5rem; appearance: none; background: linear-gradient(to right, #fff var(--p), #ffffff4d var(--p)) center / 100% 2px no-repeat; cursor: pointer; }
-	input[type='range']::-webkit-slider-thumb { appearance: none; width: 10px; height: 10px; border-radius: 50%; background: #fff; }
-	input[type='range']::-moz-range-thumb { width: 10px; height: 10px; border: 0; border-radius: 50%; background: #fff; }
+	input[type='range'] { flex: 1; min-width: 0; height: 1.5rem; appearance: none; background: linear-gradient(to right, var(--played, #fff) var(--p), #ffffff4d var(--p)) center / 100% 2px no-repeat; cursor: pointer; }
+	input[type='range']::-webkit-slider-thumb { appearance: none; width: 10px; height: 10px; border-radius: 50%; background: var(--played, #fff); }
+	input[type='range']::-moz-range-thumb { width: 10px; height: 10px; border: 0; border-radius: 50%; background: var(--played, #fff); }
+	/* Stage-light warmth: clearest on the player, lighter on the name and logo, barely there on the small text. */
+	.gold { --played: #e6c88d; }
+	.gold .mark img { filter: invert(1) brightness(0.82) sepia(0.7); }
+	.gold h1 { background: linear-gradient(100deg, #fbf3e2, #e9cf9a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+	.gold .mark p { color: #e6dccb; }
+	.gold .hero-social a { color: #dcd0bb; }
+	.gold .hero-social a:hover { color: #f3dfb0; }
+	.gold .player button { background: linear-gradient(140deg, #f5e4bb, #dfbd79); }
 
 	.button { padding: 0.8rem 1.5rem; border-radius: 999px; background: #f4f3f1; color: #0b0b0d; font-weight: 600; cursor: pointer; transition: background 0.2s; }
 	.button:hover { background: #cfcdca; }

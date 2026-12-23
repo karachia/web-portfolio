@@ -1,9 +1,10 @@
 <script lang="ts">
-	import { onMount, tick } from 'svelte';
+	import { onDestroy, onMount, tick } from 'svelte';
 	import { replaceState } from '$app/navigation';
 	import { page } from '$app/stores';
 	import CinematicFooter from '$lib/components/CinematicFooter.svelte';
 	import Tabs from '$lib/components/Tabs.svelte';
+	import DesignSwitch from '$lib/components/DesignSwitch.svelte';
 	import PlayerModal from '$lib/components/PlayerModal.svelte';
 	import { baseTitle, duration, forces, hasScore, lights, matches, searchText, shortest, sources, years } from '$lib/catalog';
 	import { coverOf, loadMusic, splitTitle } from '$lib/homeData';
@@ -141,21 +142,50 @@
 	}
 
 	let playing: any = null;
-	// Follow spots. The lights hang above the screen, and the one for the piece in question swings round to
-	// it: the piece under the mouse or keyboard focus or, until a mouse is used, the one nearest mid-screen.
-	let target: { row: HTMLElement; id: string; category: string } | null = null;
+	// The piece in question is the one under the mouse or keyboard focus or, until a mouse is used, the one
+	// nearest mid-screen. Its row glows at once. The lights hang above the screen, and the one for its
+	// category swings round only after things have been still for a moment, so quick movements don't stir them.
+	type Spot = { row: HTMLElement; id: string; category: string };
+	let spot: Spot | null = null;
+	let target: Spot | null = null;
 	let aim = '';
 	let mouse = false;
 	let scrollY = 0;
 	let lamps: HTMLElement;
-	$: lit = target?.category || category;
-	$: shown, byCategory, (target = null);
+	let timer: ReturnType<typeof setTimeout>;
+	onDestroy(() => clearTimeout(timer));
 
+	// PREVIEW ONLY: whether the lights follow at all, or only the rows glow.
+	let following = localStorage.getItem('preview-music-lights') !== 'still';
+	function flip() {
+		following = !following;
+		localStorage.setItem('preview-music-lights', following ? 'follow' : 'still');
+		target = null;
+	}
+	const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	$: moving = following && !reduced;
+	$: lit = moving ? target?.category || category : '';
+	$: shown, byCategory, clearSpot();
+
+	function clearSpot() {
+		clearTimeout(timer);
+		spot = target = null;
+	}
 	function point(row: HTMLElement, id: string, kind: string) {
-		target = { row, id, category: kind };
-		follow();
+		if (spot?.row === row) return;
+		spot = { row, id, category: kind };
+		settle();
+	}
+	function leave() {
+		spot = null;
+		settle();
+	}
+	function settle() {
+		clearTimeout(timer);
+		if (moving) timer = setTimeout(follow, 200);
 	}
 	function follow() {
+		target = spot;
 		if (!target) return;
 		const lamp = lamps?.querySelector<HTMLElement>(`[data-kind="${target.category}"]`);
 		if (!lamp) return;
@@ -166,12 +196,12 @@
 	}
 	let queued = false;
 	function scrolled() {
-		if (queued) return;
+		settle();
+		if (queued || mouse) return;
 		queued = true;
 		requestAnimationFrame(() => {
 			queued = false;
-			if (mouse) return follow();
-			if (window.scrollY < 60) return void (target = null);
+			if (window.scrollY < 60) return leave();
 			const middle = window.innerHeight * 0.45;
 			let best: HTMLElement | null = null;
 			let gap = Infinity;
@@ -181,7 +211,7 @@
 				if (away < gap) [best, gap] = [row, away];
 			}
 			if (best && gap < 160) point(best, best.dataset.id!, best.dataset.kind!);
-			else target = null;
+			else leave();
 		});
 	}
 
@@ -194,7 +224,7 @@
 	<meta name="description" content="Explore the complete music catalog of compositions by Sina Karachiani" />
 </svelte:head>
 
-<svelte:window bind:scrollY bind:innerWidth on:scroll={scrolled} on:resize={follow} on:pointermove={(e) => e.pointerType === 'mouse' && (mouse = true)} on:pointerdown={pressAway} on:keydown={escape} />
+<svelte:window bind:scrollY bind:innerWidth on:scroll={scrolled} on:resize={settle} on:pointermove={(e) => e.pointerType === 'mouse' && (mouse = true)} on:pointerdown={pressAway} on:keydown={escape} />
 
 <div class="page">
 	<div class="lights" class:any={lit} class:away={scrollY > 200} bind:this={lamps} aria-hidden="true">
@@ -273,7 +303,7 @@
 			<button type="button" class:on={sort === 'shortest' || sort === 'longest'} class:up={sort === 'shortest'} on:click={press('shortest', 'longest')}>Length</button>
 		</div>
 		<!-- svelte-ignore a11y_no_static_element_interactions -->
-		<div class="lists" on:pointerleave={() => mouse && (target = null)}>
+		<div class="lists" on:pointerleave={() => mouse && leave()}>
 			{#each sections as section (section.name)}
 				{#if section.name}<h2 style={`--light:${lights[section.name]}`}>{section.name}</h2>{/if}
 				<ul class="list">
@@ -282,7 +312,7 @@
 						<li>
 							<span class="thumb" style={`--light:${face.light}`}>{#if face.thumb}<img src={face.thumb} alt="" width="48" height="48" loading="lazy" />{/if}</span>
 							{#each versions as r, i (r.piece.id)}
-								<div class="row" class:first={!i && versions.length > 1} class:again={i > 0} class:spot={target?.id === r.piece.id} data-id={r.piece.id} data-kind={r.piece.category} style={`--light:${r.light}`} on:pointerenter={(e) => e.pointerType === 'mouse' && point(e.currentTarget, r.piece.id, r.piece.category)} on:focusin={(e) => point(e.currentTarget, r.piece.id, r.piece.category)}>
+								<div class="row" class:first={!i && versions.length > 1} class:again={i > 0} class:spot={spot?.id === r.piece.id} data-id={r.piece.id} data-kind={r.piece.category} style={`--light:${r.light}`} on:pointerenter={(e) => e.pointerType === 'mouse' && point(e.currentTarget, r.piece.id, r.piece.category)} on:focusin={(e) => point(e.currentTarget, r.piece.id, r.piece.category)}>
 									<span class="title">
 										{#if !i}
 											<a href={`/music/${r.piece.id}`}>{r.title.latin}{#if r.title.persian}<span class="persian" lang="fa" dir="rtl">{r.title.persian}</span>{/if}</a>
@@ -309,6 +339,8 @@
 
 {#if playing}<PlayerModal piece={playing.piece} light={playing.light} on:close={() => (playing = null)} />{/if}
 
+<DesignSwitch compare={false}><button type="button" on:click={flip}>Spotlights: {following ? 'follow, after a pause' : 'still, rows glow'}</button></DesignSwitch>
+
 <style>
 	.page, .foot { --gutter: clamp(1.25rem, 4.5vw, 4.5rem); --footer: calc(5.5rem + env(safe-area-inset-bottom)); --dim: #a5a3a8; --line: #ffffff1f; position: relative; z-index: 2; background: #0b0b0d; color: #f4f3f1; font-weight: 300; }
 	.page { overflow-x: clip; min-height: 100svh; margin-top: -5rem; padding: clamp(7rem, 11vw, 9.5rem) var(--gutter) calc(var(--footer) + clamp(4rem, 8vw, 7rem)); }
@@ -318,10 +350,10 @@
 
 	/* Stage lights, one per category, fixed above the screen. The one in use swings to its piece. */
 	.lights { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
-	.lights i { position: absolute; top: -5rem; left: calc(24% + var(--i) * 18%); width: 38rem; height: 44rem; margin-left: -19rem; filter: blur(48px); opacity: 0.36; transform-origin: 50% 0; transform: rotate(calc(24deg - var(--i) * 13deg)); transition: opacity 0.8s, transform 0.9s cubic-bezier(0.3, 0.7, 0.2, 1); will-change: transform, opacity; animation: arrive 1.4s ease-out; }
+	.lights i { position: absolute; top: -5rem; left: calc(24% + var(--i) * 18%); width: 38rem; height: 44rem; margin-left: -19rem; filter: blur(48px); opacity: 0.36; transform-origin: 50% 0; transform: rotate(calc(24deg - var(--i) * 13deg)); transition: opacity 1.4s, transform 1.5s cubic-bezier(0.4, 0, 0.2, 1); will-change: transform, opacity; animation: arrive 1.4s ease-out; }
 	.lights b { position: absolute; inset: 0; background: linear-gradient(var(--light), color-mix(in srgb, var(--light) 40%, transparent) 45%, transparent 92%); clip-path: polygon(43% 0, 57% 0, 96% 100%, 4% 100%); transform-origin: 50% 0; animation: sway 14s calc(var(--i) * -4.3s) ease-in-out infinite alternate; }
 	.lights.away i { opacity: 0.13; }
-	.lights.any i { opacity: 0.09; }
+	.lights.any i { opacity: 0.16; }
 	.lights.any .lit { opacity: 0.48; }
 	@keyframes arrive { from { opacity: 0; } }
 	@keyframes sway { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }
