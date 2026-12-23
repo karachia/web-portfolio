@@ -241,7 +241,7 @@
 			<section class="touch">
 				<h2>Performing this piece?</h2>
 				<p class="dim">I'd love to hear about it. Questions and collaborations are welcome, too.</p>
-				<a class="pill" href={`/contact?piece=${piece.id}`}>Get in touch</a>
+				<a class="pill filled" href={`/contact?piece=${piece.id}`}>Get in touch</a>
 			</section>
 			{#if perusing}<PerusalViewer title={title.latin} {written} {light} folder={`${perusalHost}/${piece.id}`} pages={piece.score.perusalPages} buy={scores.length === 1 && scores[0].productId ? scoreLink(piece, scores[0]) : ''} on:close={() => (perusing = false)} />{/if}
 			{#if choosing}<ScoreDialog {piece} title={title.latin} {written} {light} on:close={() => (choosing = false)} />{/if}
@@ -299,6 +299,9 @@
 	.quiet { padding: 0.6rem 0; cursor: pointer; text-decoration: underline; text-decoration-color: #ffffff4d; text-underline-offset: 0.3em; }
 	.quiet:hover { text-decoration-color: var(--light); }
 	.pill { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: 0 1.4rem; border-radius: 999px; background: var(--fill); box-shadow: var(--edge), 0 0.5rem 1.5rem #0006; color: #fff; font-weight: 500; white-space: nowrap; cursor: pointer; transition: background-position 0.6s ease-out; }
+	/* The filled button from the home page. */
+	.filled { padding: 0 1.5rem; background: #f4f3f1; box-shadow: none; color: #0b0b0d; font-weight: 600; transition: background 0.2s; }
+	.filled:hover { background: #cfcdca; }
 	.small { margin-top: 0.9rem; font-size: 0.9rem; line-height: 1.5; }
 
 	section { margin-top: clamp(4rem, 8vw, 6.5rem); }
@@ -344,7 +347,9 @@
 	.story :global(h2) { margin-bottom: 0.5rem; font-size: 1.25rem; font-weight: 400; }
 	.story :global(strong) { font-weight: 500; }
 	.story :global(i) { font-style: normal; }
-	.more { display: inline-flex; align-items: center; min-height: 2.5rem; margin-top: 1.1rem; padding: 0 1.15rem; border-radius: 999px; background: var(--fill); box-shadow: var(--edge); color: #fff; font-weight: 500; line-height: 1.4; transition: background-position 0.6s ease-out; }
+	/* The outlined button from the home page. */
+	.more { display: inline-flex; align-items: center; min-height: 2.75rem; margin-top: 1.1rem; padding: 0 1.4rem; border-radius: 999px; background: #0b0b0d; box-shadow: inset 0 0 0 1.5px #f4f3f1; color: #f4f3f1; font-weight: 600; line-height: 1.4; transition: background 0.2s, color 0.2s; }
+	.more:hover { background: #f4f3f1; color: #0b0b0d; }
 
 	.versions { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr)); gap: 0.75rem; margin-top: 1.25rem; }
 	/* A quiet tile, lit from one corner in the color of that version's category. */
