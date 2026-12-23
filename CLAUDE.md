@@ -26,7 +26,7 @@ There is no test suite. `check` passes with 0 errors and 0 warnings. `lint` does
 
 ## Deployment
 
-Pushing to `main` deploys to production through `.github/workflows/deploy.yml` (Node 18, regenerates the sitemap, then builds). The workflow also triggers on pull requests to `main`, and its deploy job has no branch condition. The design before the 2026 redesign is kept in the `classic-design` branch.
+Pushing to `main` deploys to production through `.github/workflows/deploy.yml` (Node 18, regenerates the sitemap, then builds). The workflow also triggers on pull requests to `main`, and its deploy job has no branch condition. While Settings > Pages > Source is "Deploy from a branch", GitHub also publishes the raw repo on every push, so the workflow waits for that to finish before deploying. The design before the 2026 redesign is kept in the `classic-design` branch.
 
 ## Architecture
 
