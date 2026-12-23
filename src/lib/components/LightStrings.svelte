@@ -13,6 +13,7 @@
 </script>
 
 <script lang="ts">
+	import Chevron from '$lib/components/Chevron.svelte';
 	// Five playable strings, drawn as thin lines of light that glow in color when plucked.
 	import { onMount } from 'svelte';
 	import { pluck, unlockSound } from '$lib/pluck';
@@ -172,11 +173,11 @@
 	<div class="head">
 		<div>
 			<h2>Latest Recordings</h2>
-			<a class="all" href="/media">Explore all recordings</a>
+			<a class="all" href="/media">Explore all recordings<Chevron /></a>
 		</div>
 		{#if strung}
 			<div class="sound">
-				<p id="strum-hint">Go on, strum me</p>
+				<p id="strum-hint">Go on, strum me :)</p>
 				<button type="button" role="switch" aria-checked={sound} aria-describedby="strum-hint" on:click={toggleSound}>
 					Sound <i></i>
 				</button>

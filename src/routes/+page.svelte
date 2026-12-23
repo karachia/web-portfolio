@@ -5,6 +5,7 @@
 	import instagram from 'svelte-awesome/icons/instagram';
 	import soundcloud from 'svelte-awesome/icons/soundcloud';
 	import youtube from 'svelte-awesome/icons/youtube';
+	import Chevron from '$lib/components/Chevron.svelte';
 	import Footer from '$lib/components/Footer.svelte';
 	import IntroReveal from '$lib/components/IntroReveal.svelte';
 	import LightStrings, { type StringNote } from '$lib/components/LightStrings.svelte';
@@ -171,7 +172,7 @@
 		<section class="works">
 			<div class="works-head">
 				<h2>Music</h2>
-				<a class="quiet" href="/music">Full catalog and scores</a>
+				<a class="quiet" href="/music">Full catalog and scores<Chevron /></a>
 			</div>
 			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 			<div class="reel" tabindex="0" role="region" aria-label="Pieces, scrolls sideways">
