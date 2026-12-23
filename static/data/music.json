@@ -195,14 +195,14 @@
 			{ "title": "Score video", "url": "https://www.youtube.com/embed/OSNETvVimig?si=Ss4tCKblQ1LB_0D2" }
 		],
 		"recordings": {
-			"preview": "",
+			"preview": "https://open.spotify.com/embed/track/5kZmcf3vGlVSYFRogDa4My?utm_source=generator",
 			"previewWidth": "100%",
 			"previewHeight": 380,
 			"theme": 0,
-			"appleMusic": "",
-			"spotify": "",
-			"youtubeMusic": "",
-			"amazonMusic": "",
+			"appleMusic": "https://music.apple.com/us/song/orison/6841007128",
+			"spotify": "https://open.spotify.com/track/5kZmcf3vGlVSYFRogDa4My",
+			"youtubeMusic": "https://music.youtube.com/watch?v=Ec1cUd8SvS4",
+			"amazonMusic": "https://music.amazon.com/tracks/B0HTBVMPRP/?ref=dm_sh_q9VLhylPkM38bvnCB7HpLwv0V",
 			"soundcloud": ""
 		},
 		"soundcloud": {
@@ -314,7 +314,7 @@
 		],
 		"customRecording": {
 			"url": "https://static1.squarespace.com/static/62560d51a8c6693ad47609a9/t/68dac6d267df56156348e49b/1759168217170/Stranger+of+Kin+Excerpt+-+Short.mp3/original/Stranger+of+Kin+Excerpt+-+Short.mp3",
-			"title": "Stranger of Kin for Orchestra - Excerpt",
+			"title": "Stranger of Kin for Chamber Orchestra - Excerpt",
 			"subtitle": "performed by the Memphis Symphony Orchestra",
 			"description": "Listen to the excerpt from the premiere.",
 			"shortDescription": "Click the link to read the spotlight article on the MSO's website.",
