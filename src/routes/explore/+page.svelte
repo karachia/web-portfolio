@@ -10,6 +10,7 @@
 	import Chevron from '$lib/components/Chevron.svelte';
 	import StageDialog from '$lib/components/StageDialog.svelte';
 	import StagePage from '$lib/components/StagePage.svelte';
+	import { streamingLinks } from '$lib/catalog';
 	import { coverOf, loadMusic, splitTitle } from '$lib/homeData';
 
 	const social = [
@@ -19,7 +20,6 @@
 		{ name: 'Facebook', icon: facebook, href: 'https://www.facebook.com/sina.karachiani/' },
 		{ name: 'SoundCloud', icon: soundcloud, href: 'https://soundcloud.com/sinakarachiani' }
 	];
-	const services = { spotify: ['Spotify', 'spotify'], appleMusic: ['Apple Music', 'apple-music'], youtubeMusic: ['YouTube Music', 'youtube-music'], amazonMusic: ['Amazon Music', 'amazon-music'], soundcloud: ['SoundCloud', 'soundcloud'] };
 
 	/** Chosen in static/data/explore.json. "streaming" opens the piece's streaming services, "link" goes elsewhere, and without either it's the piece's page. */
 	let links: any[] = [];
@@ -35,7 +35,6 @@
 		}
 	});
 	let streaming: any = null;
-	$: recordings = streaming?.piece.recordings ?? {};
 </script>
 
 <svelte:head>
@@ -74,8 +73,8 @@
 			<h2>{streaming.title}</h2>
 			<p>Stream it on</p>
 			<ul>
-				{#each Object.entries(services).filter(([key]) => recordings[key]) as [key, [name, icon]]}
-					<li><a href={recordings[key]} target="_blank" rel="noopener"><img src={`/assets/mono/${icon}.svg`} alt="" />{name}<Chevron /></a></li>
+				{#each streamingLinks(streaming.piece) as { name, icon, href }}
+					<li><a {href} target="_blank" rel="noopener"><img src={`/assets/mono/${icon}.svg`} alt="" />{name}<Chevron /></a></li>
 				{:else}
 					<li>The links couldn't load. <a class="plain" href={`/music/${streaming.piece.id}`}>Open the piece instead</a></li>
 				{/each}

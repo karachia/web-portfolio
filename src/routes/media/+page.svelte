@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import Chevron from '$lib/components/Chevron.svelte';
 	import PlayerModal from '$lib/components/PlayerModal.svelte';
+	import StreamingIcons from '$lib/components/StreamingIcons.svelte';
 	import StagePage from '$lib/components/StagePage.svelte';
 	import { forces, lights, sources, written } from '$lib/catalog';
 	import { coverOf, loadMusic, splitTitle } from '$lib/homeData';
@@ -14,7 +15,6 @@
 	let album = false;
 	const play = (c: any, release = false) => ((album = release), (playing = c));
 
-	const services = { spotify: ['Spotify', 'spotify'], appleMusic: ['Apple Music', 'apple-music'], youtubeMusic: ['YouTube Music', 'youtube-music'], amazonMusic: ['Amazon Music', 'amazon-music'], soundcloud: ['SoundCloud', 'soundcloud'] };
 
 	const describe = (piece: any) => {
 		const options = sources(piece, false);
@@ -36,7 +36,7 @@
 	onMount(async () => {
 		try {
 			// PREVIEW ONLY: the made-up test pieces stay out of this page.
-			const music = (await loadMusic()).filter((p) => !/^test/.test(p.id)).sort((a, b) => b.date.localeCompare(a.date));
+			const music = (await loadMusic()).filter((p) => !/^test/.test(p.id) && p.showOnRecordingsPage !== false).sort((a, b) => b.date.localeCompare(a.date));
 			const all = music.map(describe);
 			// Anything with "recordings" in music.json is a release. The ones still to come go last.
 			const coming = (c: any) => Number(!!c.piece.recordings.comingSoon);
@@ -80,9 +80,7 @@
 									<span class="picture"><img src={c.cover} alt="" /><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13l10-6.5z" /></svg></span>
 									<span class="text"><strong>{c.title.latin}</strong><em>{c.written}</em></span>
 								</button>
-								<p class="services">
-									{#each Object.entries(services).filter(([key]) => c.piece.recordings[key]) as [key, [name, icon]] (key)}<a href={c.piece.recordings[key]} target="_blank" rel="noopener" aria-label={`${c.title.latin} on ${name}`} title={name}><img src={`/assets/mono/${icon}.svg`} alt="" /></a>{/each}
-								</p>
+								<StreamingIcons piece={c.piece} title={c.title.latin} />
 							{/if}
 						</li>
 					{/each}
@@ -189,17 +187,11 @@
 	.releases .release:hover .picture { box-shadow: 0 0.5rem 1.5rem #0007; }
 	.releases .picture img { filter: brightness(0.9); }
 	.releases .release:hover .picture img { filter: brightness(1); }
-	.releases em, .releases .services a { color: #dddbd8; }
-	.services { display: flex; flex-wrap: wrap; margin: 0.35rem 0 0 -0.45rem; }
-	.services a { display: grid; place-items: center; width: 2.5rem; height: 2.75rem; opacity: 0.75; transition: opacity 0.2s; }
-	.services a:hover, .services a:focus-visible { opacity: 1; }
-	.services img { position: static; width: 1.5rem; height: 1.5rem; }
+	.releases em { color: #dddbd8; }
 	.soon { margin: 0.6rem 0 0 0.15rem; color: var(--accent); }
 	.more { margin-top: clamp(3rem, 6vw, 5rem); }
 
 	@media (max-width: 800px) { .releases { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-	/* All five services fit on one line under a small cover. */
-	@media (max-width: 480px) { .services { flex-wrap: nowrap; margin-left: 0; } .services a { flex: 0 1 2.5rem; min-width: 0; } }
 	@media (max-width: 1000px) { .watch { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 	@media (max-width: 800px) {
 		.first button { grid-template-columns: minmax(0, 1fr); gap: 0; }

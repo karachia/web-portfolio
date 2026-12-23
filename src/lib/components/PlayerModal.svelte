@@ -1,7 +1,8 @@
 <script lang="ts">
 	import Chevron from '$lib/components/Chevron.svelte';
-	import { sources, written as line } from '$lib/catalog';
+	import { sources, streamingLinks, written as line } from '$lib/catalog';
 	import RecordingPlayer from '$lib/components/RecordingPlayer.svelte';
+	import StreamingIcons from '$lib/components/StreamingIcons.svelte';
 	import StageDialog from '$lib/components/StageDialog.svelte';
 	import Tabs from '$lib/components/Tabs.svelte';
 	import { splitTitle } from '$lib/homeData';
@@ -16,6 +17,10 @@
 	// A film isn't written "for" anything.
 	const written = line(piece);
 	let current = (album && options.find((o) => o.kind === 'album')) || options[0];
+	// The streaming links belong to the release: they go under its player, or under any audio when it has none here.
+	const release = options.some((o) => o.kind === 'album') ? 'album' : '';
+	const linked = streamingLinks(piece).length > 0;
+	$: links = linked && (release ? current.kind === release : current.kind !== 'video');
 </script>
 
 <StageDialog {light} width="60rem, (100svh - 14rem) * 16 / 9" label={`${title}, recording`} on:close>
@@ -33,6 +38,7 @@
 	{#key current}
 		<RecordingPlayer {piece} {title} source={current} autoplay cover />
 	{/key}
+	{#if links}<div class="links"><StreamingIcons {piece} {title} /></div>{/if}
 </StageDialog>
 
 <style>
@@ -45,6 +51,7 @@
 	.details p { flex-basis: 100%; margin-bottom: 0.4rem; font-style: italic; line-height: 1.4; }
 	.details a { display: flex; align-items: center; min-height: 2.5rem; white-space: nowrap; }
 	.tabs { margin-left: auto; }
+	.links { margin-top: -0.6rem; padding: 0 1.25rem 0.8rem; }
 	.dim { color: #a5a3a8; }
 	@media (max-width: 480px) {
 		.tabbed { column-gap: 0.5rem; }

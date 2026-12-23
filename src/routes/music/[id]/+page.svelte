@@ -10,11 +10,10 @@
 	import RecordingList from '$lib/components/RecordingList.svelte';
 	import RecordingPlayer from '$lib/components/RecordingPlayer.svelte';
 	import ScoreDialog from '$lib/components/ScoreDialog.svelte';
-	import { accents, cost, duration, forces, lights, pageSources, perusalHost, scoreLink, years, type Source } from '$lib/catalog';
+	import { accents, cost, duration, forces, lights, pageSources, perusalHost, scoreLink, streamingLinks, years, type Source } from '$lib/catalog';
 	import { dimBright } from '$lib/dimBright';
 	import { coverOf, loadMusic, splitTitle } from '$lib/homeData';
 
-	const services = { spotify: ['Spotify', 'spotify'], appleMusic: ['Apple Music', 'apple-music'], youtubeMusic: ['YouTube Music', 'youtube-music'], amazonMusic: ['Amazon Music', 'amazon-music'], soundcloud: ['SoundCloud', 'soundcloud'] };
 
 	let music: any[] = [];
 	let state: 'loading' | 'ready' | 'failed' = 'loading';
@@ -43,7 +42,7 @@
 		await tick();
 		scrollBy({ top: button.getBoundingClientRect().top - before, behavior: 'instant' });
 	}
-	$: streaming = Object.entries(services).filter(([key]) => piece?.recordings?.[key]);
+	$: streaming = streamingLinks(piece);
 	$: scores = piece?.score?.scoreOptions ?? [];
 	$: preview = scores.find((s: any) => s.preview)?.preview;
 	let choosing = false;
@@ -163,7 +162,7 @@
 						{#if options.length > 1}<RecordingList {options} {current} {choose} cover={piece.thumb ?? (piece.image && coverOf(piece))} />{/if}
 					</div>
 					{#if streaming.length}
-						<p class="streaming"><span class="dim">Also on</span>{#each streaming as [key, [name, icon]]}<a href={piece.recordings[key]} target="_blank" rel="noopener"><img src={`/assets/mono/${icon}.svg`} alt="" /><span>{name}</span></a>{/each}</p>
+						<p class="streaming"><span class="dim">Also on</span>{#each streaming as { name, icon, href }}<a {href} target="_blank" rel="noopener"><img src={`/assets/mono/${icon}.svg`} alt="" /><span>{name}</span></a>{/each}</p>
 					{/if}
 				</section>
 			{:else if piece.recordings?.comingSoon}

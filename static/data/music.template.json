@@ -20,6 +20,7 @@
 			"soundcloud": "\"url\" is the SoundCloud embed address, and \"height\" the height of its player: 180 for one track, 340 for a playlist.",
 			"customRecording": "An audio file. \"description\" is for large screens and \"shortDescription\" for phones. \"linkText\" names the link; without it, it says \"Read the article\". \"legalNote\" is always shown in full.",
 			"listTitle": "In recordings, soundcloud and customRecording: its name in the list of recordings. Without it, it says \"Audio recording\".",
+			"showOnRecordingsPage": "false keeps the piece off the Recordings page, for example when another version has the same recording. Its recordings still play everywhere else. Without it, the piece is there.",
 			"score": "\"perusalPages\" turns on the flip book (see scripts/README.md); without it, \"preview\" is a link to a PDF. An option without a \"productId\" leads to the contact form. \"variantId\" is for Payhip products with variants.",
 			"otherVersions": "Ids of related pieces. Those with the same title appear as other versions, the rest as related pieces. List them on both pieces.",
 			"movements": "\"duration\" is in decimal minutes, and can be left out. \"numbered\": true puts 1., 2., 3. before the names.",
@@ -28,6 +29,7 @@
 	},
 	{
 		"id": "exampleForStringQuartet",
+		"showOnRecordingsPage": true,
 		"title": "Example (نمونه)",
 		"for": "String Quartet",
 		"detailed_instrumentation": "2 Violins, Viola, Cello",

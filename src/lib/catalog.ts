@@ -69,6 +69,13 @@ function video({ title, url }: any, i: number, count: number): Source {
 	return { label: name, name, site: id ? 'YouTube' : '', picture: id && `https://i.ytimg.com/vi/${id}/mq2.jpg`, kind: 'video', url };
 }
 
+const services = { spotify: ['Spotify', 'spotify'], appleMusic: ['Apple Music', 'apple-music'], youtubeMusic: ['YouTube Music', 'youtube-music'], amazonMusic: ['Amazon Music', 'amazon-music'], soundcloud: ['SoundCloud', 'soundcloud'] };
+/** The streaming services a piece's release is on. */
+export const streamingLinks = (piece: any) =>
+	Object.entries(services)
+		.filter(([key]) => piece?.recordings?.[key])
+		.map(([key, [name, icon]]) => ({ key, name, icon, href: piece.recordings[key] as string }));
+
 /** Everything playable for a piece, videos first. A video marked "related" isn't of the piece itself, so it's left out. */
 export function sources(piece: any, autoplay = true): Source[] {
 	const withParams = (url: string, params: Record<string, string>) => {

@@ -230,6 +230,7 @@
 	},
 	{
 		"id": "StrangerOfKinForOrchestra",
+		"showOnRecordingsPage": false,
 		"title": "Stranger of Kin",
 		"for": "Orchestra",
 		"dedication": "Dedicated to my grandmother, Tahereh Moeini",
