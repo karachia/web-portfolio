@@ -184,9 +184,6 @@
 		});
 	}
 
-	// PREVIEW ONLY: compare the list with and without thumbnails, then remove.
-	let thumbs = params.get('thumbs') !== 'off';
-
 	/** A column heading sorts by that column, and a second press reverses it. */
 	const press = (first: Sort, second: Sort = first) => () => (sort = sort === first ? second : first);
 </script>
@@ -198,7 +195,7 @@
 
 <svelte:window bind:scrollY bind:innerWidth on:scroll={scrolled} on:resize={follow} on:pointermove={(e) => e.pointerType === 'mouse' && (mouse = true)} on:pointerdown={pressAway} on:keydown={escape} />
 
-<div class="page" class:thumbs>
+<div class="page">
 	<div class="lights" class:any={lit} class:away={scrollY > 200} bind:this={lamps} aria-hidden="true">
 		{#each categories as c, i}<i class:lit={lit === c.name} data-kind={c.name} style={`--light:${lights[c.name]};--i:${i};${target?.category === c.name ? `transform:${aim}` : ''}`}><b></b></i>{/each}
 	</div>
@@ -282,11 +279,9 @@
 				{#if section.name}<h2 style={`--light:${lights[section.name]}`}>{section.name}</h2>{/if}
 				<ul class="list">
 					{#each section.groups as versions (versions[0].title.latin)}
+						{@const face = versions.find((r) => r.forces !== 'Dance film') ?? versions[0]}
 						<li>
-							{#if thumbs}
-								{@const face = versions.find((r) => r.forces !== 'Dance film') ?? versions[0]}
-								<span class="thumb" style={`--light:${face.light}`}>{#if face.thumb}<img src={face.thumb} alt="" width="48" height="48" loading="lazy" />{/if}</span>
-							{/if}
+							<span class="thumb" style={`--light:${face.light}`}>{#if face.thumb}<img src={face.thumb} alt="" width="48" height="48" loading="lazy" />{/if}</span>
 							{#each versions as r, i (r.piece.id)}
 								<div class="row" class:again={i > 0} class:spot={target?.id === r.piece.id} data-id={r.piece.id} data-kind={r.piece.category} style={`--light:${r.light}`} on:pointerenter={(e) => e.pointerType === 'mouse' && point(e.currentTarget, r.piece.id, r.piece.category)} on:focusin={(e) => point(e.currentTarget, r.piece.id, r.piece.category)}>
 									<span class="title">
@@ -317,9 +312,6 @@
 <div class="foot"><CinematicFooter /></div>
 
 {#if playing}<PlayerModal piece={playing.piece} light={playing.light} on:close={() => (playing = null)} />{/if}
-
-<!-- PREVIEW ONLY -->
-<div class="compare">Thumbnails <button type="button" aria-pressed={thumbs} on:click={() => (thumbs = true)}>On</button><button type="button" aria-pressed={!thumbs} on:click={() => (thumbs = false)}>Off</button></div>
 
 <style>
 	.page, .foot { --gutter: clamp(1.25rem, 4.5vw, 4.5rem); --footer: calc(5.5rem + env(safe-area-inset-bottom)); --dim: #a5a3a8; --line: #ffffff1f; position: relative; z-index: 2; background: #0b0b0d; color: #f4f3f1; font-weight: 300; }
@@ -394,7 +386,7 @@
 	.clear { height: 2.75rem; padding: 0 0.6rem; color: #f4f3f1; text-decoration: underline; text-decoration-color: #ffffff66; text-underline-offset: 0.35em; }
 
 	.columns, .row { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) 8.5rem 8rem; column-gap: 1.5rem; align-items: center; }
-	.thumbs .columns, .thumbs li { padding-left: 4.5rem; }
+	.columns, li { padding-left: 4.5rem; }
 	.columns { border-bottom: 1px solid #ffffff40; font-size: 0.875rem; color: var(--dim); }
 	.columns button { justify-self: start; min-height: 2.5rem; font-weight: 400; transition: color 0.2s; }
 	.columns button:hover, .columns .on { color: #fff; }
@@ -404,7 +396,7 @@
 
 	h2 { margin-top: 3.5rem; padding-bottom: 0.75rem; border-bottom: 1px solid color-mix(in srgb, var(--light) 60%, transparent); font-size: clamp(1.6rem, 2.6vw, 2.1rem); font-weight: 200; letter-spacing: -0.015em; color: var(--light); }
 	h2:first-child { margin-top: 2rem; }
-	li { position: relative; padding: 0.4rem 0; border-bottom: 1px solid var(--line); }
+	li { position: relative; padding-block: 0.4rem; border-bottom: 1px solid var(--line); }
 	.thumb { position: absolute; left: 0; top: 0.4rem; width: 3rem; height: 3rem; border-radius: 0.3rem; overflow: hidden; background: repeating-linear-gradient(transparent 0 5px, color-mix(in srgb, var(--light) 45%, transparent) 5px 6px) 0 8px / 100% 30px no-repeat #17171a; }
 	.thumb img { width: 100%; height: 100%; object-fit: cover; }
 	/* The whole row opens the piece: its link is stretched over it, and the play button sits on top. */
@@ -436,9 +428,6 @@
 	.empty button, .empty a { padding: 0.8rem 1.5rem; border-radius: 999px; background: #f4f3f1; color: #0b0b0d; font-weight: 600; }
 	.empty a { background: #000; color: #f4f3f1; box-shadow: inset 0 0 0 1.5px #f4f3f1; }
 
-	.compare { position: fixed; right: 1rem; bottom: 1rem; z-index: 60; display: flex; align-items: center; gap: 0.25rem; padding: 0.3rem 0.4rem 0.3rem 0.9rem; border-radius: 999px; background: #1c1c20; box-shadow: 0 0 0 1px #ffffff33; color: #cfcdca; font-size: 0.8rem; }
-	.compare button { padding: 0.35rem 0.7rem; border-radius: 999px; }
-	.compare [aria-pressed='true'] { background: #f4f3f1; color: #0b0b0d; }
 
 	@media (max-width: 800px) {
 		.page, .foot { --footer: calc(8.5rem + env(safe-area-inset-bottom)); }
@@ -454,9 +443,8 @@
 		.columns { display: none; }
 		.list { border-top: 1px solid var(--line); }
 		h2 + .list { border-top: 0; }
-		.thumbs li { padding-left: 4rem; }
 		.thumb { top: 0.85rem; }
-		li { padding: 0.75rem 0; }
+		li { padding: 0.75rem 0 0.75rem 4rem; }
 		.row { grid-template: 'title year' 'for length' / minmax(0, 1fr) auto; gap: 0.1rem 1rem; min-height: 0; }
 		.row.again { grid-template: 'for year' '. length' / minmax(0, 1fr) auto; min-height: 0; margin-top: 0.75rem; }
 		.title { grid-area: title; font-size: 1.15rem; }
