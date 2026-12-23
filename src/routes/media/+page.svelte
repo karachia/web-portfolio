@@ -64,7 +64,7 @@
 	{:else}
 		{#if releases.length}
 			<section>
-				<div class="heading"><i style="--icon:url(/assets/media-features/recording.png)"></i><h2>Discography</h2></div>
+				<div class="heading"><i style="--icon:url(/assets/media-features/recording.webp)"></i><h2>Discography</h2></div>
 				<ul class="releases">
 					{#each releases as c (c.piece.id)}
 						<li style={`--light:${c.light}`}>
@@ -88,7 +88,7 @@
 			</section>
 		{/if}
 		<section>
-			<div class="heading"><i style="--icon:url(/assets/media-features/video.png)"></i><h2>Watch</h2></div>
+			<div class="heading"><i style="--icon:url(/assets/media-features/video.webp)"></i><h2>Watch</h2></div>
 			<ul class="watch">
 				{#each watch as c, i (c.piece.id)}
 					<li class:first={!i} style={`--light:${c.light}`}>
@@ -109,7 +109,7 @@
 		</section>
 		{#if listen.length}
 			<section>
-				<div class="heading"><i class="wave" style="--icon:url(/assets/media-features/audio.png)"></i><h2>Listen</h2></div>
+				<div class="heading"><i class="wave" style="--icon:url(/assets/media-features/audio.webp)"></i><h2>Listen</h2></div>
 				<ul class="listen">
 					{#each listen as c (c.piece.id)}
 						<li style={`--light:${c.light}`}>

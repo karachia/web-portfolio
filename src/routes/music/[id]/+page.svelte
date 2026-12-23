@@ -302,7 +302,7 @@
 	.facts a:hover { text-decoration-color: var(--light); }
 
 	.score { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; margin-top: 2rem; }
-	.clef { width: 1.5rem; height: 1.5rem; margin: 0 0.5rem 0 -0.35rem; background: currentColor; -webkit-mask: url(/assets/media-features/score.png) center / contain no-repeat; mask: url(/assets/media-features/score.png) center / contain no-repeat; }
+	.clef { width: 1.5rem; height: 1.5rem; margin: 0 0.5rem 0 -0.35rem; background: currentColor; -webkit-mask: url(/assets/media-features/score.webp) center / contain no-repeat; mask: url(/assets/media-features/score.webp) center / contain no-repeat; }
 	.price { margin-left: 0.75rem; padding-left: 0.75rem; border-left: 1px solid #ffffff40; }
 	.quiet { padding: 0.6rem 0; cursor: pointer; text-decoration: underline; text-decoration-color: #ffffff4d; text-underline-offset: 0.3em; }
 	.quiet:hover { text-decoration-color: var(--light); }

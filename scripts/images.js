@@ -40,6 +40,7 @@ export async function makeImages(section, original, { all = false } = {}) {
 	const { fit, quality, transparent, ...plan } = sectionOf(section);
 	const name = nameOf(original);
 	const small = name.endsWith('-small');
+	const best = plan.finer?.[name] ?? quality;
 	const sizes = small ? plan.sizes.slice(-1) : plan.sizes;
 	const enough = small ? sizes[0] : plan.enough;
 	const changed = fs.statSync(original).mtimeMs;
@@ -56,7 +57,7 @@ export async function makeImages(section, original, { all = false } = {}) {
 		const real = Math.min(size, own); // never enlarged
 		const box = fit === 'width' ? { width: real } : { width: real, height: real, fit: fit === 'square' ? 'cover' : 'inside' };
 		fs.mkdirSync(path.dirname(to), { recursive: true });
-		const { size: bytes } = await source.clone().resize(box).webp({ quality, effort: 6 }).toFile(to);
+		const { size: bytes } = await source.clone().resize(box).webp({ quality: best, effort: 6 }).toFile(to);
 		made.push({ file: path.relative(project, to), bytes });
 	}
 	return { section, name, made, small: own < enough ? `${section}/${path.basename(original)} is ${w} x ${h}. ${enough}px or more would look sharper.` : '' };
