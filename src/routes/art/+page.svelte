@@ -58,11 +58,6 @@
 
 <svelte:window on:keydown={keys} />
 
-<svelte:head>
-	<title>Art - Sina Karachiani</title>
-	<meta name="description" content="Drawings, digital paintings, cartoons, and cards by Sina Karachiani." />
-</svelte:head>
-
 <StagePage waves glow={0.38} beams={['#ff8370', '#f5b83d', '#b592ff']} accent={['#ffc08a', '#ff7f96']}>
 	<div class="top">
 		<h1>Art</h1>

@@ -284,11 +284,6 @@
   $: type = types[messageType];
 </script>
 
-<svelte:head>
-  <title>Contact - Sina Karachiani</title>
-  <meta name="description" content="Contact Sina Karachiani for commissions, collaborations, performances, or questions." />
-</svelte:head>
-
 <StagePage glow={0.33} beams={[type?.light ?? '#6fb4ff', '#b592ff']} accent={['#cbabff', '#7089f7']}>
   <div class="drawing" aria-hidden="true"><img src="/images/art/artwork-11-2000.webp" srcset="/images/art/artwork-11-1200.webp 900w, /images/art/artwork-11-2000.webp 1500w" sizes="(max-width: 800px) 130vw, 66vw" alt="" width="1100" height="1467" /></div>
   <div class="side" class:writing={type}>

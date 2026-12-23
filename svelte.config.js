@@ -30,7 +30,8 @@ const config = {
 			// these options are set automatically — see below
 			pages: 'build',
 			assets: 'build',
-			fallback: 'index.html', //'404.html',
+			// GitHub Pages shows this for addresses that don't exist. It must not be index.html, which is the home page.
+			fallback: '404.html',
 			precompress: true, // Enable compression for better performance
 			strict: true
 		}),

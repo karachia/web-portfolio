@@ -44,11 +44,6 @@
 
 </script>
 
-<svelte:head>
-	<title>About - Sina Karachiani</title>
-	<meta name="description" content="Sina Karachiani is an Iranian-American composer, pianist, artist, and software engineer based in San Francisco. Read his story, and a bio for programs and press." />
-</svelte:head>
-
 <StagePage glow={0} beams={['#b592ff', '#f5b83d']} accent={['#ffc08a', '#ff7f96']}>
 	<section class="hero">
 		<div class="photo">

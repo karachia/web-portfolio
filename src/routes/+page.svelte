@@ -106,14 +106,6 @@
 	const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 </script>
 
-<svelte:head>
-	<title>Sina Karachiani</title>
-	<meta
-		name="description"
-		content="Portfolio of Sina Karachiani, composer, artist, and software engineer."
-	/>
-</svelte:head>
-
 <div class="page">
 	<section class="hero" class:playing>
 		<div class="photo">

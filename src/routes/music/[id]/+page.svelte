@@ -104,19 +104,6 @@
 	}
 </script>
 
-<svelte:head>
-	{#if piece}
-		<title>{piece.title} - Sina Karachiani</title>
-		<meta name="description" content={`${title.latin} ${written} by Sina Karachiani (${years(piece)}). ${plain(note).slice(0, 150)}`.trim()} />
-		<meta property="og:title" content={`${piece.title} - Sina Karachiani`} />
-		<meta property="og:type" content="music.song" />
-		<meta property="og:url" content={`https://sinakarachiani.com/music/${piece.id}`} />
-		{#if piece.image}<meta property="og:image" content={`https://sinakarachiani.com${coverOf(piece, 1200)}`} />{/if}
-	{:else}
-		<title>Music - Sina Karachiani</title>
-	{/if}
-</svelte:head>
-
 <div class="page" style={`--light:${light};--accent:${accent[0]};--accent-2:${accent[1]}`}>
 	{#if piece}
 		{#key piece.id}

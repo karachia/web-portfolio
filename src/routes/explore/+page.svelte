@@ -38,11 +38,6 @@
 	let streaming: any = null;
 </script>
 
-<svelte:head>
-	<title>Explore - Sina Karachiani</title>
-	<meta name="description" content="Watch, stream, and follow the music of Sina Karachiani." />
-</svelte:head>
-
 <StagePage beams={['#b592ff', '#45d1b8']}>
 	<div class="column">
 		<header>

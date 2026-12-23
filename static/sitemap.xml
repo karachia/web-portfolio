@@ -1,224 +1,154 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
-    <loc>https://sinakarachiani.com</loc>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-  </url>
-  <url>
-    <loc>https://sinakarachiani.com/about</loc>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-  </url>
-  <url>
-    <loc>https://sinakarachiani.com/art</loc>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-  </url>
-  <url>
-    <loc>https://sinakarachiani.com/contact</loc>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-  </url>
-  <url>
-    <loc>https://sinakarachiani.com/media</loc>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
+    <loc>https://sinakarachiani.com/</loc>
   </url>
   <url>
     <loc>https://sinakarachiani.com/music</loc>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://sinakarachiani.com/explore</loc>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
+    <loc>https://sinakarachiani.com/media</loc>
+  </url>
+  <url>
+    <loc>https://sinakarachiani.com/art</loc>
+    <image:image><image:loc>https://sinakarachiani.com/images/art/artwork-1-2000.webp</image:loc></image:image>
+    <image:image><image:loc>https://sinakarachiani.com/images/art/artwork-2-2000.webp</image:loc></image:image>
+    <image:image><image:loc>https://sinakarachiani.com/images/art/artwork-3-2000.webp</image:loc></image:image>
+    <image:image><image:loc>https://sinakarachiani.com/images/art/artwork-4-2000.webp</image:loc></image:image>
+    <image:image><image:loc>https://sinakarachiani.com/images/art/artwork-5-2000.webp</image:loc></image:image>
+    <image:image><image:loc>https://sinakarachiani.com/images/art/artwork-6-2000.webp</image:loc></image:image>
+    <image:image><image:loc>https://sinakarachiani.com/images/art/artwork-7-2000.webp</image:loc></image:image>
+    <image:image><image:loc>https://sinakarachiani.com/images/art/artwork-8-2000.webp</image:loc></image:image>
+    <image:image><image:loc>https://sinakarachiani.com/images/art/artwork-9-2000.webp</image:loc></image:image>
+    <image:image><image:loc>https://sinakarachiani.com/images/art/artwork-10-2000.webp</image:loc></image:image>
+    <image:image><image:loc>https://sinakarachiani.com/images/art/artwork-11-2000.webp</image:loc></image:image>
+    <image:image><image:loc>https://sinakarachiani.com/images/art/artwork-12-2000.webp</image:loc></image:image>
+    <image:image><image:loc>https://sinakarachiani.com/images/art/artwork-13-2000.webp</image:loc></image:image>
+    <image:image><image:loc>https://sinakarachiani.com/images/art/artwork-14-2000.webp</image:loc></image:image>
+    <image:image><image:loc>https://sinakarachiani.com/images/art/artwork-15-2000.webp</image:loc></image:image>
+    <image:image><image:loc>https://sinakarachiani.com/images/art/artwork-16-2000.webp</image:loc></image:image>
+    <image:image><image:loc>https://sinakarachiani.com/images/art/artwork-17-2000.webp</image:loc></image:image>
+    <image:image><image:loc>https://sinakarachiani.com/images/art/artwork-18-2000.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://sinakarachiani.com/about</loc>
+  </url>
+  <url>
+    <loc>https://sinakarachiani.com/contact</loc>
+  </url>
+  <url>
+    <loc>https://sinakarachiani.com/music/ihateandiloveforchamberorchestra</loc>
+    <image:image><image:loc>https://sinakarachiani.com/images/music/i-hate-and-i-love-1200.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://sinakarachiani.com/music/ihateandiloveforstringquartet</loc>
-    <lastmod>2026-12-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <image:image><image:loc>https://sinakarachiani.com/images/music/i-hate-and-i-love-1200.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://sinakarachiani.com/music/saharnazforviolaandpiano</loc>
-    <lastmod>2026-12-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <image:image><image:loc>https://sinakarachiani.com/images/music/saharnaz-1200.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://sinakarachiani.com/music/ForAva</loc>
-    <lastmod>2026-12-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <image:image><image:loc>https://sinakarachiani.com/images/music/bass-clef-1200.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://sinakarachiani.com/music/transients</loc>
-    <lastmod>2026-12-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <image:image><image:loc>https://sinakarachiani.com/images/music/transients-1200.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://sinakarachiani.com/music/orisonForStringQuartet</loc>
-    <lastmod>2026-12-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <image:image><image:loc>https://sinakarachiani.com/images/music/orison-1200.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://sinakarachiani.com/music/StrangerOfKinForOrchestra</loc>
-    <lastmod>2026-12-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <image:image><image:loc>https://sinakarachiani.com/images/music/stranger-of-kin-1200.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://sinakarachiani.com/music/StrangerOfKinForChamberOrchestra</loc>
-    <lastmod>2026-12-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <image:image><image:loc>https://sinakarachiani.com/images/music/stranger-of-kin-1200.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://sinakarachiani.com/music/StrangerOfKinForMixedEnsemble</loc>
-    <lastmod>2026-12-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <image:image><image:loc>https://sinakarachiani.com/images/music/stranger-of-kin-1200.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://sinakarachiani.com/music/StrangerOfKinForMixedQuartet</loc>
-    <lastmod>2026-12-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <image:image><image:loc>https://sinakarachiani.com/images/music/stranger-of-kin-1200.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://sinakarachiani.com/music/aulosInWonderland</loc>
-    <lastmod>2026-12-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <image:image><image:loc>https://sinakarachiani.com/images/music/aulos-in-wonderland-1200.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://sinakarachiani.com/music/coolAndGoodDuo</loc>
-    <lastmod>2026-12-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <image:image><image:loc>https://sinakarachiani.com/images/music/cool-and-good-album-1200.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://sinakarachiani.com/music/coolAndGoodEnsemble</loc>
-    <lastmod>2026-12-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <image:image><image:loc>https://sinakarachiani.com/images/music/cool-and-good-1200.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://sinakarachiani.com/music/whirlingOnwardDanceFilm</loc>
-    <lastmod>2026-12-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <image:image><image:loc>https://sinakarachiani.com/images/music/whirling-onward-dance-film-1200.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://sinakarachiani.com/music/whirlingOnward</loc>
-    <lastmod>2026-12-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <image:image><image:loc>https://sinakarachiani.com/images/music/whirling-onward-1200.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://sinakarachiani.com/music/carolyn</loc>
-    <lastmod>2026-12-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <image:image><image:loc>https://sinakarachiani.com/images/music/carolyn-1200.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://sinakarachiani.com/music/longing</loc>
-    <lastmod>2026-12-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sinakarachiani.com/music/iYou</loc>
-    <lastmod>2026-12-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sinakarachiani.com/music/miniatureSuite</loc>
-    <lastmod>2026-12-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sinakarachiani.com/music/evilWitchAwakens</loc>
-    <lastmod>2026-12-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sinakarachiani.com/music/wandererLonelyCityStreets</loc>
-    <lastmod>2026-12-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <image:image><image:loc>https://sinakarachiani.com/images/music/wanderer-of-lonely-city-streets-1200.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://sinakarachiani.com/music/persistenceOfMemory</loc>
-    <lastmod>2026-12-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <image:image><image:loc>https://sinakarachiani.com/images/music/persistence-of-memory-1200.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://sinakarachiani.com/music/sunRisesAgain</loc>
-    <lastmod>2026-12-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sinakarachiani.com/music/groveRunner</loc>
-    <lastmod>2026-12-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sinakarachiani.com/music/breathingOfNight</loc>
-    <lastmod>2026-12-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sinakarachiani.com/music/brassQuintet</loc>
-    <lastmod>2026-12-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sinakarachiani.com/music/greenEggsAndHam</loc>
-    <lastmod>2026-12-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sinakarachiani.com/music/dreamersReveries</loc>
-    <lastmod>2026-12-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sinakarachiani.com/music/sonataContrabassPiano</loc>
-    <lastmod>2026-12-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <image:image><image:loc>https://sinakarachiani.com/images/music/bass-clef-1200.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://sinakarachiani.com/music/trashcanLives</loc>
-    <lastmod>2026-12-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sinakarachiani.com/music/orchestralOverture</loc>
-    <lastmod>2026-12-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sinakarachiani.com/music/DanceforOrchestra</loc>
-    <lastmod>2026-12-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
   </url>
 </urlset>

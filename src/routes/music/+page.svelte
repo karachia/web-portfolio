@@ -211,11 +211,6 @@
 	const press = (first: Sort, second: Sort = first) => () => (sort = sort === first ? second : first);
 </script>
 
-<svelte:head>
-	<title>Music Catalog - Sina Karachiani</title>
-	<meta name="description" content="Explore the complete music catalog of compositions by Sina Karachiani" />
-</svelte:head>
-
 <svelte:window bind:scrollY bind:innerWidth on:scroll={scrolled} on:resize={settle} on:pointermove={(e) => e.pointerType === 'mouse' && (mouse = true)} on:pointerdown={pressAway} on:keydown={escape} />
 
 <div class="page">
