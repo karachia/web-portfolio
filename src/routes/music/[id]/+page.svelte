@@ -104,7 +104,7 @@
 	}
 </script>
 
-<div class="page" style={`--light:${light};--accent:${accent[0]};--accent-2:${accent[1]}`}>
+<div class="page" class:loading={state === 'loading'} style={`--light:${light};--accent:${accent[0]};--accent-2:${accent[1]}`}>
 	{#if piece}
 		{#key piece.id}
 			<div class="lamp" aria-hidden="true"><i><b></b></i></div>
@@ -253,6 +253,8 @@
 <style>
 	.page, .foot { --gutter: clamp(1.25rem, 4.5vw, 4.5rem); --dim: #a5a3a8; --line: #ffffff1f; position: relative; z-index: 2; background: #0b0b0d; color: #f4f3f1; font-weight: 300; }
 	.page { overflow-x: clip; min-height: 100svh; margin-top: -5rem; padding: clamp(6.5rem, 9vw, 8rem) max(var(--gutter), (100% - 82rem) / 2) calc(var(--footer) + clamp(4rem, 8vw, 7rem)); }
+	/* Keeps the footer below the screen, so it doesn't jump when the piece arrives. */
+	.loading { min-height: calc(100svh + var(--footer)); }
 	.page > :global(*) { position: relative; }
 	a:focus-visible, button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 4px; }
 	h1 { font-size: clamp(2.5rem, 6.2vw, 5rem); font-weight: 200; line-height: 1.05; letter-spacing: -0.03em; text-wrap: balance; }

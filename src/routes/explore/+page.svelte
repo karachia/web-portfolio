@@ -24,6 +24,7 @@
 
 	/** Chosen in static/data/explore.json. "streaming" opens the piece's streaming services, "link" goes elsewhere, and without either it's the piece's page. */
 	let links: any[] = [];
+	let loading = true;
 	onMount(async () => {
 		try {
 			const [chosen, music] = await Promise.all([fetch('/data/explore.json').then((r) => r.json()), loadMusic()]);
@@ -34,11 +35,12 @@
 		} catch {
 			// The buttons to the rest of the site are still there.
 		}
+		loading = false;
 	});
 	let streaming: any = null;
 </script>
 
-<StagePage beams={['#b592ff', '#45d1b8']}>
+<StagePage {loading} beams={['#b592ff', '#45d1b8']}>
 	<div class="column">
 		<header>
 			<img src="/images/site/logo-200.webp" alt="" width="290" height="600" />
@@ -59,7 +61,7 @@
 				</li>
 			{/each}
 		</ul>
-		<p class="ways"><a class="pill" href="/">Visit my website</a><a class="pill filled" href="/contact">Contact me</a></p>
+		{#if !loading}<p class="ways"><a class="pill" href="/">Visit my website</a><a class="pill filled" href="/contact">Contact me</a></p>{/if}
 	</div>
 </StagePage>
 

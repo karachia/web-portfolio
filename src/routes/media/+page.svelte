@@ -52,13 +52,13 @@
 	});
 </script>
 
-<StagePage waves glow={0.38} beams={['#45d1b8', '#6fb4ff', '#b592ff']} accent={['#8ff0d4', '#5cb8ff']}>
+<StagePage loading={state === 'loading'} waves glow={0.38} beams={['#45d1b8', '#6fb4ff', '#b592ff']} accent={['#8ff0d4', '#5cb8ff']}>
 	<h1>Recordings</h1>
 	<p class="lead">Releases, performances, score videos, and a dance film.</p>
 
 	{#if state === 'failed'}
 		<p class="lead">The recordings couldn't load. Refresh the page to try again.</p>
-	{:else}
+	{:else if state === 'ready'}
 		{#if releases.length}
 			<section>
 				<div class="heading"><i style="--icon:url(/assets/media-features/recording.webp)"></i><h2>Discography</h2></div>
@@ -122,7 +122,7 @@
 				</ul>
 			</section>
 		{/if}
-		{#if state === 'ready'}<p class="more"><a class="quiet" href="/music?recording">See these in the full catalog</a></p>{/if}
+		<p class="more"><a class="quiet" href="/music?recording">See these in the full catalog</a></p>
 	{/if}
 </StagePage>
 

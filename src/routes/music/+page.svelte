@@ -213,7 +213,7 @@
 
 <svelte:window bind:scrollY bind:innerWidth on:scroll={scrolled} on:resize={settle} on:pointermove={(e) => e.pointerType === 'mouse' && (mouse = true)} on:pointerdown={pressAway} on:keydown={escape} />
 
-<div class="page">
+<div class="page" class:loading={!ready && !failed}>
 	<div class="lights" class:any={lit} class:away={scrollY > 200} bind:this={lamps} aria-hidden="true">
 		{#each categories as c, i}<i class:lit={lit === c.name} data-kind={c.name} style={`--light:${lights[c.name]};--i:${i};${target?.category === c.name ? `transform:${aim}` : ''}`}><b></b></i>{/each}
 	</div>
@@ -334,6 +334,8 @@
 	a:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
 	/* Stage lights, one per category, fixed above the screen. The one in use swings to its piece. */
+	/* Keeps the footer below the screen, so it doesn't jump when the list arrives. */
+	.loading { min-height: calc(100svh + var(--footer)); }
 	.lights { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
 	.lights i { position: absolute; top: -5rem; left: calc(24% + var(--i) * 18%); width: 46rem; height: 46rem; margin-left: -23rem; filter: blur(66px); opacity: 0.35; transform-origin: 50% 0; transform: rotate(calc(24deg - var(--i) * 13deg)); transition: opacity 1.4s, transform 1.5s cubic-bezier(0.4, 0, 0.2, 1); will-change: transform, opacity; animation: arrive 1.4s ease-out; }
 	.lights b { position: absolute; inset: 0; background: linear-gradient(var(--light), color-mix(in srgb, var(--light) 40%, transparent) 45%, transparent 92%); clip-path: polygon(39% 0, 61% 0, 98% 100%, 2% 100%); transform-origin: 50% 0; animation: sway 14s calc(var(--i) * -4.3s) ease-in-out infinite alternate; }
@@ -383,7 +385,7 @@
 	.clear { margin: -0.25rem 0; }
 	/* Wide enough for the results to share the categories' row, so filtering doesn't move the list. */
 	@media (min-width: 1200px) { .status { grid-area: kinds; justify-self: end; } }
-	.kinds { grid-area: kinds; justify-self: start; display: flex; flex-wrap: wrap; gap: 0.5rem; max-width: 100%; }
+	.kinds { grid-area: kinds; justify-self: start; display: flex; flex-wrap: wrap; gap: 0.5rem; min-height: 2.25rem; max-width: 100%; }
 	.kinds button { min-height: 2.25rem; padding: 0 0.95rem; border-radius: 999px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--light) 65%, transparent); color: #f4f3f1; font-size: 0.95rem; font-weight: 400; transition: background 0.2s, color 0.2s, box-shadow 0.2s; }
 	.kinds button:hover { box-shadow: inset 0 0 0 1.5px var(--light); }
 	.kinds [aria-pressed='true'] { background: var(--fill); box-shadow: inset 0 0 0 1.5px var(--light); color: #fff; font-weight: 500; }
@@ -464,7 +466,7 @@
 		.views { grid-area: views; margin: 0; }
 		select { width: 100%; min-width: 0; padding: 0 2rem 0 1rem; }
 		/* One line that scrolls sideways, fading where there's more. */
-		.kinds { justify-self: stretch; min-width: 0; flex-wrap: nowrap; margin-left: calc(-1 * var(--gutter)); padding: 0.2rem 1.5rem 0.2rem var(--gutter); max-width: none; overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(to right, transparent, #000 1.25rem, #000 calc(100% - 2rem), transparent); mask-image: linear-gradient(to right, transparent, #000 1.25rem, #000 calc(100% - 2rem), transparent); }
+		.kinds { justify-self: stretch; min-width: 0; min-height: 2.8rem; flex-wrap: nowrap; margin-left: calc(-1 * var(--gutter)); padding: 0.2rem 1.5rem 0.2rem var(--gutter); max-width: none; overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(to right, transparent, #000 1.25rem, #000 calc(100% - 2rem), transparent); mask-image: linear-gradient(to right, transparent, #000 1.25rem, #000 calc(100% - 2rem), transparent); }
 		.kinds button { flex: none; min-height: 2.4rem; padding: 0 0.85rem; }
 		.columns { display: none; }
 		.list { border-top: 1px solid var(--line); }

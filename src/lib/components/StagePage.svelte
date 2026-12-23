@@ -8,11 +8,13 @@
 	export let glow = 0.46;
 	/** The lights slowly go out and come back, in a wave that never quite repeats. */
 	export let waves = false;
+	/** While the page's content is on its way. It keeps the footer below the screen, so nothing jumps when the content arrives. */
+	export let loading = false;
 	/** The two colors headings run between. */
 	export let accent: [string, string] = ['#f1cf80', '#ea9c5e'];
 </script>
 
-<div class="stage-page" style={`--light:${beams[0]};--accent:${accent[0]};--accent-2:${accent[1]}`}>
+<div class="stage-page" class:loading style={`--light:${beams[0]};--accent:${accent[0]};--accent-2:${accent[1]}`}>
 	{#if glow}
 	<div class="beams" class:waves aria-hidden="true" style={`--glow:${glow}`}>
 		{#each beams as color, i}<i style={`--beam:${color};--x:${((i + 0.5) / beams.length) * 100}%;--turn:${(i - (beams.length - 1) / 2) * -16}deg;--i:${i}`}><b></b></i>{/each}
@@ -25,6 +27,7 @@
 <style>
 	.stage-page, .foot { --gutter: clamp(1.25rem, 4.5vw, 4.5rem); --dim: #a5a3a8; --line: #ffffff1f; position: relative; z-index: 2; background: #0b0b0d; color: #f4f3f1; font-weight: 300; }
 	.stage-page { overflow-x: clip; min-height: 100svh; margin-top: -5rem; padding: clamp(7rem, 11vw, 9.5rem) max(var(--gutter), (100% - 82rem) / 2) calc(var(--footer) + clamp(4rem, 8vw, 7rem)); }
+	.loading { min-height: calc(100svh + var(--footer)); }
 	.stage-page > :global(*) { position: relative; }
 	:global(:where(.stage-page) h1) { font-size: clamp(2.6rem, 6vw, 5rem); font-weight: 200; line-height: 1.05; letter-spacing: -0.03em; text-wrap: balance; }
 	/* The padding keeps tails like "g" from being cut. */
