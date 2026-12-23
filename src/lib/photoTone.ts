@@ -26,3 +26,14 @@ export const showStrings = writable<boolean>(
 export const showReveal = writable<boolean>(
 	!(typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('intro') === 'off')
 );
+
+export const showHeroSocial = writable<boolean>(
+	!(typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('social') === 'off')
+);
+
+// Size of the hero logo, name, roles and social icons, as a percentage of the first design.
+export const TITLE_MIN = 50;
+export const TITLE_MAX = 130;
+export const validScale = (n: number) => Number.isFinite(n) && n >= TITLE_MIN && n <= TITLE_MAX;
+const scaleFromUrl = typeof window !== 'undefined' ? Number(new URLSearchParams(window.location.search).get('title')) : NaN;
+export const titleScale = writable<number>(validScale(scaleFromUrl) ? scaleFromUrl : 85);

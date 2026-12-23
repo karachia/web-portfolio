@@ -10,7 +10,7 @@
 	import LightStrings, { type StringNote } from '$lib/components/LightStrings.svelte';
 	import PhotoToneSwitch from '$lib/components/PhotoToneSwitch.svelte';
 	import { nowPlaying } from '$lib/nowPlaying';
-	import { createShot, createTone, showReveal, showStrings } from '$lib/photoTone';
+	import { createShot, createTone, showHeroSocial, showReveal, showStrings, titleScale } from '$lib/photoTone';
 	import { loadHomeData, splitTitle, year } from '$lib/homeData';
 
 	const tone = createTone('bw');
@@ -21,6 +21,7 @@
 		3: 'Sina sitting at the piano, leaning forward'
 	};
 
+	const heroSocial = ['YouTube', 'Instagram', 'LinkedIn', 'SoundCloud'];
 	const social = [
 		{ name: 'YouTube', icon: youtube, href: 'https://www.youtube.com/@SinaKarachianiMusic/' },
 		{ name: 'SoundCloud', icon: soundcloud, href: 'https://soundcloud.com/sinakarachiani/' },
@@ -109,11 +110,18 @@
 		{/key}
 		<div class="shade"></div>
 		<div class="credits">
-			<div class="mark">
+			<div class="mark" style={`--s:${$titleScale / 100}`}>
 				<img src="/assets/home/logo.webp" alt="" width="290" height="600" />
 				<div>
 					<h1>Sina Karachiani</h1>
 					<p>Composer • Artist • Pianist • Engineer</p>
+					{#if $showHeroSocial}
+						<ul class="hero-social">
+							{#each heroSocial.flatMap((name) => social.filter((s) => s.name === name)) as s}
+								<li><a href={s.href} target="_blank" aria-label={s.name}><Icon data={s.icon} scale={(s.name === 'SoundCloud' ? 1.5 : 1.2) * ($titleScale / 100)} /></a></li>
+							{/each}
+						</ul>
+					{/if}
 				</div>
 			</div>
 			{#if excerpt}
@@ -253,10 +261,13 @@
 	@keyframes lights { from { filter: brightness(0); } }
 	.shade { position: absolute; inset: 0; background: linear-gradient(to top, #0b0b0d 2%, #0b0b0dc9 26%, #0b0b0d00 62%), linear-gradient(to bottom, #0b0b0d 4.25rem, #0b0b0d00 13rem); }
 	.credits { position: relative; width: 100%; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 2rem 4rem; padding: 0 var(--gutter) clamp(2rem, 5vh, 3.5rem); }
-	.mark { display: flex; align-items: center; gap: clamp(0.9rem, 2vw, 2rem); }
-	.mark img { height: clamp(5.5rem, 11vw, 10rem); width: auto; filter: invert(1); }
-	h1 { font-family: 'Zen Kurenaido', sans-serif; font-size: clamp(1.2rem, 4.1vw, 4.2rem); line-height: 1.1; letter-spacing: 0.14em; text-transform: uppercase; }
-	.mark p { margin-top: 0.5rem; font-size: clamp(0.82rem, 1.4vw, 1.3rem); color: #d6d4d2; }
+	.mark { display: flex; align-items: center; gap: calc(clamp(0.9rem, 2vw, 2rem) * var(--s)); }
+	.mark img { height: calc(clamp(5.5rem, 11vw, 10rem) * var(--s)); width: auto; filter: invert(1); }
+	h1 { font-family: 'Zen Kurenaido', sans-serif; font-size: calc(clamp(1.2rem, 4.1vw, 4.2rem) * var(--s)); line-height: 1.1; letter-spacing: 0.14em; text-transform: uppercase; }
+	.mark p { margin-top: calc(0.5rem * var(--s)); font-size: max(0.75rem, clamp(0.82rem, 1.4vw, 1.3rem) * var(--s)); color: #d6d4d2; }
+	.hero-social { display: flex; margin: 0.15rem 0 -0.6rem -0.65rem; }
+	.hero-social a { display: grid; place-items: center; min-width: 2.75rem; height: 2.75rem; color: #cfcdca; transition: color 0.2s; }
+	.hero-social a:hover { color: #fff; }
 
 	.player { display: flex; align-items: center; gap: 1.1rem; width: min(100%, 23rem); }
 	.player button { flex: none; display: grid; place-items: center; width: 4.25rem; height: 4.25rem; border-radius: 50%; background: #f4f3f1; color: #0b0b0d; cursor: pointer; transition: transform 0.2s ease-out; }
