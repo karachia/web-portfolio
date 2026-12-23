@@ -350,7 +350,7 @@
 	/* Photo 3 sits a little higher, under a lighter shade, so the piano keys show. */
 	@media (min-width: 801px) {
 		.photo.shot-3 { object-position: 50% -2.8vw; }
-		.photo.shot-3 ~ .shade { background: linear-gradient(to top, #0b0b0d 1%, #0b0b0d80 15%, #0b0b0d40 32%, #0b0b0d00 55%), linear-gradient(to bottom, #0b0b0d 4rem, #0b0b0d00 10rem); }
+		.photo.shot-3 ~ .shade { background: linear-gradient(to top, #0b0b0d 1%, #0b0b0d80 15%, #0b0b0d40 32%, #0b0b0d00 55%), linear-gradient(to bottom, #0b0b0d 4.25rem, #0b0b0d00 13rem); }
 	}
 
 	/* Photo 2 is square: filling a wide screen would enlarge it, so show it smaller and fade its sides. */
