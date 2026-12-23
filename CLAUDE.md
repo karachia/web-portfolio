@@ -26,7 +26,7 @@ There is no test suite. `check` passes with 0 errors and 0 warnings. `lint` does
 
 ## Deployment
 
-Pushing to `main` deploys to production through `.github/workflows/deploy.yml` (Node 18, regenerates the sitemap, then builds). The workflow also triggers on pull requests to `main`, and its deploy job has no branch condition. While Settings > Pages > Source is "Deploy from a branch", GitHub also publishes the raw repo on every push, so the workflow waits for that to finish before deploying. The design before the 2026 redesign is kept in the `classic-design` branch.
+Pushing to `main` deploys to production through `.github/workflows/deploy.yml` (Node 18, regenerates the sitemap, then builds). The workflow also triggers on pull requests to `main`, and its deploy job has no branch condition. Settings > Pages > Source must be "GitHub Actions". With "Deploy from a branch", GitHub also publishes the raw repo on every push, and once that replaced the site with the README. The workflow waits for such a run, in case the setting is ever changed back. The design before the 2026 redesign is kept in the `classic-design` branch.
 
 ## Architecture
 
@@ -40,13 +40,25 @@ The long and short bios are in `src/lib/bios.ts`.
 
 `scripts/check-home-data.js` runs at the start of every build, from `svelte.config.js`. It stops the build on unknown piece ids, missing pictures and other mistakes in the data. Extend it when adding a field that can be filled in wrongly.
 
-**Rendering is client-side.** `src/routes/+layout.js` sets `ssr = false`, so prerendered pages are shells and each page fetches its JSON in `onMount` (`src/lib/homeData.ts`). Per-page `<svelte:head>` tags are likewise only applied in the browser, so link previews always use the ones in `app.html`. Pieces are typed as `any`.
+**Rendering is client-side.** `src/routes/+layout.js` sets `ssr = false`, so prerendered pages are shells and each page fetches its JSON in `onMount` (`src/lib/homeData.ts`). While its data loads, a page keeps the footer below the screen (`loading` on `StagePage`, or the `.loading` class) and doesn't show half-filled sections, so nothing jumps. Pieces are typed as `any`.
 
-**Prerendered routes are listed explicitly.** `svelte.config.js` generates the `/music/<id>` entries from `music.json`. A new top-level page must be added to both the `entries` list there and `staticPages` in `scripts/generate-sitemap.js`.
+**Prerendered routes are listed explicitly.** `svelte.config.js` generates the `/music/<id>` entries from `music.json`. A new top-level page must be added to both the `entries` list there and `staticPages` in `scripts/generate-sitemap.js`, and to `pages` in `src/lib/seo.ts`.
 
 **Components use Svelte 4 syntax on Svelte 5**: `export let`, `$:`, `on:click`, `<slot />`. No runes are used.
 
 **Shared logic is in `src/lib/catalog.ts`**: everything playable for a piece (`sources`), streaming links, purchase links, search, and each category's light color. `StagePage` is the frame of the inner pages, and `StageDialog` that of every pop-up.
+
+### Search engines and link previews
+
+`src/lib/seo.ts` is the only place for titles, descriptions, canonical addresses, `noindex` and structured data. `src/hooks.server.ts` writes them into each page's HTML at build time, with the page's text in a `<noscript>`, and `+layout.svelte` replaces them when moving between pages. Don't add `<svelte:head>` tags to pages: they'd be duplicates. A new page needs a line in `pages` there, or it counts as not found.
+
+- Pieces need no work: everything comes from `music.json`. Versions share a title, so the instrumentation is part of the page title.
+- `/explore` and the not-found page are `noindex`, and not in the sitemap.
+- The adapter's `fallback` is `404.html`, which GitHub Pages shows for unknown addresses. It must not be `index.html`, which would replace the home page's HTML.
+
+### Fonts, footer and page fade
+
+Manrope and Zen Kurenaido are in `static/fonts` and declared in `app.css` (nothing loads from Google). The footer's height is `--footer` in `app.css`. `+layout.svelte` fades between pages with opacity only: a transform or filter there would break the pages' fixed elements.
 
 ### Pictures
 
