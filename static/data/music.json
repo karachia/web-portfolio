@@ -119,7 +119,7 @@
 	{
 		"id": "transients",
 		"title": "Transients",
-		"for": "Solo Piano",
+		"for": "Solo Piano & Optional Improvised Tonbak",
 		"image": "/assets/music/Transients.png",
 		"thumb": "/assets/music/thumbs/transients.webp",
 		"cover": "/assets/home/cover-transients.webp",
@@ -132,7 +132,7 @@
 			"max": 12
 		},
 		"date": "2026-03-12",
-		"detailed_instrumentation": "Solo Piano (optional improvised Tonbak - Persian hand drum)",
+		"detailed_instrumentation": "Piano, optional improvised Tonbak (Persian hand drum)",
 		"score": {
 			"payhipPage": "https://payhip.com/b/PfIqJ", 
 			"scoreOptions": [

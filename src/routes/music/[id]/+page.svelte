@@ -52,9 +52,7 @@
 		length: m.duration ? duration({ default: m.duration }) : ''
 	}));
 	$: note = (piece?.description ?? '').replace(/(\s|<br\s*\/?>)+$/i, '');
-	// Left out when it only repeats the "for" line: "Viola, Piano" says no more than "Viola & Piano".
-	const words = (text = '') => text.toLowerCase().match(/[\p{L}\p{N}]+/gu)?.sort().join(' ') ?? '';
-	$: instruments = words(piece?.detailed_instrumentation) !== words(piece?.for) ? piece.detailed_instrumentation : '';
+	$: instruments = piece?.detailed_instrumentation ?? '';
 
 	const latin = (p: any) => splitTitle(baseTitle(p)).latin;
 	// music.json lists related pieces together; the ones sharing this title are versions of it.
@@ -331,12 +329,6 @@
 	.note { max-width: 40rem; margin-top: 1.25rem; font-size: 1.1rem; line-height: 1.75; color: #dddbd8; white-space: pre-line; overflow-wrap: break-word; }
 	/* With nothing beside it, the note fills the page in two columns, like a printed program. One column that wide would be hard to read. */
 	@media (min-width: 1000px) { .alone.long .note { max-width: none; columns: 2; column-gap: clamp(3rem, 6vw, 5.5rem); orphans: 3; widows: 3; } }
-	/* A Farsi passage and its translation face each other, below the rest of the note. */
-	@media (min-width: 1000px) {
-		.alone.long .note:has(> :global([dir='rtl'] ~ div)) { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5rem clamp(3rem, 6vw, 5.5rem); columns: auto; }
-		.note:has(> :global([dir='rtl'] ~ div)) > :global(br) { display: none; }
-		.note:has(> :global([dir='rtl'] ~ div)) > :global(p) { grid-column: 1 / -1; columns: 2; column-gap: clamp(3rem, 6vw, 5.5rem); orphans: 3; widows: 3; }
-	}
 	/* Across the full width, the copy button stays beside the heading instead of at the far end. */
 	.alone .title { justify-content: flex-start; }
 	.alone .copied { order: 1; }

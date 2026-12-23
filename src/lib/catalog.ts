@@ -32,8 +32,8 @@ export function duration({ default: usual, min, max }: any = {}) {
 	if (usual !== undefined) return minutes(usual);
 	return min === undefined ? '' : `${minutes(min)} – ${minutes(max)}`;
 }
-/** Shortest and longest a piece can run, in minutes. */
-export const span = ({ default: usual, min, max }: any = {}): [number, number] => [min ?? usual ?? 0, max ?? usual ?? 0];
+/** The one length the catalog lists, filters and sorts by: the shorter end when a range is given. */
+export const shortest = ({ default: usual, min }: any = {}): number | undefined => min ?? usual;
 
 // Different names for the same instrument, brought to one spelling on both sides of a search.
 const sameThing: [RegExp, string][] = [

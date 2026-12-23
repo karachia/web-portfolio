@@ -5,7 +5,7 @@
 	import CinematicFooter from '$lib/components/CinematicFooter.svelte';
 	import Tabs from '$lib/components/Tabs.svelte';
 	import PlayerModal from '$lib/components/PlayerModal.svelte';
-	import { baseTitle, duration, forces, hasScore, lights, matches, searchText, sources, span, years } from '$lib/catalog';
+	import { baseTitle, duration, forces, hasScore, lights, matches, searchText, shortest, sources, years } from '$lib/catalog';
 	import { coverOf, loadMusic, splitTitle } from '$lib/homeData';
 
 	const categoryOrder = ['Large Ensemble', 'Chamber', 'Solo', 'Vocal', 'Open Instrumentation'];
@@ -19,12 +19,11 @@
 		newest: { label: 'Newest', by: (a: any, b: any) => b.piece.date.localeCompare(a.piece.date) },
 		oldest: { label: 'Oldest', by: (a: any, b: any) => a.piece.date.localeCompare(b.piece.date) },
 		title: { label: 'Title A–Z', by: (a: any, b: any) => sortTitle(a).localeCompare(sortTitle(b)) },
-		shortest: { label: 'Shortest', by: (a: any, b: any) => middle(a) - middle(b) },
-		longest: { label: 'Longest', by: (a: any, b: any) => middle(b) - middle(a) }
+		shortest: { label: 'Shortest', by: (a: any, b: any) => a.minutes - b.minutes },
+		longest: { label: 'Longest', by: (a: any, b: any) => b.minutes - a.minutes }
 	};
 	type Sort = keyof typeof sorts;
 	const sortTitle = (row: any) => row.title.latin.replace(/^(the|a|an)\s+/i, '');
-	const middle = (row: any) => row.piece.length?.default ?? (row.span[0] + row.span[1]) / 2;
 
 	// The choices live in the address, so a filtered list can be shared and is still there on coming back.
 	const params = $page.url.searchParams;
@@ -49,8 +48,8 @@
 				title: splitTitle(baseTitle(piece)),
 				forces: forces(piece),
 				years: years(piece),
-				duration: duration(piece.length),
-				span: span(piece.length),
+				minutes: shortest(piece.length) ?? 0,
+				duration: duration({ default: shortest(piece.length) }),
 				plays: sources(piece)[0]?.kind,
 				score: hasScore(piece),
 				thumb: piece.thumb ?? coverOf(piece),
@@ -102,7 +101,7 @@
 	$: found = rows.filter(
 		(r) =>
 			matches(r.text, query) &&
-			(!length || (r.span[1] >= lengths[length].from && r.span[0] <= lengths[length].to)) &&
+			(!length || (r.minutes >= lengths[length].from && r.minutes <= lengths[length].to)) &&
 			(!listen || r.plays) &&
 			(!score || r.score)
 	);
@@ -269,6 +268,7 @@
 		<div class="columns">
 			<button type="button" class="c-title" class:on={sort === 'title'} on:click={press('title')}>Title</button>
 			<span class="c-for">Instrumentation</span>
+			<span class="c-listen">Recording</span>
 			<button type="button" class:on={sort === 'newest' || sort === 'oldest'} class:up={sort === 'oldest'} on:click={press('newest', 'oldest')}>Year</button>
 			<button type="button" class:on={sort === 'shortest' || sort === 'longest'} class:up={sort === 'shortest'} on:click={press('shortest', 'longest')}>Length</button>
 		</div>
@@ -286,16 +286,13 @@
 									<span class="title">
 										{#if !i}
 											<a href={`/music/${r.piece.id}`}>{r.title.latin}{#if r.title.persian}<span class="persian" lang="fa" dir="rtl">{r.title.persian}</span>{/if}</a>
-											{#if r.plays && versions.length === 1}
-												<button type="button" class="play" aria-label={`Play ${r.title.latin}`} on:click={() => (playing = r)}><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 2v8l6.5-4z" /></svg></button>
-											{/if}
 										{/if}
 									</span>
 									<span class="for">
 										{#if i}<a href={`/music/${r.piece.id}`}><span class="hide">{r.title.latin}, </span>{r.forces}</a>{:else}<span>{r.forces}</span>{/if}
-										{#if r.plays && versions.length > 1}
-											<button type="button" class="play" aria-label={`Play ${r.title.latin}, ${r.forces}`} on:click={() => (playing = r)}><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 2v8l6.5-4z" /></svg></button>
-										{/if}
+									</span>
+									<span class="listen">
+										{#if r.plays}<button type="button" class="play" aria-label={`Play ${r.title.latin}, ${r.forces}`} on:click={() => (playing = r)}><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 2v8l6.5-4z" /></svg></button>{/if}
 									</span>
 									<span class="year">{r.years}</span>
 									<span class="length">{r.duration}</span>
@@ -380,7 +377,7 @@
 	.tag svg { width: 0.9rem; stroke: currentColor; }
 	.clear { height: 2.75rem; padding: 0 0.6rem; color: #f4f3f1; text-decoration: underline; text-decoration-color: #ffffff66; text-underline-offset: 0.35em; }
 
-	.columns, .row { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) 8.5rem 8rem; column-gap: 1.5rem; align-items: center; }
+	.columns, .row { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) 5.5rem 8.5rem 5.5rem; column-gap: 1.5rem; align-items: center; }
 	.columns, li { padding-left: 4.5rem; }
 	.columns { border-bottom: 1px solid #ffffff40; font-size: 0.875rem; color: var(--dim); }
 	.columns button { justify-self: start; min-height: 2.5rem; font-weight: 400; transition: color 0.2s; }
@@ -426,19 +423,20 @@
 
 	/* As the window narrows, year and length close up to leave room for the words... */
 	@media (max-width: 1300px) {
-		.columns, .row { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) clamp(7.4rem, 10.5vw, 8.5rem) clamp(5.6rem, 9.8vw, 8rem); column-gap: clamp(1rem, 1.85vw, 1.5rem); }
+		.columns, .row { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) 5rem clamp(7.4rem, 10.5vw, 8.5rem) 4.5rem; column-gap: clamp(1rem, 1.85vw, 1.5rem); }
 	}
 	/* ...and then "for" moves under the title. */
 	@media (min-width: 801px) and (max-width: 1130px) {
-		.columns, .row { grid-template-columns: minmax(0, 1fr) 7.4rem 6.5rem; column-gap: 1.5rem; }
+		.columns, .row { grid-template-columns: minmax(0, 1fr) 5rem 7.4rem 4.5rem; column-gap: 1.5rem; }
 		.c-for { display: none; }
-		.row { grid-template-areas: 'title year length' 'for year length'; row-gap: 0.1rem; padding: 0.15rem 0; }
+		.row { grid-template-areas: 'title listen year length' 'for listen year length'; row-gap: 0.1rem; padding: 0.15rem 0; }
 		/* With several versions, each year and length sits beside its own instrumentation. */
-		.row.first { grid-template-areas: 'title title title' 'for year length'; }
-		.row.again { grid-template-areas: 'for year length'; }
+		.row.first { grid-template-areas: 'title title title title' 'for listen year length'; }
+		.row.again { grid-template-areas: 'for listen year length'; }
 		.again .title { display: none; }
 		.title { grid-area: title; }
 		.for { grid-area: for; color: #cfcdca; }
+		.listen { grid-area: listen; }
 		.year { grid-area: year; }
 		.length { grid-area: length; }
 		.thumb { top: 0.7rem; }
@@ -457,17 +455,19 @@
 		h2 + .list { border-top: 0; }
 		.thumb { top: 0.85rem; }
 		li { padding: 0.75rem 0 0.75rem 4rem; }
-		.row { grid-template: 'title year' 'for length' / minmax(0, 1fr) auto; gap: 0.1rem 1rem; min-height: 0; }
-		.row.first { grid-template: 'title title' 'for year' 'for length' / minmax(0, 1fr) auto; }
+		.row { grid-template: 'title year listen' 'for length listen' / minmax(0, 1fr) auto 1.75rem; gap: 0.1rem 1rem; min-height: 0; }
+		.row.first { grid-template: 'title title title' 'for year listen' 'for length listen' / minmax(0, 1fr) auto 1.75rem; }
 		.row.first, .row.again { align-items: baseline; }
-		.row.again { grid-template: 'for year' 'for length' / minmax(0, 1fr) auto; min-height: 0; margin-top: 0.75rem; }
+		.row.again { grid-template: 'for year listen' 'for length listen' / minmax(0, 1fr) auto 1.75rem; min-height: 0; margin-top: 0.75rem; }
 		.title { grid-area: title; font-size: 1.15rem; }
 		.again .title { display: none; }
 		.for { grid-area: for; color: #cfcdca; }
+		.listen { grid-area: listen; align-self: center; }
 		.year { grid-area: year; justify-self: end; font-size: 0.9rem; }
 		.length { grid-area: length; font-size: 0.9rem; }
 	}
 	@media (max-width: 380px) {
+		.persian { display: inline-block; }
 		select { padding: 0 1.75rem 0 0.8rem; background-position: right 0.35rem center; }
 	}
 	@media (prefers-reduced-motion: reduce) {
