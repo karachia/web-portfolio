@@ -30,7 +30,7 @@
 	/* SoundCloud's player only comes in white, so its colors are flipped: white turns black and hues stay put. */
 	.cloud { flex: 1; min-width: 0; background: #fff; filter: invert(0.955) hue-rotate(180deg); }
 	.video { aspect-ratio: 16 / 9; }
-	.file { display: flex; align-items: center; gap: 1.5rem; padding: var(--player-pad, 0.25rem 1.25rem 1.25rem); }
+	.file { display: flex; align-items: flex-start; gap: 1.5rem; padding: var(--player-pad, 0.25rem 1.25rem 1.25rem); }
 	.album { width: var(--album-width, calc(100% - 2.5rem)); margin: var(--player-pad, 0.25rem 1.25rem 1.25rem); border-radius: 12px; background: none; }
 	img { flex: none; width: 10rem; aspect-ratio: 1; object-fit: cover; }
 	.file > :global(.player) { flex: 1; min-width: 0; }
