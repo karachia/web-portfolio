@@ -24,7 +24,7 @@ Run it from the project folder:
 node scripts/perusal-pages.js "path/to/Score.pdf" <piece id>
 ```
 
-- **The PDF:** type `node scripts/perusal-pages.js ` and drag the file from Finder into Terminal to fill in its path. If you type the path yourself, put quotes around it.
+- **The PDF:** type `node scripts/perusal-pages.js ` and drag the file from Finder into Terminal to fill in its path, without adding quotes. If you type the path yourself, put quotes around it. Keep the PDF outside this project.
 - **The piece id:** the `id` in `static/data/music.json`, which is also the end of the piece's web address (`/music/carolyn` → `carolyn`). A wrong id prints the full list.
 
 The images are saved in `perusal-scores/<piece id>` in your home folder. Running it again for the same piece replaces them.

@@ -47,9 +47,11 @@ try {
 	stop(e.message);
 }
 const { values, positionals } = args;
-const [pdf, id] = positionals;
+let [pdf, id] = positionals;
 if (positionals.length !== 2) stop('Usage: node scripts/perusal-pages.js "Score.pdf" <piece id> [--remove 4] [--no-watermark]\nPut quotes around a file name with spaces.');
 if (process.platform !== 'darwin') stop('This script needs macOS.');
+// A file dragged into Terminal between quotes arrives with a backslash before each space.
+if (!fs.existsSync(pdf)) pdf = pdf.trim().replace(/\\(.)/g, '$1');
 if (!fs.existsSync(pdf)) stop(`There is no file at ${pdf}`);
 const ids = JSON.parse(fs.readFileSync(path.join(project, 'static/data/music.json'), 'utf8')).map((p) => p.id);
 if (!ids.includes(id)) stop(`"${id}" is not a piece in music.json. The ids are:\n  ${ids.join('\n  ')}`);
