@@ -315,7 +315,7 @@
 	.title h2 { white-space: nowrap; }
 	.copy { flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin: -0.4rem -0.75rem -0.4rem 0; border-radius: 50%; color: var(--accent-2); cursor: pointer; transition: background 0.2s, color 0.2s; }
 	.copy:hover { background: #ffffff1a; color: var(--accent); }
-	.copy svg { width: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+	.copy svg { width: 1.875rem; fill: none; stroke: currentColor; stroke-width: 1.15; stroke-linecap: round; stroke-linejoin: round; }
 	.copied { flex: 1; font-size: 0.95rem; line-height: 1.3; text-align: right; color: #dddbd8; }
 	.both .details { grid-column: 2; grid-row: 1; }
 	.both .program { grid-column: 1; grid-row: 1; }

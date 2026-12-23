@@ -95,8 +95,8 @@ export function pageSources(piece: any): Source[] {
 
 /** Two colors that stand out against each category's light, for the gradient of its headings. */
 export const accents: Record<string, [string, string]> = {
-	'Large Ensemble': ['#d3b8ff', '#7fb4ff'],
-	Chamber: ['#ffd76a', '#ff9a4a'],
+	'Large Ensemble': ['#cbabff', '#7089f7'],
+	Chamber: ['#f1cf80', '#ea9c5e'],
 	Solo: ['#ffc08a', '#ff7f96'],
 	Vocal: ['#8ff0d4', '#5cb8ff'],
 	'Open Instrumentation': ['#ffe07a', '#ff9f6b']
