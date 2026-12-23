@@ -122,8 +122,11 @@
 	let open = false;
 	let filterBox: HTMLElement;
 	let filterButton: HTMLButtonElement;
+	// Large screens have room for length beside the sort menu; smaller ones keep it in the panel.
+	let innerWidth = window.innerWidth;
+	$: wide = innerWidth > 800;
 	$: used = [
-		length && { label: lengths[length].label, off: () => (length = '') },
+		!wide && length && { label: lengths[length].label, off: () => (length = '') },
 		listen && { label: 'Has a recording', off: () => (listen = false) },
 		score && { label: 'Score available', off: () => (score = false) }
 	].filter(Boolean) as { label: string; off: () => void }[];
@@ -193,7 +196,7 @@
 	<meta name="description" content="Explore the complete music catalog of compositions by Sina Karachiani" />
 </svelte:head>
 
-<svelte:window bind:scrollY on:scroll={scrolled} on:resize={follow} on:pointermove={(e) => e.pointerType === 'mouse' && (mouse = true)} on:pointerdown={pressAway} on:keydown={escape} />
+<svelte:window bind:scrollY bind:innerWidth on:scroll={scrolled} on:resize={follow} on:pointermove={(e) => e.pointerType === 'mouse' && (mouse = true)} on:pointerdown={pressAway} on:keydown={escape} />
 
 <div class="page" class:thumbs>
 	<div class="lights" class:any={lit} class:away={scrollY > 200} bind:this={lamps} aria-hidden="true">
@@ -210,9 +213,15 @@
 			<button type="button" aria-pressed={!byCategory} on:click={() => (byCategory = false)}>Full list</button>
 			<button type="button" aria-pressed={byCategory} on:click={() => (byCategory = true)}>By category</button>
 		</div>
-		<select bind:value={sort} aria-label="Sort">
+		<select class="sort" bind:value={sort} aria-label="Sort">
 			{#each Object.entries(sorts) as [value, s]}<option {value}>{s.label}</option>{/each}
 		</select>
+		{#if wide}
+			<select class="by-length" class:used={length} bind:value={length} aria-label="Length">
+				<option value="">Any length</option>
+				{#each Object.entries(lengths) as [value, l]}<option {value}>{l.label}</option>{/each}
+			</select>
+		{/if}
 		<div class="kinds" role="group" aria-label="Category">
 			{#each categories as c}
 				<button type="button" class:none={!c.count} aria-pressed={category === c.name} style={`--light:${lights[c.name]}`} on:click={() => (category = category === c.name ? '' : c.name)}>{c.name}<small>{c.count}</small></button>
@@ -225,12 +234,14 @@
 			</button>
 			{#if open}
 				<div class="panel" id="filters">
-					<fieldset>
-						<legend>Length</legend>
-						{#each Object.entries(lengths) as [value, l]}
-							<button type="button" aria-pressed={length === value} on:click={() => (length = length === value ? '' : value)}>{l.label}</button>
-						{/each}
-					</fieldset>
+					{#if !wide}
+						<fieldset>
+							<legend>Length</legend>
+							{#each Object.entries(lengths) as [value, l]}
+								<button type="button" aria-pressed={length === value} on:click={() => (length = length === value ? '' : value)}>{l.label}</button>
+							{/each}
+						</fieldset>
+					{/if}
 					<fieldset>
 						<legend>Only show pieces with</legend>
 						<button type="button" aria-pressed={listen} on:click={() => (listen = !listen)}>A recording</button>
@@ -327,9 +338,10 @@
 	@keyframes sway { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }
 	.controls, .columns, .lists, .empty { position: relative; }
 
-	.controls { z-index: 3; display: grid; grid-template: 'title title title' auto 'search sort filter' auto 'kinds kinds kinds' auto 'status status status' auto / 1fr auto auto; align-items: center; gap: 1rem 0.75rem; margin-bottom: 1.25rem; }
+	.controls { z-index: 3; display: grid; grid-template: 'title title title title' auto 'search sort length filter' auto 'kinds kinds kinds kinds' auto 'status status status status' auto / 1fr auto auto auto; align-items: center; gap: 1rem 0.75rem; margin-bottom: 1.25rem; }
 	h1 { grid-area: title; margin-bottom: clamp(0.5rem, 1.5vw, 1.25rem); }
-	select { grid-area: sort; }
+	.sort { grid-area: sort; }
+	.by-length { grid-area: length; }
 	/* The original design's sliding pill. */
 	.views { grid-area: title; justify-self: end; align-self: end; margin-bottom: clamp(0.5rem, 1.5vw, 1.25rem); position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 0.3rem; border-radius: 999px; background: rgb(20 20 23 / 0.7); box-shadow: inset 0 0 0 1px #ffffff33; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
 	.views::before { content: ''; position: absolute; inset: 0.3rem 50% 0.3rem 0.3rem; border-radius: 999px; background: #f4f3f1; transition: transform 0.3s cubic-bezier(0.3, 0.9, 0.3, 1); }
@@ -353,7 +365,7 @@
 	.filters { grid-area: filter; position: relative; z-index: 1; }
 	.round { position: relative; display: grid; place-items: center; width: 2.75rem; }
 	.round svg { width: 1.25rem; stroke: currentColor; }
-	.round.used, .round[aria-expanded='true'] { border-color: #f4f3f1; }
+	.by-length.used, .round.used, .round[aria-expanded='true'] { border-color: #f4f3f1; }
 	.round span { position: absolute; top: -0.35rem; right: -0.35rem; display: grid; place-items: center; min-width: 1.25rem; height: 1.25rem; border-radius: 999px; background: #f4f3f1; color: #0b0b0d; font-size: 0.75rem; font-weight: 700; }
 	.panel { position: absolute; top: calc(100% + 0.6rem); right: 0; width: min(25rem, 100vw - 2 * var(--gutter)); padding: 1.4rem 1.5rem 1.5rem; border-radius: 1rem; background: #17171a; box-shadow: 0 0 0 1px #ffffff26, 0 1.5rem 4rem #000c; animation: drop 0.18s ease-out; }
 	@keyframes drop { from { opacity: 0; transform: translateY(-6px); } }
