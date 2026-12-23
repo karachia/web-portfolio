@@ -1,235 +1,148 @@
 <script lang="ts">
-  import { onDestroy, onMount } from 'svelte';
-  import Footer from '$lib/components/Footer.svelte';
-  import { goto, replaceState } from '$app/navigation';
-  import { fade } from 'svelte/transition';
+	import { onMount } from 'svelte';
+	import { replaceState } from '$app/navigation';
+	import StageDialog from '$lib/components/StageDialog.svelte';
+	import StagePage from '$lib/components/StagePage.svelte';
 
-  let artwork: any[] = [];
-  let loading = true;
-  let selectedArtwork: any = null;
-  let showModal = false;
-  let mounted = false;
+	let art: any[] = [];
+	let state: 'loading' | 'ready' | 'failed' = 'loading';
+	let open = -1;
+	$: shown = art[open];
 
-  onMount(async () => {
-    try {
-      const response = await fetch('/data/art.json');
-      artwork = await response.json();
-    } catch (err) {
-      console.error('Failed to load artwork:', err);
-    } finally {
-      loading = false;
-    }
-    mounted = true;
+	// A drawing added without running scripts/prepare-art.js still works, as a square.
+	const ratio = (a: any) => (a.width && a.height ? a.width / a.height : 1);
+	const small = (a: any) => a.small ?? a.thumbnail ?? a.image;
+	const large = (a: any) => a.web ?? a.image;
 
-    // /art?piece=artwork-4 opens that piece, for example from the home page.
-    const wanted = new URLSearchParams(window.location.search).get('piece');
-    const piece = wanted && artwork.find((a) => a.id === wanted);
-    if (piece) openModal(piece);
-  });
+	onMount(async () => {
+		try {
+			art = await (await fetch('/data/art.json')).json();
+			state = 'ready';
+		} catch {
+			state = 'failed';
+			return;
+		}
+		// /art?piece=artwork-4 opens that piece, for example from the home page.
+		const wanted = new URLSearchParams(location.search).get('piece');
+		open = art.findIndex((a) => a.id === wanted);
+	});
 
-  // Leaving with a piece open must not keep the next page from scrolling.
-  onDestroy(() => {
-    if (typeof document !== 'undefined') document.body.style.overflow = '';
-  });
-
-  // Prevent background scrolling when modal is open
-  $: if (typeof document !== 'undefined') {
-    if (showModal) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
-  }
-
-  function handleCommissionClick() {
-    // TODO: Link to future contact form
-    goto('/contact');
-  }
-
-  function openModal(item: any) {
-    selectedArtwork = item;
-    showModal = true;
-  }
-
-  function closeModal() {
-    showModal = false;
-    selectedArtwork = null;
-    if (window.location.search) replaceState('/art', {});
-  }
-
-  function showPrev() {
-    if (!selectedArtwork || artwork.length < 2) return;
-    const idx = artwork.findIndex(a => a.id === selectedArtwork.id);
-    const prevIdx = (idx - 1 + artwork.length) % artwork.length;
-    selectedArtwork = artwork[prevIdx];
-  }
-
-  function showNext() {
-    if (!selectedArtwork || artwork.length < 2) return;
-    const idx = artwork.findIndex(a => a.id === selectedArtwork.id);
-    const nextIdx = (idx + 1) % artwork.length;
-    selectedArtwork = artwork[nextIdx];
-  }
+	function show(i: number) {
+		open = (i + art.length) % art.length;
+		replaceState(`/art?piece=${art[open].id}`, {});
+		// The drawings on both sides are ready before they are asked for.
+		for (const n of [open + 1, open - 1 + art.length]) new Image().src = large(art[n % art.length]);
+	}
+	function close() {
+		const id = shown?.id;
+		open = -1;
+		replaceState('/art', {});
+		document.getElementById(id)?.focus({ preventScroll: true });
+	}
+	function keys(e: KeyboardEvent) {
+		if (open < 0) return;
+		if (e.key === 'ArrowRight') show(open + 1);
+		else if (e.key === 'ArrowLeft') show(open - 1);
+	}
+	let start: { x: number; y: number } | null = null;
+	const touchstart = (e: TouchEvent) => (start = e.touches.length === 1 && (visualViewport?.scale ?? 1) < 1.05 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null);
+	function touchend(e: TouchEvent) {
+		if (!start) return;
+		const dx = e.changedTouches[0].clientX - start.x;
+		const dy = e.changedTouches[0].clientY - start.y;
+		start = null;
+		if (Math.abs(dx) > 45 && Math.abs(dx) > 1.5 * Math.abs(dy)) show(open + (dx < 0 ? 1 : -1));
+	}
 </script>
 
+<svelte:window on:keydown={keys} />
+
 <svelte:head>
-  <title>Sina Karachiani - Art</title>
-  <meta name="description" content="Explore the visual art of Sina Karachiani." />
+	<title>Art - Sina Karachiani</title>
+	<meta name="description" content="Drawings, digital paintings, cartoons, and cards by Sina Karachiani." />
 </svelte:head>
 
-<div class="min-h-screen flex flex-col bg-gray-50">
-  {#if mounted}
-    <!-- Header Section -->
-    <section class="max-w-4xl mx-auto mt-20 mb-16 px-4 text-center relative z-[2]" in:fade={{ duration: 1200 }}>
-      <h1 class="text-4xl md:text-5xl font-bold text-gray-900 mb-6">Visual Art</h1>
-      <p class="text-lg text-gray-700 mb-8 max-w-2xl mx-auto">
-        I've been drawing and painting since before I could speak, and it remains a deeply therapeutic and joyful way for me to express myself. 
-        <br/>While many of my pieces find homes as heartfelt gifts for friends and family, this space showcases the diverse range of my work, 
-        from traditional sketches and detailed drawings to digital illustrations, custom logos, and even cartoons and cards.
-        
-        <br/>
-        <br/>
-        <i>Interested in a collaboration or commissioning a unique piece?<br/>I'd love to hear from you!</i>
-      </p>
-      <button
-        on:click={handleCommissionClick}
-        class="inline-flex items-center px-8 py-3 bg-gray-900 text-white font-medium rounded-3xl shadow-lg hover:bg-gray-700 transition-all duration-200 hover:shadow-xl"
-      >
-        Contact Me!
-      </button>
-    </section>
+<StagePage beams={['#ff8370', '#f5b83d', '#b592ff']} accent={['#ffc08a', '#ff7f96']}>
+	<div class="top">
+		<h1>Art</h1>
+		<div>
+			<p>I've been drawing and painting since before I could speak, and it's still a joyful, therapeutic way for me to express myself. Many of my pieces are gifts for friends and family: sketches, digital paintings, logos, cartoons, and cards.</p>
+			<p class="ask"><a class="pill" href="/contact?type=artCommission">Commission a drawing</a></p>
+		</div>
+	</div>
 
-    <!-- Artwork Grid -->
-    <section class="max-w-6xl mx-auto px-4 mb-20 flex-1 relative z-[2]" in:fade={{ duration: 1400 }}>
-      {#if loading}
-        <div class="flex justify-center items-center py-20">
-          <div class="text-xl text-gray-600">Loading artwork...</div>
-        </div>
-      {:else if artwork.length === 0}
-        <div class="text-center py-20">
-          <p class="text-gray-600">No artwork available at the moment.</p>
-        </div>
-      {:else}
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12">
-          {#each artwork as item}
-            <div class="group cursor-pointer" on:click={() => openModal(item)}>
-              <!-- Square Card with Image -->
-              <div class="relative aspect-square bg-white border-1 border-zinc-100 group-hover:border-zinc-300 rounded-none shadow-2xl overflow-hidden mb-4 transition-transform duration-300 group-hover:scale-105">
-                <!-- Inner square space with consistent margins -->
-                <div class="absolute inset-2 flex items-center justify-center">
-                  <img
-                    src={item.thumbnail || item.image}
-                    alt={item.title || 'Artwork'}
-                    class="max-w-full max-h-full object-contain"
-                    loading="lazy"
-                    on:error={(e) => (e.target as HTMLImageElement).src = '/assets/placeholderImage.png'}
-                  />
-                </div>
-                
-                <!-- Enlarge overlay on hover -->
-                <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-                  <div class="bg-white/70 rounded-full px-5 py-2 text-zinc-700 font-semibold text-base shadow">
-                    ENLARGE
-                  </div>
-                </div>
-              </div>
-              
-              <!-- Caption outside the card -->
-              <div class="text-center">
-                {#if item.title}
-                  <h3 class="font-semibold text-gray-900 text-lg mb-1">{item.title}</h3>
-                {/if}
-                <p class="text-gray-600 text-sm italic mb-2">{item.caption}</p>
-                <span class="inline-block px-3 py-1 bg-gradient-to-tr from-gray-200 via-white to-zinc-200 border-1 border-zinc-100 text-zinc-400 text-sm font-medium rounded-full">
-                  {item.medium}
-                </span>
-              </div>
-            </div>
-          {/each}
-        </div>
-      {/if}
-    </section>
-  {:else}
-    <!-- Placeholder to maintain layout -->
-    <div class="max-w-4xl mx-auto mt-20 mb-16 px-4 text-center relative z-[2]">
-      <div class="h-32"></div>
-    </div>
-    <div class="max-w-6xl mx-auto px-4 mb-20 flex-1 relative z-[2]">
-      <div class="h-96"></div>
-    </div>
-  {/if}
+	{#if state === 'failed'}<p class="failed">The drawings couldn't load. Refresh the page to try again.</p>{/if}
+	<!-- Every drawing keeps its own shape, and each row fills the width. -->
+	<ul>
+		{#each art as a, i (a.id)}
+			<li style={`--r:${ratio(a)}`}>
+				<button type="button" id={a.id} aria-haspopup="dialog" aria-label={`Enlarge ${a.title || 'drawing'}`} on:click={() => show(i)}>
+					<img src={small(a)} alt="" loading={i < 6 ? 'eager' : 'lazy'} />
+					<span><strong dir="auto">{a.title}</strong><small>{a.medium}</small></span>
+				</button>
+			</li>
+		{/each}
+	</ul>
+</StagePage>
 
-  <!-- Modal -->
-  {#if showModal && selectedArtwork}
-    <div class="modal-backdrop fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/80 backdrop-blur-sm px-4 sm:px-8" on:click={closeModal}>
-      <!-- Absolute close button -->
-      <button 
-        class="fixed top-6 right-6 z-50 text-white hover:text-amber-300 transition-colors p-3" 
-        on:click={closeModal}
-        aria-label="Close modal"
-      >
-        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-        </svg>
-      </button>
-      <!-- Title -->
-      {#if selectedArtwork.title}
-        <div class="w-full max-w-4xl text-center mb-4">
-          <h3 class="text-2xl font-semibold text-zinc-200 truncate">{selectedArtwork.title}</h3>
-        </div>
-      {/if}
-      <!-- Image section with chevrons -->
-      <div class="relative flex items-center justify-center w-full max-w-6xl">
-        {#if artwork.length > 1}
-          <!-- Left chevron -->
-          <button
-            class="fixed left-8 top-1/2 -translate-y-1/2 z-50 ml-2 p-2 rounded-full bg-black/40 hover:bg-zinc-700/80 hover:text-zinc-200 text-white transition-colors"
-            on:click|stopPropagation={showPrev}
-            aria-label="Previous artwork"
-          >
-            <svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-            </svg>
-          </button>
-        {/if}
-        <img
-          src={selectedArtwork.image}
-          alt={selectedArtwork.title || 'Artwork'}
-          class="max-w-full max-h-[80vh] w-auto h-auto object-contain"
-          loading="lazy"
-          on:error={(e) => (e.target as HTMLImageElement).src = '/assets/placeholderImage.png'}
-        />
-        {#if artwork.length > 1}
-          <!-- Right chevron -->
-          <button
-            class="fixed right-8 top-1/2 -translate-y-1/2 z-50 mr-2 p-2 rounded-full bg-black/40 hover:bg-zinc-700/80 hover:text-zinc-200 text-white transition-colors"
-            on:click|stopPropagation={showNext}
-            aria-label="Next artwork"
-          >
-            <svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-            </svg>
-          </button>
-        {/if}
-      </div>
-      <!-- Footer info (now right under the image) -->
-      <div class="w-full max-w-2xl mx-auto mt-6 text-center">
-        <p class="text-zinc-300 italic text-md mb-4">{selectedArtwork.caption}</p>
-        <span class="inline-block px-3 py-1.5 bg-zinc-800 text-zinc-200 text-sm font-medium rounded-full">
-          {selectedArtwork.medium}
-        </span>
-      </div>
-    </div>
-  {/if}
-
-  <Footer />
-</div>
+{#if shown}
+	<StageDialog filling light="#f5b83d" label={shown.title || 'Drawing'} on:close={close}>
+		<!-- svelte-ignore a11y_no_static_element_interactions -->
+		<div class="viewer" on:touchstart|passive={touchstart} on:touchend={touchend}>
+			<div class="frame">
+				{#key shown.id}<img src={large(shown)} alt={`${shown.title}. ${shown.caption}`} style={`background-image:url(${small(shown)});aspect-ratio:${ratio(shown)}`} width={shown.width} height={shown.height} />{/key}
+			</div>
+			<div class="label">
+				<button type="button" aria-label="Previous drawing" on:click={() => show(open - 1)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7" /></svg></button>
+				<div aria-live="polite">
+					<h2 dir="auto">{shown.title}</h2>
+					<p>{shown.caption}</p>
+					<small>{shown.medium}</small>
+				</div>
+				<button type="button" aria-label="Next drawing" on:click={() => show(open + 1)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7" /></svg></button>
+			</div>
+		</div>
+	</StageDialog>
+{/if}
 
 <style>
-  .modal-backdrop {
-    /* Only apply safe area insets for top/bottom to extend backdrop behind system UI */
-    /* Left/right padding is handled by Tailwind classes for proper modal spacing */
-    padding-top: calc(env(safe-area-inset-top) + 1rem);
-    padding-bottom: calc(env(safe-area-inset-bottom) + 1rem);
-  }
-</style> 
+	.top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 36rem); gap: 1.5rem clamp(2rem, 6vw, 5rem); align-items: end; }
+	.top p { font-size: 1.15rem; line-height: 1.7; color: #dddbd8; }
+	.ask { margin-top: 1.5rem; }
+	.failed { margin-top: 3rem; }
+
+	ul { --row: 19rem; display: flex; flex-wrap: wrap; gap: clamp(0.6rem, 1.2vw, 1.1rem); min-height: 60vh; align-content: flex-start; margin-top: clamp(2.5rem, 5vw, 4rem); }
+	li { flex: calc(var(--r) * 100) 1 calc(var(--r) * var(--row)); }
+	/* Takes up what's left of the last row, so its drawings don't stretch. */
+	ul::after { content: ''; flex: 1000 1 0; }
+	li button { position: relative; display: block; width: 100%; aspect-ratio: var(--r); overflow: hidden; border-radius: 0.4rem; background: #17171a; cursor: pointer; text-align: left; }
+	li img { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.86); transition: filter 0.4s, transform 0.7s ease-out; }
+	li span { position: absolute; inset: auto 0 0; padding: 3rem 1rem 0.85rem; background: linear-gradient(transparent, rgb(11 11 13 / 0.88)); opacity: 0; transition: opacity 0.3s; }
+	li strong { display: block; font-weight: 500; line-height: 1.35; }
+	li small { color: #cfcdca; }
+	li button:hover img, li button:focus-visible img { filter: none; transform: scale(1.025); }
+	li button:hover span, li button:focus-visible span { opacity: 1; }
+
+	.viewer { display: grid; grid-template-rows: minmax(0, 1fr) auto; height: 100%; }
+	.frame { display: grid; place-items: center; min-height: 0; padding: 1.25rem 3.75rem 0; }
+	/* The small copy fills in until the large one arrives. */
+	.frame img { width: auto; height: auto; max-width: 100%; max-height: 100%; min-height: 0; object-fit: contain; background-size: 100% 100%; border-radius: 0.25rem; box-shadow: 0 1rem 4rem #000a; animation: show 0.35s ease-out; }
+	@keyframes show { from { opacity: 0; } }
+	.label { display: flex; align-items: center; justify-content: center; gap: clamp(0.5rem, 3vw, 2.5rem); padding: 1rem 1rem 1.25rem; text-align: center; }
+	.label div { flex: 0 1 36rem; min-width: 0; line-height: 1.45; }
+	.label h2 { font-size: 1.35rem; font-weight: 300; }
+	.label p { color: #cfcdca; }
+	.label small { color: #a5a3a8; }
+	.label button { flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; cursor: pointer; outline: none; transition: background 0.2s; }
+	.label button:hover, .label button:focus-visible { background: #ffffff1f; }
+	.label svg { width: 1.5rem; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+	@media (max-width: 800px) {
+		.top { grid-template-columns: minmax(0, 1fr); }
+		ul { --row: 9.5rem; }
+		.frame { padding: 4rem 0.75rem 0; }
+	}
+	/* Without a mouse there's nothing to point with, so tapping goes straight to the drawing and its title. */
+	@media (hover: none) { li span { display: none; } }
+	@media (prefers-reduced-motion: reduce) { li img { transition: none; } .frame img { animation: none; } }
+</style>

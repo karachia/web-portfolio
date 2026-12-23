@@ -1,254 +1,161 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
-  import StreamingEmbed from '$lib/components/StreamingEmbed.svelte';
-  import StreamingServiceLink from '$lib/components/StreamingServiceLink.svelte';
-  import { formatDate } from '$lib/utils/formatters';
-  import YouTubeEmbed from '$lib/components/YouTubeEmbed.svelte';
-  import Footer from '$lib/components/Footer.svelte';
-  import { fade } from 'svelte/transition';
+	import { onMount } from 'svelte';
+	import Chevron from '$lib/components/Chevron.svelte';
+	import PlayerModal from '$lib/components/PlayerModal.svelte';
+	import StagePage from '$lib/components/StagePage.svelte';
+	import { baseTitle, forces, lights, sources } from '$lib/catalog';
+	import { coverOf, loadMusic, splitTitle } from '$lib/homeData';
 
-  let music: any[] = [];
-  let recordings: any[] = [];
-  let selected: any = null;
-  let showModal = false;
-  let mounted = false;
+	let watch: any[] = [];
+	let listen: any[] = [];
+	let soon: any[] = [];
+	let state: 'loading' | 'ready' | 'failed' = 'loading';
+	let playing: any = null;
 
-  // For deduplication of videos
-  let displayedVideos = new Set<string>();
+	const describe = (piece: any) => {
+		const options = sources(piece, false);
+		const written = forces(piece);
+		return {
+			piece,
+			light: lights[piece.category] ?? '#f4f3f1',
+			title: splitTitle(baseTitle(piece)),
+			written: written === 'Dance film' ? written : `for ${written}`,
+			// A still from the middle of the video, in its largest size.
+			still: options.find((o) => o.picture)?.picture?.replace('mq2', 'maxres2'),
+			video: options.some((o) => o.kind === 'video'),
+			// "Audio" on its own, as some of these are live and others aren't.
+			names: [...new Set(options.map((o) => (o.name === 'Audio recording' ? 'Audio' : o.name)))].filter((name) => name.toLowerCase() !== written.toLowerCase()).join(' · '),
+			count: options.length,
+			cover: coverOf(piece)
+		};
+	};
 
-  onMount(async () => {
-    try {
-      const response = await fetch('/data/music.json');
-      music = await response.json();
-      
-      // Filter for items that have recordings with actual content
-      recordings = music.filter(item => 
-        item.recordings && 
-        Object.keys(item.recordings).length > 0 && 
-        (item.recordings.preview || item.recordings.comingSoon)// Check if there's a preview
-      );
-    } catch (error) {
-      console.error('Error loading music data:', error);
-    }
-  });
-
-  // Set mounted to true after a brief delay to trigger fade-in
-  setTimeout(() => {
-    mounted = true;
-  }, 100);
-
-  // Prevent background scrolling when modal is open
-  $: if (typeof document !== 'undefined') {
-    if (showModal) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
-  }
-
-  function openModal(item: any) {
-    selected = item;
-    showModal = true;
-  }
-  function closeModal() {
-    showModal = false;
-    selected = null;
-  }
-  function isValidString(value: any): boolean {
-    return value && typeof value === 'string' && value.trim() !== '';
-  }
+	onMount(async () => {
+		try {
+			// PREVIEW ONLY: the made-up test pieces stay out of this page.
+			const music = (await loadMusic()).filter((p) => !/^test/.test(p.id)).sort((a, b) => b.date.localeCompare(a.date));
+			const all = music.map(describe);
+			watch = all.filter((c) => c.video);
+			listen = all.filter((c) => c.count && !c.video);
+			soon = all.filter((c) => !c.count && c.piece.recordings?.comingSoon);
+			state = 'ready';
+		} catch {
+			state = 'failed';
+		}
+	});
 </script>
 
 <svelte:head>
-  <title>Sina Karachiani - Media & Recordings</title>
-  <meta name="description" content="Explore media, recordings, and featured performances by Sina Karachiani." />
+	<title>Recordings - Sina Karachiani</title>
+	<meta name="description" content="Listen to and watch performances of music by Sina Karachiani." />
 </svelte:head>
 
-<div class="min-h-screen flex flex-col bg-gray-50">
-  {#if mounted}
-    <div class="flex-1 max-w-6xl mx-auto px-4 py-12" in:fade={{ duration: 1200 }}>
-      <!-- Header -->
-      <div class="text-center mt-4 mb-12">
-        <h1 class="text-4xl md:text-5xl font-bold text-gray-900 mb-4">Media & Recordings</h1>
-        <p class="text-lg text-gray-700 max-w-2xl mx-auto">
-          Explore selected recordings and media highlights.
-        </p>
-      </div>
+<StagePage beams={['#45d1b8', '#6fb4ff', '#b592ff']} accent={['#8ff0d4', '#5cb8ff']}>
+	<h1>Recordings</h1>
+	<p class="lead">Performances, score videos, a dance film, and audio. Press one to play it.</p>
 
-      <!-- Latest Recordings Section -->
-      <section class="mb-16">
-        <h2 class="text-3xl font-bold text-zinc-700 mb-12 italic text-center flex items-center justify-center gap-3">
-          <img src="/assets/media-features/recording.png" alt="Recording Icon" class="w-9 h-9 inline-block align-middle" />
-          Latest Recordings
-        </h2>
-        
-        {#if recordings.length > 0}
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {#each recordings as recording}
-              <div class="group cursor-pointer" on:click={() => { if (!recording.recordings.comingSoon) openModal(recording); }}>
-                <!-- Album Cover with Vinyl Sleeve Effect -->
-                <div class="relative aspect-square bg-gradient-to-b from-gray-100 via-stone-50 via-stone-50 to-stone-100 rounded-none shadow-2xl overflow-hidden mb-4 transition-transform duration-300 group-hover:scale-105 p-3 flex items-center justify-center">
-                  {#if recording.image}
-                    <img 
-                      src={recording.image} 
-                      alt={`Cover art for ${recording.title}`}
-                      class="w-full h-full object-contain"
-                    />
-                  {:else}
-                    <!-- Placeholder when no image -->
-                    <div class="w-full h-93/100 bg-gradient-to-br from-gray-200 to-gray-300 flex items-center justify-center">
-                      <div class="flex items-center justify-center">
-                        <svg class="w-16 h-16 text-gray-400" fill="none" stroke="currentColor" stroke-width="1" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/>
-                        </svg>
-                      </div>
-                    </div>
-                  {/if}
-                  
-                  <!-- Play overlay on hover -->
-                  <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-                    {#if recording.recordings.comingSoon}
-                      <div class="bg-white/90 rounded-full px-5 py-2 text-gray-700 font-semibold text-base shadow">
-                        Coming Soon
-                      </div>
-                    {:else}
-                      <div class="bg-white/90 rounded-full p-3">
-                        <svg class="w-6 h-6 text-gray-800" fill="currentColor" viewBox="0 0 24 24">
-                          <path d="M8 5v14l11-7z"/>
-                        </svg>
-                      </div>
-                    {/if}
-                  </div>
-                </div>
-                
-                <!-- Caption -->
-                <div class="text-center">
-                  <h3 class="font-semibold text-gray-900 text-lg mb-1">{recording.title}</h3>
-                  {#if isValidString(recording.for)}
-                  <p class="text-gray-600 text-sm italic">for {recording.for}</p>
-                  {/if}
-                  {#if recording.recordings.comingSoon}
-                      <p class="text-zinc-400 font-semibold text-sm">
-                        Coming Soon
-                      </p>
-                    {/if}
-                </div>
-              </div>
-            {/each}
-          </div>
-        {:else}
-          <!-- No recordings available -->
-          <div class="text-center py-12">
-            <div class="max-w-md mx-auto">
-              <svg class="w-16 h-16 text-gray-300 mx-auto mb-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 48 48">
-                <rect x="8" y="14" width="32" height="20" rx="4" stroke="currentColor" fill="none"/>
-                <circle cx="24" cy="24" r="4" stroke="currentColor" fill="none"/>
-                <rect x="20" y="20" width="8" height="8" rx="2" stroke="currentColor" fill="none"/>
-              </svg>
-              <h3 class="text-lg font-medium text-gray-900 mb-2">No Recordings Available Yet</h3>
-              <p class="text-gray-600">
-                Recordings will appear here as they become available. Check back soon!
-              </p>
-            </div>
-          </div>
-        {/if}
-      </section>
+	{#if state === 'failed'}
+		<p class="lead">The recordings couldn't load. Refresh the page to try again.</p>
+	{:else}
+		<section>
+			<h2>Watch</h2>
+			<ul class="watch">
+				{#each watch as c, i (c.piece.id)}
+					<li class:first={!i} style={`--light:${c.light}`}>
+						<button type="button" aria-haspopup="dialog" aria-label={`Play ${c.title.latin}, ${c.written}`} on:click={() => (playing = c)}>
+							<span class="picture">
+								{#if c.still}<img src={c.still} alt="" loading={i < 4 ? 'eager' : 'lazy'} />{/if}
+								<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13l10-6.5z" /></svg>
+							</span>
+							<span class="text">
+								<strong>{c.title.latin}{#if c.title.persian}<span class="persian" lang="fa" dir="rtl">{c.title.persian}</span>{/if}</strong>
+								<em>{c.written}</em>
+								{#if c.names}<small>{c.names}</small>{/if}
+							</span>
+						</button>
+					</li>
+				{/each}
+			</ul>
+		</section>
+		{#if listen.length}
+			<section>
+				<h2>Listen</h2>
+				<ul class="listen">
+					{#each listen as c (c.piece.id)}
+						<li style={`--light:${c.light}`}>
+							<button type="button" aria-haspopup="dialog" aria-label={`Play ${c.title.latin}, ${c.written}`} on:click={() => (playing = c)}>
+								<span class="picture" class:bare={!c.cover}>
+									{#if c.cover}<img src={c.cover} alt="" loading="lazy" />{/if}
+									<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13l10-6.5z" /></svg>
+								</span>
+								<span class="text"><strong>{c.title.latin}</strong><em>{c.written}</em></span>
+							</button>
+						</li>
+					{/each}
+				</ul>
+			</section>
+		{/if}
+		{#if soon.length}
+			<div class="soon">
+				<h2>Coming soon</h2>
+				{#each soon as c}
+					<a href={`/music/${c.piece.id}`}><img src={coverOf(c.piece)} alt="" loading="lazy" /><span><strong>{c.title.latin}</strong><em>{c.written}</em></span><Chevron /></a>
+				{/each}
+			</div>
+		{/if}
+		{#if state === 'ready'}<p class="more"><a class="quiet" href="/music?recording">See these in the full catalog</a></p>{/if}
+	{/if}
+</StagePage>
 
-      <!-- Videos Section -->
-      <section id="videos" class="mb-16">
-        <h2 class="text-3xl font-bold text-zinc-700 mb-12 italic text-center flex items-center justify-center gap-3">
-          <img src="/assets/media-features/video.png" alt="Video Icon" class="w-9 h-9 inline-block align-middle" />
-          Videos
-        </h2>
-        {#if music.filter(item => item.videos && item.videos.length > 0).length > 0}
-          <div class="flex flex-col gap-10">
-            {#key music}
-              {@html (() => { displayedVideos.clear(); return '' })()}
-              {#each music.filter(item => item.videos && item.videos.length > 0) as item}
-                {#each item.videos as videoUrl}
-                  {#if !displayedVideos.has(videoUrl)}
-                    {@html (() => { displayedVideos.add(videoUrl); return '' })()}
-                    <div class="bg-white shadow-2xl rounded-2xl p-4 flex flex-col relative z-[2]">
-                      <div>
-                        <YouTubeEmbed videoUrl={videoUrl} width="w-full" title={item.title} />
-                      </div>
-                      <div class="grid grid-cols-2 gap-2 items-center">
-                        <div>
-                          <h3 class="font-semibold text-gray-900 text-lg mb-1">{item.title}</h3>
-                        </div>
-                        <div class="text-right">
-                          <a class="text-purple-600 hover:underline font-medium" href={`/music/${item.id}`}>View full details &rarr;</a>
-                        </div>
-                      </div>
-                      <div>
-                        {#if isValidString(item.for)}
-                        <p class="text-gray-600 text-sm italic">for {item.for}</p>
-                        {/if}
-                      </div>
-                    </div>
-                  {/if}
-                {/each}
-              {/each}
-            {/key}
-          </div>
-        {:else}
-          <div class="text-center py-12">
-            <div class="max-w-md mx-auto">
-              <svg class="w-16 h-16 text-gray-300 mx-auto mb-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 48 48">
-                <rect x="8" y="14" width="32" height="20" rx="4" stroke="currentColor" fill="none"/>
-                <circle cx="24" cy="24" r="4" stroke="currentColor" fill="none"/>
-                <rect x="20" y="20" width="8" height="8" rx="2" stroke="currentColor" fill="none"/>
-              </svg>
-              <h3 class="text-lg font-medium text-gray-900 mb-2">No Videos Available Yet</h3>
-              <p class="text-gray-600">
-                Videos will appear here as they become available. Check back soon!
-              </p>
-            </div>
-          </div>
-        {/if}
-      </section>
-    </div>
-  {:else}
-    <!-- Placeholder to maintain layout -->
-    <div class="flex-1 max-w-6xl mx-auto px-4 py-12">
-      <div class="h-96"></div>
-    </div>
-  {/if}
-
-  <!-- Modal -->
-  {#if showModal && selected}
-    <div class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4 sm:px-8" on:click={closeModal}>
-      <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full md:w-[38rem] p-4 md:p-8 relative text-center sm:text-left" on:click|stopPropagation>
-        <!-- Close button -->
-        <button class="absolute top-4 right-4 text-gray-400 hover:text-gray-700" on:click={closeModal} aria-label="Close modal">
-          <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 28 28"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 18L18 6M6 6l12 12"></path></svg>
-        </button>
-        <h2 class="text-xl md:text-2xl font-bold text-gray-900 mb-1">{selected.title}</h2>
-        <p class="text-sm md:text-md text-gray-700 italic mb-1 md:mb-2">for {selected.for}</p>
-        {#if isValidString(selected.dedication)}
-          <p class="text-xs md:text-sm text-gray-500 italic mb-1 md:mb-2">{selected.dedication}</p>
-        {/if}
-        {#if isValidString(selected.commissionedBy)}
-          <p class="text-xs md:text-sm text-gray-500 mb-1 md:mb-2">{selected.commissionedBy}</p>
-        {/if}
-        <p class="text-xs md:text-sm text-gray-600 mb-2 md:mb-4">{formatDate(selected.date)}</p>
-        <a class="inline-block mb-2 md:mb-4 text-purple-600 hover:underline font-medium text-sm md:text-base" href={`/music/${selected.id}`}>View full details &rarr;</a>
-        {#if selected.recordings && selected.recordings.preview}
-          <div class="mb-4">
-            <StreamingEmbed item={selected} />
-          </div>
-        {/if}
-      </div>
-    </div>
-  {/if}
-</div>
-<Footer />
+{#if playing}<PlayerModal piece={playing.piece} light={playing.light} on:close={() => (playing = null)} />{/if}
 
 <style>
-  .modal-backdrop {
-    /* Only apply safe area insets for top/bottom to extend backdrop behind system UI */
-    /* Left/right padding is handled by Tailwind classes for proper modal spacing */
-    padding-top: calc(env(safe-area-inset-top) + 1rem);
-    padding-bottom: calc(env(safe-area-inset-bottom) + 1rem);
-  }
-</style> 
+	.lead { margin-top: 1rem; font-size: 1.15rem; color: #cfcdca; }
+	section { margin-top: clamp(2.25rem, 4.5vw, 3.5rem); }
+	section + section { margin-top: clamp(3.5rem, 7vw, 6rem); }
+	ul { display: grid; gap: clamp(2rem, 4vw, 3.25rem) clamp(1rem, 2.2vw, 2rem); align-content: start; margin-top: 1.25rem; }
+	.watch { grid-template-columns: repeat(3, minmax(0, 1fr)); min-height: 60vh; }
+	.listen { grid-template-columns: repeat(auto-fill, minmax(min(11.5rem, 42%), 1fr)); row-gap: 2rem; }
+	.listen .picture { aspect-ratio: 1; border-radius: 0.5rem; }
+	.listen .picture svg { width: 2.4rem; padding: 0.6rem; left: 0.7rem; bottom: 0.7rem; }
+	.listen strong { font-size: 1.05rem; }
+	.listen em { font-size: 0.95rem; }
+	/* A piece without a cover gets an empty staff, as in the catalog. */
+	.picture.bare { background: repeating-linear-gradient(transparent 0 9px, color-mix(in srgb, var(--light) 45%, transparent) 9px 10px) 0 45% / 100% 50px no-repeat, linear-gradient(140deg, color-mix(in srgb, var(--light) 16%, #17171a), #17171a); }
+	li button { display: block; width: 100%; text-align: left; cursor: pointer; border-radius: 0.75rem; }
+	.picture { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 0.75rem; background: #17171a; box-shadow: 0 0 0 1px #ffffff1c, 0 1rem 4rem -1rem color-mix(in srgb, var(--light) 25%, transparent); transition: box-shadow 0.4s; }
+	img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+	.picture img { filter: brightness(0.8); transition: filter 0.4s, transform 0.6s ease-out; }
+	.picture svg { position: absolute; left: 0.9rem; bottom: 0.9rem; width: 2.75rem; padding: 0.7rem; border-radius: 50%; background: rgb(11 11 13 / 0.72); box-shadow: inset 0 0 0 1px #ffffff40; fill: #fff; transition: background 0.3s, transform 0.3s; }
+	button:hover .picture, button:focus-visible .picture { box-shadow: 0 0 0 1px color-mix(in srgb, var(--light) 60%, transparent), 0 1rem 5rem -0.5rem color-mix(in srgb, var(--light) 50%, transparent); }
+	button:hover img { filter: none; }
+	button:hover svg { background: color-mix(in srgb, var(--light) 45%, #0b0b0d); transform: scale(1.08); }
+	.text { display: block; padding: 0.9rem 0.15rem 0; line-height: 1.45; }
+	strong { display: block; font-size: 1.2rem; font-weight: 400; }
+	.persian { margin-left: 0.6rem; color: var(--dim); }
+	em { display: block; color: #cfcdca; }
+	small { display: block; margin-top: 0.15rem; font-size: 0.9rem; color: var(--dim); }
+
+	/* The newest recording takes the whole row, with its words beside it. */
+	.first { grid-column: 1 / -1; }
+	.first button { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); align-items: center; gap: clamp(1.5rem, 3.5vw, 3.5rem); }
+	.first .text { padding: 0; }
+	.first strong { font-size: clamp(2rem, 3.8vw, 3.2rem); font-weight: 200; line-height: 1.15; letter-spacing: -0.02em; }
+	.first .persian { display: block; margin: 0.35rem 0 0; font-size: 0.6em; text-align: left; letter-spacing: 0; }
+	.first em { margin-top: 0.75rem; font-size: 1.2rem; }
+	.first small { margin-top: 0.5rem; font-size: 1rem; }
+	.first svg { width: 4rem; padding: 1.05rem; left: 1.25rem; bottom: 1.25rem; }
+
+	.soon { margin-top: clamp(3.5rem, 7vw, 6rem); }
+	.soon a { display: flex; align-items: center; gap: 1rem; width: fit-content; margin-top: 1rem; }
+	.soon img { position: static; width: 4.5rem; height: 4.5rem; border-radius: 0.4rem; filter: brightness(0.8); }
+	.more { margin-top: clamp(3rem, 6vw, 5rem); }
+
+	@media (max-width: 1000px) { .watch { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+	@media (max-width: 800px) {
+		.first button { grid-template-columns: minmax(0, 1fr); gap: 0; }
+		.first .text { padding: 1rem 0.15rem 0; }
+	}
+	@media (max-width: 560px) { .watch { grid-template-columns: minmax(0, 1fr); } }
+	@media (prefers-reduced-motion: reduce) { .picture img, .picture svg { transition: none; } }
+</style>

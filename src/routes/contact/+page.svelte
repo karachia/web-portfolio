@@ -1,10 +1,9 @@
 <script lang="ts">
+  import StagePage from '$lib/components/StagePage.svelte';
   // Contact page content
   import { onMount } from 'svelte';
   import { pushState, replaceState } from '$app/navigation';
-  import Footer from '$lib/components/Footer.svelte';
   import MusicPieceDropdown from '$lib/components/MusicPieceDropdown.svelte';
-  import { fade } from 'svelte/transition';
   import { page } from '$app/stores';
   import { get } from 'svelte/store';
   import { loadMusic } from '$lib/homeData';
@@ -14,7 +13,6 @@
   let errorMsg = '';
   let messageType = '';
   let selectedPiece: any = null;
-  let mounted = false;
   
   // Form data for different message types
   let musicCommissionData = {
@@ -64,14 +62,11 @@
   $: if (allMusic.length > 0 && capturedPiece && !selectedPiece && 
          ((capturedType === 'scorePurchase' || messageType === 'scorePurchase') || 
           (capturedType === 'performanceNotice' || messageType === 'performanceNotice'))) {
-    console.log('Attempting to preselect piece:', capturedPiece);
     const foundPiece = allMusic.find(piece => piece.id === capturedPiece);
-    console.log('Found piece:', foundPiece);
     if (foundPiece) {
       // Add a small delay to ensure the dropdown component is ready
       setTimeout(() => {
         selectedPiece = foundPiece;
-        console.log('Set selectedPiece to:', selectedPiece);
       }, 100);
     }
   }
@@ -127,6 +122,8 @@
 
   // Function to handle message type selection
   function selectMessageType(type: string) {
+    submitted = false;
+    errorMsg = '';
     messageType = type;
     // The piece from the link is kept, so it fills in whichever form is chosen
     capturedType = null;
@@ -170,11 +167,6 @@
     }, 100);
   }
 
-  // Set mounted to true after a brief delay to trigger fade-in
-  setTimeout(() => {
-    mounted = true;
-  }, 100);
-
   // Load reCAPTCHA only when form is actually used
   function loadRecaptcha() {
     if (!document.querySelector('script[src*="recaptcha"]')) {
@@ -203,6 +195,12 @@
   async function handleSubmit(event: Event) {
     const form = event.target as HTMLFormElement;
     const formData = new FormData(form);
+
+    // The piece menu isn't a real form field, so the browser can't require it.
+    if ((messageType === 'performanceNotice' || messageType === 'scorePurchase') && !selectedPiece) {
+      errorMsg = 'Please choose a piece.';
+      return;
+    }
     
     // Get reCAPTCHA token
     //TODO: Uncomment this when before production
@@ -241,8 +239,6 @@
     // formDataObj.recaptchaToken = recaptchaToken;
     
     const jsonData = JSON.stringify(formDataObj);
-    console.log("Form Data:");
-    console.log(jsonData);
     
     try {
       sending = true;
@@ -268,7 +264,6 @@
         scorePurchaseData = { purchaseType: '' };
       } else {
         errorMsg = result.error || "There was an error with the submitted form. Please try again.";
-        console.log(result.status);
       }
       sending = false;
     } catch (error) {
@@ -277,290 +272,146 @@
       console.error(error);
     }
   }
+
+  // The colors are the stage lights used across the site.
+  const types: Record<string, { name: string; note: string; light: string }> = {
+    musicCommission: { name: 'Music commission', note: 'A new piece, or a collaboration', light: '#b592ff' },
+    artCommission: { name: 'Art commission', note: 'A drawing, a design, or a collaboration', light: '#ff8370' },
+    performanceNotice: { name: 'Performance notice', note: "You're performing my music. Tell me about it!", light: '#45d1b8' },
+    scorePurchase: { name: 'Score purchase', note: 'Scores and parts', light: '#f5b83d' },
+    general: { name: 'Anything else', note: 'Questions, ideas, or just hello', light: '#6fb4ff' }
+  };
+  $: type = types[messageType];
 </script>
 
 <svelte:head>
   <title>Contact - Sina Karachiani</title>
-  <meta name="description" content="Contact Sina Karachiani for collaborations, performances, or questions." />
-  <!-- <script src="https://www.google.com/recaptcha/api.js" async defer></script> -->
-  <style>
-    /* Ensure fax honeypot is always hidden */
-    input[name="fax"] {
-      display: none !important;
-      position: absolute !important;
-      left: -9999px !important;
-      opacity: 0 !important;
-      pointer-events: none !important;
-    }
-  </style>
+  <meta name="description" content="Contact Sina Karachiani for commissions, collaborations, performances, or questions." />
 </svelte:head>
 
-<div class="min-h-screen bg-gray-50 py-12 flex items-center justify-center">
-  {#if mounted}
-    <div class="max-w-2xl w-full bg-white/80 rounded-3xl shadow-xl p-10 text-center border border-gray-100 relative z-[2]" in:fade={{ duration: 1200 }}>
-      <h1 class="text-4xl md:text-5xl font-bold text-gray-900 mb-4">Contact</h1>
-      <p class="text-lg text-gray-700 mb-6">
-        {#if hasNavigatedToForm}
-        Submit the following form and I will contact you within 48 hours
+<StagePage beams={[type?.light ?? '#6fb4ff', '#b592ff']} accent={['#cbabff', '#7089f7']}>
+  <div class="drawing" aria-hidden="true"><img src="/assets/home/girl-and-dog.webp" alt="" width="1100" height="1467" /></div>
+  <div class="side" class:writing={type}>
+    <h1>Say hello</h1>
+    {#if submitted && !messageType}
+      <div role="status">
+        <p class="lead">Thank you for your message! I'll get back to you soon.</p>
+        <p class="after"><button type="button" class="quiet" on:click={() => (submitted = false)}>Send another message</button></p>
+      </div>
+    {:else if !type}
+      <p class="lead">Want to collaborate or get in touch? What would you like to write about?</p>
+      {#if linkedName}<p class="about">About <i>{linkedPiece.title}</i>{linkedPiece.for ? ` for ${linkedPiece.for}` : ''}</p>{/if}
+      <ul>
+        {#each Object.entries(types) as [key, t]}
+          <li><button type="button" style={`--light:${t.light}`} on:click={() => selectMessageType(key)}><strong>{t.name}</strong><span>{t.note}</span></button></li>
+        {/each}
+      </ul>
+    {:else}
+      <p class="lead">Fill this in and I'll get back to you within 48 hours{messageType === 'scorePurchase' ? ' to complete the order' : ''}.</p>
+      <form autocomplete="off" on:submit|preventDefault={handleSubmit}>
+        <div class="kind"><h2>{type.name}</h2><button type="button" class="quiet" on:click={clearMessageType}>Change</button></div>
         {#if messageType === 'scorePurchase'}
-          to complete the order
+          <p class="hint wide">Scores and parts are digital only (PDF). Printing and shipping aren't available, and not every piece has a score and parts ready.</p>
         {/if}
-        .
-        {:else}
-        Want to collaborate or get in touch? Shoot me a message below.
+
+        <label>First name *<input name="firstName" type="text" required /></label>
+        <label>Last name *<input name="lastName" type="text" required /></label>
+        <label>Email *<input name="email" type="email" required /></label>
+        <label>Phone (optional)<input name="phone" type="tel" placeholder="+1 (555) 123-4567" /></label>
+        <label class="wide">Subject *<input name="subject" type="text" required value={messageType === 'general' && linkedName ? `About ${linkedName}` : ''} /></label>
+
+        {#if messageType === 'musicCommission'}
+          <label>Duration in minutes *<input type="number" min="0" step="any" bind:value={musicCommissionData.duration} required /></label>
+          <label>Estimated performance date *<input type="text" bind:value={musicCommissionData.estimatedDate} required /></label>
+          <label>Instrumentation *<input type="text" bind:value={musicCommissionData.instrumentation} required /></label>
+          <label>Performer *<input type="text" bind:value={musicCommissionData.performer} required /></label>
+          <label class="wide">Venue and location (optional)<input type="text" bind:value={musicCommissionData.performanceLocation} /></label>
+        {:else if messageType === 'artCommission'}
+          <label>Date needed *<input type="text" bind:value={artCommissionData.dateNeeded} required /></label>
+          <label>Size *<input type="text" bind:value={artCommissionData.size} required /></label>
+          <label class="wide">Delivery *<select bind:value={artCommissionData.delivery} required>
+            <option value="">Select delivery type…</option>
+            <option value="digital">Digital</option>
+            <option value="physical">Physical</option>
+            <option value="both">Both digital and physical</option>
+          </select></label>
+        {:else if messageType === 'performanceNotice'}
+          <div class="wide picker" role="group" aria-label="Piece"><span>Piece *</span><MusicPieceDropdown bind:selectedPiece placeholder="Select a piece…" on:pieceCleared={() => (capturedPiece = null)} /></div>
+          <label>Date *<input type="date" bind:value={performanceNoticeData.date} required /></label>
+          <label>Performer *<input type="text" bind:value={performanceNoticeData.performer} required /></label>
+          <label class="wide">Venue and location *<input type="text" bind:value={performanceNoticeData.location} required /></label>
+        {:else if messageType === 'scorePurchase'}
+          <div class="wide picker" role="group" aria-label="Piece"><span>Piece *</span><MusicPieceDropdown bind:selectedPiece placeholder="Select a piece…" on:pieceCleared={() => (capturedPiece = null)} /></div>
+          <label class="wide">What do you need? *<select bind:value={scorePurchaseData.purchaseType} required>
+            <option value="">Select purchase type…</option>
+            <option value="score">Score only</option>
+            <option value="parts">Parts only (if applicable)</option>
+            <option value="both">Score and parts (if applicable)</option>
+          </select></label>
         {/if}
-      </p>
-      {#if errorMsg}
-        <div class="p-6 bg-red-100 text-red-800 rounded-xl text-center mb-6">
-          {errorMsg}
-        </div>
-      {/if}
-      {#if submitted && !errorMsg}
-        <div class="p-6 bg-green-100 text-green-800 rounded-xl text-center mb-6">
-          Thank you for your message! I will get back to you soon.
-        </div>
-      {/if}
-      
-      {#if !messageType}
-        <!-- Message Type Selection -->
-        <div class="space-y-6">
-          <h2 class="text-2xl font-semibold text-gray-800">What type of message would you like to send?</h2>
-          {#if linkedName}
-            <p class="text-gray-600">About <i>{linkedPiece.title}</i>{linkedPiece.for ? ` for ${linkedPiece.for}` : ''}</p>
-          {/if}
-          <div class="grid gap-4">
-            <button
-              type="button"
-              class="group p-4 text-left border border-gray-300 rounded-lg bg-gradient-to-r from-blue-50 to-blue-100 hover:from-blue-100 hover:to-blue-200 hover:border-blue-300 hover:shadow-lg hover:shadow-blue-200 hover:-translate-y-1 transition-all duration-300 ease-out transform"
-              on:click={() => selectMessageType('musicCommission')}
-            >
-              <h3 class="font-semibold text-lg">Music Commission & Collaboration</h3>
-              <p class="text-gray-600">Request a new musical composition or collaboration</p>
-            </button>
-            <button
-              type="button"
-              class="group p-4 text-left border border-gray-300 rounded-lg bg-gradient-to-r from-green-50 to-green-100 hover:from-green-100 hover:to-green-200 hover:border-green-300 hover:shadow-lg hover:shadow-green-200 hover:-translate-y-1 transition-all duration-300 ease-out transform"
-              on:click={() => selectMessageType('artCommission')}
-            >
-              <h3 class="font-semibold text-lg">Art Commission, Design, & Collaboration</h3>
-              <p class="text-gray-600">Request visual artwork or design</p>
-            </button>
-            <button
-              type="button"
-              class="group p-4 text-left border border-gray-300 rounded-lg bg-gradient-to-r from-purple-50 to-purple-100 hover:from-purple-100 hover:to-purple-200 hover:border-purple-300 hover:shadow-lg hover:shadow-purple-200 hover:-translate-y-1 transition-all duration-300 ease-out transform"
-              on:click={() => selectMessageType('performanceNotice')}
-            >
-              <h3 class="font-semibold text-lg">Performance Notice</h3>
-              <p class="text-gray-600">Notify about a performance of my music</p>
-            </button>
-            <button
-              type="button"
-              class="group p-4 text-left border border-gray-300 rounded-lg bg-gradient-to-r from-orange-50 to-orange-100 hover:from-orange-100 hover:to-orange-200 hover:border-orange-300 hover:shadow-lg hover:shadow-orange-200 hover:-translate-y-1 transition-all duration-300 ease-out transform"
-              on:click={() => selectMessageType('scorePurchase')}
-            >
-              <h3 class="font-semibold text-lg">Score Purchase</h3>
-              <p class="text-gray-600">Purchase sheet music or parts</p>
-            </button>
-            <button
-              type="button"
-              class="group p-4 text-left border border-gray-300 rounded-lg bg-gradient-to-r from-gray-50 to-gray-100 hover:from-gray-100 hover:to-gray-200 hover:border-gray-300 hover:shadow-lg hover:shadow-gray-200 hover:-translate-y-1 transition-all duration-300 ease-out transform"
-              on:click={() => selectMessageType('general')}
-            >
-              <h3 class="font-semibold text-lg">General</h3>
-              <p class="text-gray-600">Other inquiries or messages</p>
-            </button>
-          </div>
-        </div>
-      {:else}
-        <!-- Contact Form -->
-        <form class="gform space-y-6 text-left" autocomplete="off" on:submit|preventDefault={handleSubmit}>
-          <!-- Message Type Display -->
-          <div class="flex items-center justify-between p-3 bg-gray-100 rounded-lg">
-            <span class="font-medium">Message Type: {messageType.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase())}</span>
-            <button
-              type="button"
-              class="text-gray-600 hover:text-gray-800"
-              on:click={clearMessageType} 
-            >
-              Change
-            </button>
-          </div>
-          
-          {#if messageType === 'scorePurchase'}
-            <div class="p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
-              <p class="text-yellow-800 text-sm">
-                Note: Not all pieces may have a score & parts readily available.
-              </p>
-            </div>
 
-            <!-- <div class="p-3 "> -->
-              <p class="text-zinc-700 text-sm font-bold">
-                Scores & parts are only available in digital (PDF)format.<br/>Print and shipping is not available.
-              </p>
-            <!-- </div> -->
-          {/if}
+        <label class="wide">Message *<textarea name="message" rows="6" required placeholder={messageType === 'musicCommission' || messageType === 'artCommission' ? 'Include any other details and requirements' : ''}></textarea></label>
 
-          
-          <!-- Common Fields -->
-          <div class="flex gap-4">
-            <div class="flex-1">
-              <label for="firstName" class="block text-gray-700 font-medium mb-1">First Name *</label>
-              <input id="firstName" name="firstName" type="text" required class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-purple-400" />
-            </div>
-            <div class="flex-1">
-              <label for="lastName" class="block text-gray-700 font-medium mb-1">Last Name *</label>
-              <input id="lastName" name="lastName" type="text" required class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-purple-400" />
-            </div>
-          </div>
-          <div class="flex gap-4">
-            <div class="flex-1">
-              <label for="email" class="block text-gray-700 font-medium mb-1">Email *</label>
-              <input type="email" id="email" name="email" required class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-purple-400">
-            </div>
-            <div class="flex-1">
-              <label for="phone" class="block text-gray-700 font-medium mb-1">Phone (Optional)</label>
-              <input type="tel" id="phone" name="phone" class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-purple-400" placeholder="+1 (555) 123-4567">
-            </div>
-          </div>
-          <div>
-            <label for="subject" class="block text-gray-700 font-medium mb-1">Subject *</label>
-            <input id="subject" name="subject" type="text" required value={messageType === 'general' && linkedName ? `About ${linkedName}` : ''} class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-purple-400" />
-          </div>
-          
-          <!-- Conditional Fields -->
-          {#if messageType === 'musicCommission'}
-            <div class="space-y-4 p-4 bg-blue-50 rounded-lg">
-              <h3 class="font-semibold text-blue-900">Music Commission Details</h3>
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label class="block text-gray-700 font-medium mb-1">Duration (minutes) *</label>
-                  <input type="number" bind:value={musicCommissionData.duration} required class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-purple-400" />
-                </div>
-                <div>
-                  <label class="block text-gray-700 font-medium mb-1">Estimated Performance Date *</label>
-                  <input type="text" bind:value={musicCommissionData.estimatedDate} required class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-purple-400" />
-                </div>
-                <div>
-                  <label class="block text-gray-700 font-medium mb-1">Instrumentation *</label>
-                  <input type="text" bind:value={musicCommissionData.instrumentation} required class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-purple-400" />
-                </div>
-                <div>
-                  <label class="block text-gray-700 font-medium mb-1">Performer *</label>
-                  <input type="text" bind:value={musicCommissionData.performer} required class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-purple-400" />
-                </div>
-                <div class="md:col-span-2">
-                  <label class="block text-gray-700 font-medium mb-1">Performance Venue & Location (optional)</label>
-                  <input type="text" bind:value={musicCommissionData.performanceLocation} class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-purple-400" />
-                </div>
-              </div>
-            </div>
-          {/if}
-          
-          {#if messageType === 'artCommission'}
-            <div class="space-y-4 p-4 bg-green-50 rounded-lg">
-              <h3 class="font-semibold text-green-900">Art Commission Details</h3>
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label class="block text-gray-700 font-medium mb-1">Date Needed *</label>
-                  <input type="text" bind:value={artCommissionData.dateNeeded} required class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-purple-400" />
-                </div>
-                <div>
-                  <label class="block text-gray-700 font-medium mb-1">Size *</label>
-                  <input type="text" bind:value={artCommissionData.size} required class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-purple-400" />
-                </div>
-                <div class="md:col-span-2">
-                  <label class="block text-gray-700 font-medium mb-1">Delivery *</label>
-                  <select bind:value={artCommissionData.delivery} required class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-purple-400">
-                    <option value="">Select delivery type...</option>
-                    <option value="digital">Digital</option>
-                    <option value="physical">Physical</option>
-                    <option value="both">Both Digital and Physical</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-          {/if}
-          
-          {#if messageType === 'performanceNotice'}
-            <div class="space-y-4 p-4 bg-purple-50 rounded-lg">
-              <h3 class="font-semibold text-purple-900">Performance Notice Details</h3>
-              <div>
-                <label class="block text-gray-700 font-medium mb-1">Piece *</label>
-                <MusicPieceDropdown bind:selectedPiece placeholder="Select a piece..." on:pieceCleared={() => capturedPiece = null} />
-              </div>
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label class="block text-gray-700 font-medium mb-1">Date *</label>
-                  <input type="date" bind:value={performanceNoticeData.date} required class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-purple-400" />
-                </div>
-                <div>
-                  <label class="block text-gray-700 font-medium mb-1">Performer *</label>
-                  <input type="text" bind:value={performanceNoticeData.performer} required class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-purple-400" />
-                </div>
-                <div class="md:col-span-2">
-                  <label class="block text-gray-700 font-medium mb-1">Venue & Location *</label>
-                  <input type="text" bind:value={performanceNoticeData.location} required class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-purple-400" />
-                </div>
-              </div>
-            </div>
-          {/if}
-          
-          {#if messageType === 'scorePurchase'}
-            <div class="space-y-4 p-4 bg-orange-50 rounded-lg">
-              <h3 class="font-semibold text-orange-900">Score Purchase Details</h3>
-              <div>
-                <label class="block text-gray-700 font-medium mb-1">Piece *</label>
-                <MusicPieceDropdown bind:selectedPiece placeholder="Select a piece..." on:pieceCleared={() => capturedPiece = null} />
-              </div>
-              <div>
-                <label class="block text-gray-700 font-medium mb-1">Purchase Type *</label>
-                <select bind:value={scorePurchaseData.purchaseType} required class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-purple-400">
-                  <option value="">Select purchase type...</option>
-                  <option value="score">Score Only</option>
-                  <option value="parts">Parts Only (If Applicable)</option>
-                  <option value="both">Score & Parts (If Applicable)</option>
-                </select>
-              </div>
-            </div>
-          {/if}
-          
-          <div>
-            <label for="message" class="block text-gray-700 font-medium mb-1">
-              Message *
-              {#if messageType === 'musicCommission' || messageType === 'artCommission'}
-                <br/><span class="text-xs">Include any additional details and requirements.</span>
-              {/if}
-            </label>
-            <textarea id="message" name="message" rows="5" required class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-purple-400"></textarea>
-          </div>
-          
-          <!-- field to catch to find naughty guys -->
-          <div style="position: absolute; left: -9999px;">
-            <input type="text" name="website" tabindex="-1" autocomplete="off" />
-          </div>
-          <!-- Second field to find naughty guys hidden with Skript of Gava -->
-          <div>
-            <input type="text" name="fax" tabindex="-1" autocomplete="off" />
-          </div>
-          <!-- reCAPTCHA -->
-          <!-- <div class="flex justify-center">
-            <div class="g-recaptcha" data-sitekey="6Ld9WnArAAAAAAaqcmJefDW76nhXRrok9rUOnlSZ" data-action="contact"></div>
-          </div> -->
-          <button type="submit" disabled={sending} class="w-full bg-gray-900 text-white font-semibold rounded-lg py-3 mt-2 shadow hover:bg-gray-700 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-gray-900">
-            {#if sending}
-              Submitting...
-            {:else}
-              Send Message
-            {/if}
-          </button>
-        </form>
-      {/if}
-    </div>
-  {:else}
-    <!-- Placeholder to maintain layout -->
-    <div class="max-w-2xl w-full p-10 text-center relative z-[2]">
-      <div class="h-96"></div>
-    </div>
-  {/if}
-</div>
-<Footer /> 
+        <!-- Two traps for spam robots. People never see them, and the Google script rejects messages that fill them in. -->
+        <div class="trap" aria-hidden="true">
+          <input type="text" name="website" tabindex="-1" autocomplete="off" />
+          <input type="text" name="fax" tabindex="-1" autocomplete="off" />
+        </div>
+        {#if errorMsg}<p class="error wide" role="alert">{errorMsg}</p>{/if}
+        <button type="submit" class="pill wide" disabled={sending}>{sending ? 'Sending…' : 'Send message'}</button>
+      </form>
+    {/if}
+  </div>
+</StagePage>
+
+<style>
+  /* The drawing stands in the dark on the left, and the words come forward on the right. */
+  .drawing { position: absolute; top: 0; left: 0; bottom: 0; width: 46%; pointer-events: none; }
+  .drawing img { position: sticky; top: 0; width: 100%; height: 100svh; object-fit: cover; object-position: 50% 100%; opacity: 0.85; --m: linear-gradient(to right, #000 55%, transparent), linear-gradient(transparent, #000 25%, #000 80%, transparent); -webkit-mask-image: var(--m); mask-image: var(--m); -webkit-mask-composite: source-in; mask-composite: intersect; mix-blend-mode: lighten; }
+  .side { width: min(100%, 38rem); margin-left: auto; }
+  .lead { margin-top: 1rem; font-size: 1.15rem; line-height: 1.6; color: #dddbd8; }
+  .about { margin-top: 0.75rem; color: var(--dim); }
+  .after { margin-top: 1.5rem; }
+
+  ul { display: grid; gap: 0.75rem; margin-top: 2rem; }
+  li button { width: 100%; padding: 1.05rem 1.3rem; border-radius: 0.9rem; background: linear-gradient(100deg, color-mix(in srgb, var(--light) 20%, #141317), #141317 75%); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--light) 35%, #ffffff14); text-align: left; cursor: pointer; transition: box-shadow 0.25s, transform 0.25s ease-out; }
+  li button:hover { box-shadow: inset 0 0 0 1.5px var(--light), 0 0.75rem 3rem -1rem color-mix(in srgb, var(--light) 60%, transparent); transform: translateY(-2px); }
+  li strong { display: block; font-size: 1.2rem; font-weight: 500; }
+  li span { color: #cfcdca; }
+
+  form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem 1rem; margin-top: 1.75rem; }
+  .wide, .kind { grid-column: 1 / -1; }
+  .kind { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--line); }
+  .hint { color: #cfcdca; line-height: 1.6; }
+  label, .picker > span { display: block; font-size: 0.95rem; color: #cfcdca; }
+  input, select, textarea, .picker :global(button.w-full), .picker :global(input) { display: block; width: 100%; min-height: 2.9rem; margin-top: 0.4rem; padding: 0.6rem 0.95rem; border: 1px solid #ffffff38; border-radius: 0.65rem; background-color: rgb(20 20 24 / 0.82); color: #f4f3f1; font-size: 1rem; font-weight: 400; color-scheme: dark; box-shadow: none; transition: border-color 0.2s; }
+  input::placeholder, textarea::placeholder { color: #8f8d93; }
+  textarea { resize: vertical; }
+  input:hover, select:hover, textarea:hover { border-color: #ffffff80; }
+  input:focus, select:focus, textarea:focus { border-color: var(--light); outline: none; box-shadow: 0 0 0 1px var(--light); }
+  option { background: #1a1a1d; }
+
+  /* The piece menu was made for the light design. */
+  .picker :global(button.w-full) { padding-right: 2.75rem; }
+  .picker :global(button.right-2) { color: #cfcdca; }
+  .picker :global(.max-h-60) { background: #17171a; border-color: #ffffff38; border-radius: 0.65rem; color: #f4f3f1; }
+  .picker :global(.max-h-60 button), .picker :global(.max-h-60 input) { margin: 0; border: 0; border-radius: 0; background: none; }
+  .picker :global(.max-h-60 input) { position: sticky; top: 0; background: #202024; }
+  .picker :global(.max-h-60 button:hover), .picker :global(.max-h-60 button:focus) { background: #ffffff1a; outline: none; }
+  .picker :global(.text-gray-600), .picker :global(.text-gray-500) { color: #a5a3a8; }
+
+  .trap { position: absolute; left: -9999px; }
+  .error { padding: 0.8rem 1rem; border-radius: 0.65rem; background: #ff837024; box-shadow: inset 0 0 0 1px #ff837080; }
+  form .pill { min-height: 3.1rem; }
+  .pill:disabled { opacity: 0.6; cursor: default; }
+
+  @media (max-width: 1000px) {
+    .drawing { bottom: auto; width: 100%; height: min(133vw, 46rem); }
+    .drawing img { position: static; height: 100%; object-position: 50% 100%; --m: linear-gradient(transparent, #000 20%, #000 58%, transparent 84%), linear-gradient(#000, #000); }
+    .side { margin: 0 auto; padding-top: min(92vw, 33rem); }
+    /* With a form to fill in, the drawing makes way. */
+    .writing { padding-top: 0; }
+    .drawing:has(+ .writing) { opacity: 0.35; }
+  }
+  @media (max-width: 520px) { form { grid-template-columns: minmax(0, 1fr); } }
+</style>

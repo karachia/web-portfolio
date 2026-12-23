@@ -1,12 +1,14 @@
-<!-- PREVIEW ONLY: switches a piece's page between the new and previous design. -->
+<!-- PREVIEW ONLY: switches a page between the new and previous design. -->
 <script lang="ts">
 	import { page } from '$app/stores';
-	$: old = $page.url.pathname.endsWith('/classic');
+	$: path = $page.url.pathname.replace(/\/$/, '');
+	$: old = path.endsWith('/classic');
+	$: current = path.replace(/\/classic$/, '');
 </script>
 
 <nav aria-label="Design preview">
-	<a href={`/music/${$page.params.id}`} aria-current={!old}>New design</a>
-	<a href={`/music/${$page.params.id}/classic`} aria-current={old}>Old design</a>
+	<a href={current} aria-current={!old}>New design</a>
+	<a href={`${current}/classic`} aria-current={old}>Old design</a>
 </nav>
 
 <style>

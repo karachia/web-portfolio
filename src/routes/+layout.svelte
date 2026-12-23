@@ -5,7 +5,7 @@
 	import { page } from '$app/stores';
 	
 	// Pages already in the dark design; the rest keep the old menu until they're moved over.
-	const dark = /^\/(music(\/[^/]+)?)?$/;
+	const dark = /^\/(about|media|art|contact|explore|music(\/[^/]+)?)?$/;
 	$: path = $page.url.pathname.replace(/(.)\/$/, '$1');
 
 	// Create canonical URL based on current page

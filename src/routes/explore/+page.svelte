@@ -1,149 +1,112 @@
+<!-- A short list of links, for social media profiles. -->
 <script lang="ts">
-  import { onMount } from 'svelte';
-  import ExploreLink from '$lib/components/ExploreLink.svelte';
-  import MusicStreamingLinks from '$lib/components/MusicStreamingLinks.svelte';
-  import Footer from '$lib/components/Footer.svelte';
-  import github from 'svelte-awesome/icons/github';
-  import youtube from 'svelte-awesome/icons/youtube';
-  import instagram from 'svelte-awesome/icons/instagram';
-  import soundcloud from 'svelte-awesome/icons/soundcloud';
-  import linkedin from 'svelte-awesome/icons/linkedin';
-  import facebook from 'svelte-awesome/icons/facebook';
-  import music from 'svelte-awesome/icons/music';
-  import playCircleO from 'svelte-awesome/icons/playCircleO';
-  import Icon from 'svelte-awesome';
+	import { onMount } from 'svelte';
+	import Icon from 'svelte-awesome';
+	import facebook from 'svelte-awesome/icons/facebook';
+	import instagram from 'svelte-awesome/icons/instagram';
+	import linkedin from 'svelte-awesome/icons/linkedin';
+	import soundcloud from 'svelte-awesome/icons/soundcloud';
+	import youtube from 'svelte-awesome/icons/youtube';
+	import Chevron from '$lib/components/Chevron.svelte';
+	import StageDialog from '$lib/components/StageDialog.svelte';
+	import StagePage from '$lib/components/StagePage.svelte';
+	import { loadMusic } from '$lib/homeData';
 
-  let musicData: any[] = [];
-  let whirlingOnward: any = null;
-  let carolyn: any = null;
-  let orison: any = null;
+	const social = [
+		{ name: 'YouTube', icon: youtube, href: 'https://www.youtube.com/@SinaKarachianiMusic/' },
+		{ name: 'Instagram', icon: instagram, href: 'https://instagram.com/sina.karachiani.music' },
+		{ name: 'LinkedIn', icon: linkedin, href: 'https://www.linkedin.com/in/sina-karachiani-5b9b8593/' },
+		{ name: 'Facebook', icon: facebook, href: 'https://www.facebook.com/sina.karachiani/' },
+		{ name: 'SoundCloud', icon: soundcloud, href: 'https://soundcloud.com/sinakarachiani' }
+	];
+	/** "stream" opens the piece's streaming services; "href" is a link. */
+	const links: { title: string; note: string; image: string; href?: string; stream?: string }[] = [
+		{ title: 'Saharnaz', note: 'Watch the performance', image: '/assets/music/saharnaz_small.png', href: 'https://youtu.be/rPqLWNCM4f8' },
+		{ title: 'Whirling, Onward…', note: 'Watch the dance film', image: '/assets/home/whirling.webp', href: 'https://youtu.be/zbDhZ-TRa4A' },
+		{ title: 'Orison', note: 'Watch the score video', image: '/assets/music/orison_small.png', href: 'https://www.youtube.com/watch?v=OSNETvVimig' },
+		{ title: 'Stranger of Kin', note: 'Hear it played by the Memphis Symphony Orchestra', image: '/assets/music/stranger_of_kin_small.png', href: '/music/StrangerOfKinForOrchestra' },
+		{ title: 'Whirling, Onward…', note: 'Stream the orchestra album', image: '/assets/music/whirlingonward_small.png', stream: 'whirlingOnward' },
+		{ title: 'Carolyn', note: 'Stream the piano piece', image: '/assets/music/carolyn_small.png', stream: 'carolyn' }
+	];
+	const services = { spotify: ['Spotify', 'spotify'], appleMusic: ['Apple Music', 'apple-music'], youtubeMusic: ['YouTube Music', 'youtube-music'], amazonMusic: ['Amazon Music', 'amazon-music'], soundcloud: ['SoundCloud', 'soundcloud'] };
 
-  onMount(async () => {
-    const res = await fetch('/data/music.json');
-    musicData = await res.json();
-    whirlingOnward = musicData.find(
-      (item) => item.id === 'whirlingOnward'
-    );
-
-    carolyn = musicData.find(
-      (item) => item.id === 'carolyn' || item.title?.toLowerCase().includes('carolyn')
-    );
-
-    orison = musicData.find(
-      (item) => item.id === 'orisonForStringQuartet' || item.title?.toLowerCase().includes('orison')
-    );
-  });
-
-  // Example modal content
-  const whirlingOnwardRecordings = {
-    preview: "https://open.spotify.com/embed/album/5kzwUV5Y6SU1jthWJ2Pdkq?utm",
-    previewWidth: "100%",
-    previewHeight: 380,
-    theme: 0,
-    appleMusic: "https://music.apple.com/us/album/whirling-onward-single/1565630022",
-    spotify: "https://open.spotify.com/album/5kzwUV5Y6SU1jthWJ2Pdkq?si=piS_UfE0QaC0enFA6Qt_GA",
-    youtubeMusic: "https://youtube.com/playlist?list=OLAK5uy_kWq544bu_-l0TjLE3dDSs7m3tu8KfwMcg&si=87Za6iQwDYq-W73L",
-    amazonMusic: "https://amazon.com/music/player/albums/B093ZLG8ZD?marketplaceId=ATVPDKIKX0DER&musicTerritory=US&ref=dm_sh_5FVmKNH5FaSQOFCOoIbNulZNl",
-    soundcloud: "https://soundcloud.com/sinakarachiani/sets/whirling-onward?si=f6c2383b255942a7ae2eecd613bd8740&utm_source=clipboard&utm_medium=text&utm_campaign=social_sharing"
-  };
+	let music: any[] = [];
+	onMount(async () => (music = await loadMusic().catch(() => [])));
+	let streaming: (typeof links)[number] | null = null;
+	$: recordings = music.find((p) => p.id === streaming?.stream)?.recordings ?? {};
 </script>
 
 <svelte:head>
-  <title>Explore - Sina Karachiani</title>
-  <meta name="description" content="Explore and connect with Sina Karachiani on social media and more." />
+	<title>Explore - Sina Karachiani</title>
+	<meta name="description" content="Watch, stream, and follow the music of Sina Karachiani." />
 </svelte:head>
 
-<div class="min-h-screen flex flex-col">
-  <!-- Main Content -->
-  <div class="flex-1">
-    <!-- Hero Section -->
-    <div class="flex flex-col items-center justify-center mt-8 mb-10">
-      <img
-        src="/assets/SK_Brand.png"
-        alt="Sina Karachiani Logo"
-        class="w-15 h-auto rounded-full drop-shadow mb-3"
-      />
-      <h1 class="text-2xl font-bold text-gray-900 tracking-tight mb-1" style="font-family: 'Zen Kurenaido', spagans-serif;">
-        S I N A &nbsp; &nbsp; K A R A C H I A N I
-      </h1>
-      <h2 class="text-base font-light text-gray-600 mb-3 text-center">
-        Composer • Artist • Pianist • Engineer
-      </h2>
-      <div class="flex space-x-5 mb-0">
-        <a href="https://www.youtube.com/@SinaKarachianiMusic/" target="_blank" class="text-gray-500 hover:text-gray-900 transition-colors">
-          <Icon data={youtube} scale={1.3} />
-        </a>
-        <a href="https://instagram.com/sina.karachiani.music" target="_blank" class="text-gray-500 hover:text-gray-900 transition-colors">
-          <Icon data={instagram} scale={1.3} />
-        </a>
-        <!-- <a href="https://github.com/karachia" target="_blank" class="text-gray-500 hover:text-gray-900 transition-colors">
-          <Icon data={github} scale={1.3} />
-        </a> -->
-        <a href="https://www.linkedin.com/in/sina-karachiani-5b9b8593/" target="_blank" class="text-gray-500 hover:text-gray-900 transition-colors">
-          <Icon data={linkedin} scale={1.3} />
-        </a>
-        <a href="https://www.facebook.com/sina.karachiani/" target="_blank" class="text-gray-500 hover:text-gray-900 transition-colors">
-          <Icon data={facebook} scale={1.3} />
-        </a>
-        <a href="https://soundcloud.com/sinakarachiani" target="_blank" class="text-gray-500 hover:text-gray-900 transition-colors">
-          <Icon data={soundcloud} scale={1.5} />
-        </a>
-      </div>
-    </div>
+<StagePage beams={['#b592ff', '#45d1b8']}>
+	<div class="column">
+		<header>
+			<img src="/assets/home/logo.webp" alt="" width="290" height="600" />
+			<h1>Sina Karachiani</h1>
+			<p>Composer • Artist • Pianist • Engineer</p>
+			<ul class="social">
+				{#each social as s}<li><a href={s.href} target="_blank" rel="noopener" aria-label={s.name}><Icon data={s.icon} scale={s.name === 'SoundCloud' ? 1.45 : 1.2} /></a></li>{/each}
+			</ul>
+		</header>
+		<ul class="links">
+			{#each links as l}
+				<li>
+					{#if l.href}
+						<a href={l.href} target={l.href.startsWith('http') ? '_blank' : undefined} rel="noopener"><img src={l.image} alt="" /><span><strong>{l.title}</strong>{l.note}</span><Chevron /></a>
+					{:else}
+						<button type="button" aria-haspopup="dialog" on:click={() => (streaming = l)}><img src={l.image} alt="" /><span><strong>{l.title}</strong>{l.note}</span><Chevron /></button>
+					{/if}
+				</li>
+			{/each}
+		</ul>
+		<p class="ways"><a class="pill" href="/">Visit my website</a><a class="quiet" href="/contact">Contact me</a></p>
+	</div>
+</StagePage>
 
-    <div class="w-full max-w-lg space-y-4 relative z-[2] mt-0 mx-auto px-4 mb-36">
-      <ExploreLink
-        title='Saharnaz (سحرناز) recording on YouTube'
-        href="https://youtu.be/rPqLWNCM4f8?list=RDrPqLWNCM4f8"
-        image="/assets/music/saharnaz_small.png"
-      />
+{#if streaming}
+	<StageDialog width="26rem" light="#b592ff" label={`Stream ${streaming.title}`} on:close={() => (streaming = null)}>
+		<div class="stream">
+			<h2>{streaming.title}</h2>
+			<p>Stream it on</p>
+			<ul>
+				{#each Object.entries(services).filter(([key]) => recordings[key]) as [key, [name, icon]]}
+					<li><a href={recordings[key]} target="_blank" rel="noopener"><img src={`/assets/mono/${icon}.svg`} alt="" />{name}<Chevron /></a></li>
+				{:else}
+					<li>The links couldn't load. <a class="plain" href={`/music/${streaming.stream}`}>Open the piece instead</a></li>
+				{/each}
+			</ul>
+		</div>
+	</StageDialog>
+{/if}
 
-      <ExploreLink
-        title='Dance Film for "Whirling Onward..."'
-        href="https://youtu.be/zbDhZ-TRa4A?si=Sn_GGlWxl2Mrsm91"
-        image="/assets/music/whirlingdancefilm.png"
-      />
+<style>
+	.column { max-width: 32rem; margin: 0 auto; }
+	header { display: grid; justify-items: center; text-align: center; }
+	header img { width: auto; height: 6rem; filter: invert(1); }
+	header h1 { margin-top: 1rem; font-family: 'Zen Kurenaido', sans-serif; font-size: clamp(1.35rem, 6vw, 2rem); font-weight: 400; letter-spacing: 0.14em; text-transform: uppercase; }
+	header p { margin-top: 0.4rem; color: #cfcdca; }
+	.social { display: flex; margin-top: 0.5rem; }
+	.social a { display: grid; place-items: center; width: 2.9rem; height: 2.75rem; color: #cfcdca; transition: color 0.2s; }
+	.social a:hover { color: #fff; }
 
-      <ExploreLink
-        title='Score Video for "Orison" for String Quartet'
-        href="https://www.youtube.com/watch?v=OSNETvVimig"
-        image="/assets/music/orison_small.png"
-      />
+	.links { display: grid; gap: 0.75rem; margin-top: 1.75rem; }
+	.links a, .links button { display: flex; align-items: center; gap: 1rem; width: 100%; padding: 0.6rem 1.25rem 0.6rem 0.6rem; border-radius: 0.9rem; background: rgb(24 24 28 / 0.75); box-shadow: inset 0 0 0 1px #ffffff1f; text-align: left; cursor: pointer; transition: background 0.2s, box-shadow 0.2s; }
+	.links a:hover, .links button:hover { background: color-mix(in srgb, var(--light) 20%, #18181c); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--light) 50%, transparent); }
+	.links img { flex: none; width: 3.75rem; height: 3.75rem; object-fit: cover; border-radius: 0.5rem; }
+	.links span { flex: 1; min-width: 0; line-height: 1.4; color: #cfcdca; }
+	.links strong { display: block; font-size: 1.1rem; font-weight: 500; color: #f4f3f1; }
+	.ways { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.75rem 1.75rem; margin-top: 2rem; }
 
-      <ExploreLink
-        title='Stranger of Kin for Orchestra"'
-        href="https://sinakarachiani.com/music/StrangerOfKinForOrchestra"
-        image="/assets/mso.webp"
-      />
-
-      <ExploreLink
-        title='Stream "Whirling, Onward..." for Orchestra'
-        modalContent={MusicStreamingLinks}
-        modalProps={whirlingOnward ? { recordings: whirlingOnward.recordings, title: whirlingOnward.title } : { recordings: {}, title: 'Whirling, Onward...' }}
-        icon={music}
-        image="/assets/music/whirlingonward.png"
-      />
-
-      <ExploreLink
-        title='Stream "Carolyn" for Piano Solo'
-        modalContent={MusicStreamingLinks}
-        modalProps={carolyn ? { recordings: carolyn.recordings, title: carolyn.title } : { recordings: {}, title: 'Carolyn' }}
-        icon={music}
-        image="/assets/music/carolyn.png"
-      />
-
-      <ExploreLink
-      title="Website (SinaKarachiani.com)"
-      href="/"
-      image="/assets/web_icon_sq.png"
-    />
-      <ExploreLink
-        title="Contact Me!"
-        href="/contact"
-      />
-    </div>
-  </div>
-
-  <!-- Footer -->
-  <Footer />
-</div> 
+	.stream { padding: 1.25rem 1.25rem 1.5rem; }
+	.stream h2 { padding-right: 2.5rem; font-size: 1.6rem; font-weight: 300; letter-spacing: -0.02em; }
+	.stream p { color: #a5a3a8; }
+	.stream ul { margin-top: 0.75rem; }
+	.stream li a:not(.plain) { display: flex; align-items: center; gap: 0.9rem; min-height: 3.25rem; padding: 0 0.75rem; margin: 0 -0.75rem; border-radius: 0.6rem; outline: none; transition: background 0.2s; }
+	.stream li a:not(.plain) > :global(svg) { margin-left: auto; }
+	.stream li a:hover, .stream li a:focus-visible { background: #ffffff14; }
+	.stream img { width: 1.9rem; height: 1.9rem; }
+	.plain { text-decoration: underline; }
+</style>
