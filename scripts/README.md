@@ -78,10 +78,31 @@ An updated score, leaving out the same pages as last time. The script prints thi
 node scripts/perusal-pages.js ~/Documents/Carolyn.pdf carolyn --remove-pages 9,12,15,18
 ```
 
-## Afterwards
+## Adding a new score to the website
 
-1. Look through the images. The script prints where it saved them.
-2. Upload the whole `perusal-scores` folder to Cloudflare, not only the new piece. Each upload replaces the one before.
-3. In `static/data/music.json`, add the `perusalPages` line the script printed inside the piece's `score`.
+1. **Make the pages.** Run the script with the new PDF:
+   ```
+   node scripts/perusal-pages.js "path/to/Score.pdf" <piece id>
+   ```
+   They must end up in the same `perusal-scores` folder as the scores already online. The script prints where it saved them.
+2. **Look through the images.** Check the watermark, and any pages you left out.
+3. **Upload them.** In the [Cloudflare dashboard](https://dash.cloudflare.com), open **Workers & Pages** → **sk-perusal** → **New deployment**, and drag in the whole `perusal-scores` folder. Each upload replaces the one before, so a score missing from the folder disappears from the website.
+4. **Check that it's online.** Open this address with the piece's id in it. You should see the cover:
+   ```
+   https://sk-perusal.sinakarachiani.workers.dev/<piece id>/1.webp
+   ```
+5. **Turn on the flip book.** In `static/data/music.json`, find the piece and add the line the script printed at the top of its `score`, with your number of pages:
+   ```json
+   "score": {
+     "perusalPages": 24,
+     "scoreOptions": [ ... ]
+   }
+   ```
+   Keep the comma at the end of the line. Without `perusalPages`, "Preview" opens the piece's PDF link instead.
+6. **Try it.** Run `npm run dev`, open the piece's page and press **Preview**. Then publish the website as usual.
+
+**Updating a score that's already online:** follow the same steps, and change `perusalPages` only if the number of pages changed. To leave out the same pages as before, use `--remove-pages`.
+
+The Cloudflare address is set once for all scores, as `perusalHost` in `src/lib/catalog.ts`. It only needs changing if the Cloudflare project or account name changes.
 
 Never put PDFs or page images in this project: its repository is public.
