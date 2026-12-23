@@ -11,9 +11,7 @@
 		<link rel="dns-prefetch" href="//www.google.com">
 		<link rel="dns-prefetch" href="//script.google.com">
 
-		<link rel="icon" href="%sveltekit.assets%/assets/web_icon.png" />
-		<link rel="icon" type="image/png" sizes="32x32" href="%sveltekit.assets%/assets/web_icon.png" />
-		<link rel="icon" type="image/png" sizes="16x16" href="%sveltekit.assets%/assets/web_icon.png" />
+		<link rel="icon" type="image/png" href="%sveltekit.assets%/images/site/icon.png" />
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 		<!-- Preconnect to Google Fonts for faster loading -->
 		<link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,7 +26,7 @@
 		<meta property="og:site_name" content="Sina Karachiani" />
 		<meta property="og:title" content="Sina Karachiani" />
 		<meta property="og:description" content="Composer, artist, pianist, and engineer. Listen to my music, find scores, and get in touch." />
-		<meta property="og:image" content="https://sinakarachiani.com/assets/home/preview.jpg" />
+		<meta property="og:image" content="https://sinakarachiani.com/images/site/preview.jpg" />
 		<meta property="og:image:width" content="1200" />
 		<meta property="og:image:height" content="630" />
 		<meta property="og:image:alt" content="Sina Karachiani sitting at a piano" />
@@ -38,21 +36,8 @@
 	</head>
 
 	<body data-sveltekit-preload-data="hover" class="relative">
-		<div id="particles-js" style="position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none;"></div>
 		<div style="display: contents; position: relative; z-index: 1;" class="relative z-[1]">
 			%sveltekit.body%
 		</div>
-		<!-- Load particles.js from local assets (non-blocking) -->
-		<script src="%sveltekit.assets%/assets/particles.min.js" defer></script>
-		<script>
-			// Initialize particles after DOM is ready
-			document.addEventListener('DOMContentLoaded', function() {
-				if (typeof particlesJS !== 'undefined') {
-					particlesJS.load("particles-js", "%sveltekit.assets%/assets/particles.json", function () {
-						// console.log("callback - particles.js config loaded");
-					});
-				}
-			});
-		</script>
 	</body>	
 </html>

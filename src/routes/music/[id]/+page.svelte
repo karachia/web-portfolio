@@ -11,7 +11,8 @@
 	import ScoreDialog from '$lib/components/ScoreDialog.svelte';
 	import { accents, cost, duration, forces, lights, pageSources, perusalHost, scoreLink, streamingLinks, years, type Source } from '$lib/catalog';
 	import { dimBright } from '$lib/dimBright';
-	import { coverOf, loadMusic, splitTitle } from '$lib/homeData';
+	import { loadMusic, splitTitle } from '$lib/homeData';
+	import { coverOf, picture, pictures } from '$lib/images';
 
 
 	let music: any[] = [];
@@ -110,7 +111,7 @@
 		<meta property="og:title" content={`${piece.title} - Sina Karachiani`} />
 		<meta property="og:type" content="music.song" />
 		<meta property="og:url" content={`https://sinakarachiani.com/music/${piece.id}`} />
-		{#if piece.image}<meta property="og:image" content={`https://sinakarachiani.com${piece.image}`} />{/if}
+		{#if piece.image}<meta property="og:image" content={`https://sinakarachiani.com${coverOf(piece, 1200)}`} />{/if}
 	{:else}
 		<title>Music - Sina Karachiani</title>
 	{/if}
@@ -124,7 +125,7 @@
 			<a class="back" href="/music" on:click={back}><svg viewBox="0 0 8 12" aria-hidden="true"><path d="M6.5 1.5 2 6l4.5 4.5" /></svg>All music</a>
 
 			<header class:pictured={piece.image}>
-				{#if piece.image}<div class="cover" use:dimBright><img src={coverOf(piece)} alt={`Cover of ${title.latin}`} /><img class="echo" src={coverOf(piece)} alt="" /></div>{/if}
+				{#if piece.image}<div class="cover" use:dimBright><img src={coverOf(piece)} srcset={pictures('music', piece.image, [800, 1200])} sizes="(max-width: 900px) 100vw, 25rem" alt={`Cover of ${title.latin}`} /><img class="echo" src={coverOf(piece)} srcset={pictures('music', piece.image, [800, 1200])} sizes="(max-width: 900px) 100vw, 25rem" alt="" /></div>{/if}
 				<div class="intro">
 					<h1>{title.latin}{#if title.persian}<span class="persian" lang="fa" dir="rtl">{title.persian}</span>{/if}</h1>
 					{#if written}<p class="written">{written}</p>{/if}
@@ -166,7 +167,7 @@
 								{/if}
 							</div>
 						{/if}
-						{#if options.length > 1}<RecordingList {options} {current} {choose} cover={piece.thumb ?? (piece.image && coverOf(piece))} />{/if}
+						{#if options.length > 1}<RecordingList {options} {current} {choose} cover={coverOf(piece, 240)} />{/if}
 					</div>
 				</section>
 			{:else if piece.recordings?.comingSoon}
@@ -213,7 +214,7 @@
 				<section class="press">
 					{#if s.title}<h2>{s.title}</h2>{/if}
 					<div class="story">
-						{#if s.bannerImage}<img src={s.bannerImage} alt="" loading="lazy" />{/if}
+						{#if s.bannerImage}<img src={picture('articles', s.bannerImage, 600)} alt="" loading="lazy" />{/if}
 						<div>
 							{@html (s.description ?? '').replace(/&nbsp;?/g, ' ')}
 							{#if s.link}<a class="outlined" href={s.link} target="_blank" rel="noopener">{s.linkText || 'Read the article'}<Chevron /></a>{/if}

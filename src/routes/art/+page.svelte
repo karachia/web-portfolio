@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { picture } from '$lib/images';
 	import { onMount } from 'svelte';
 	import { replaceState } from '$app/navigation';
 	import StageDialog from '$lib/components/StageDialog.svelte';
@@ -9,10 +10,10 @@
 	let open = -1;
 	$: shown = art[open];
 
-	// A drawing added without running scripts/prepare-art.js still works, as a square.
+	// A drawing added without running "npm run images" still works, as a square.
 	const ratio = (a: any) => (a.width && a.height ? a.width / a.height : 1);
-	const small = (a: any) => a.small ?? a.thumbnail ?? a.image;
-	const large = (a: any) => a.web ?? a.image;
+	const small = (a: any) => picture('art', a.image, 800);
+	const large = (a: any) => picture('art', a.image, 2000);
 
 	onMount(async () => {
 		try {

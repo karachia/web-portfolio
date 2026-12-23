@@ -2,7 +2,7 @@
 	export type StringNote = {
 		title: string;
 		forces: string;
-		image: string;
+		image?: string;
 		href: string;
 		string: number;
 		x: number;

@@ -11,7 +11,8 @@
 	import StageDialog from '$lib/components/StageDialog.svelte';
 	import StagePage from '$lib/components/StagePage.svelte';
 	import { streamingLinks } from '$lib/catalog';
-	import { coverOf, loadMusic, splitTitle } from '$lib/homeData';
+	import { loadMusic, splitTitle } from '$lib/homeData';
+	import { picture, smallCoverOf } from '$lib/images';
 
 	const social = [
 		{ name: 'YouTube', icon: youtube, href: 'https://www.youtube.com/@SinaKarachianiMusic/' },
@@ -28,7 +29,7 @@
 			const [chosen, music] = await Promise.all([fetch('/data/explore.json').then((r) => r.json()), loadMusic()]);
 			links = chosen.flatMap((l: any) => {
 				const piece = music.find((p) => p.id === l.piece);
-				return piece ? [{ ...l, piece, title: splitTitle(piece.title).latin, image: l.image ?? coverOf(piece), href: l.streaming ? '' : (l.link ?? `/music/${piece.id}`) }] : [];
+				return piece ? [{ ...l, piece, title: splitTitle(piece.title).latin, image: l.image ? picture('music', l.image, 240) : smallCoverOf(piece), href: l.streaming ? '' : (l.link ?? `/music/${piece.id}`) }] : [];
 			});
 		} catch {
 			// The buttons to the rest of the site are still there.
@@ -45,7 +46,7 @@
 <StagePage beams={['#b592ff', '#45d1b8']}>
 	<div class="column">
 		<header>
-			<img src="/assets/home/logo.webp" alt="" width="290" height="600" />
+			<img src="/images/site/logo-200.webp" alt="" width="290" height="600" />
 			<h1>Sina Karachiani</h1>
 			<p>Composer • Artist • Pianist • Engineer</p>
 			<ul class="social">

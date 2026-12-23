@@ -5,12 +5,12 @@
 html, body {
   /* font-family: 'Gothic A1', sans-serif; */
   font-family: 'Manrope', sans-serif;
-  background-color: #f9fafb; /* gray-50 */
+  background-color: #0b0b0d;
 }
 
 /* iOS Safe Area Support - extend background to fill entire viewport */
 html {
-  background-color: #f9fafb; /* gray-50 */
+  background-color: #0b0b0d;
 }
 
 /* Apply safe area padding to main content to prevent overlap with system UI */

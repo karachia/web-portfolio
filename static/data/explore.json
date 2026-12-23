@@ -2,36 +2,31 @@
 	{
 		"piece": "saharnazforviolaandpiano",
 		"text": "Watch the performance",
-		"image": "/assets/music/saharnaz_small.png",
 		"link": "https://youtu.be/rPqLWNCM4f8"
 	},
 	{
 		"piece": "whirlingOnwardDanceFilm",
 		"text": "Watch the dance film",
-		"image": "/assets/home/whirling.webp",
+		"image": "whirling-onward",
 		"link": "https://youtu.be/zbDhZ-TRa4A"
 	},
 	{
 		"piece": "orisonForStringQuartet",
 		"text": "Watch the score video",
-		"image": "/assets/music/orison_small.png",
 		"link": "https://www.youtube.com/watch?v=OSNETvVimig"
 	},
 	{
 		"piece": "StrangerOfKinForOrchestra",
-		"text": "Hear it played by the Memphis Symphony Orchestra",
-		"image": "/assets/music/stranger_of_kin_small.png"
+		"text": "Hear it played by the Memphis Symphony Orchestra"
 	},
 	{
 		"piece": "whirlingOnward",
 		"text": "Stream the orchestra album",
-		"image": "/assets/music/whirlingonward_small.png",
 		"streaming": true
 	},
 	{
 		"piece": "carolyn",
 		"text": "Stream the piano piece",
-		"image": "/assets/music/carolyn_small.png",
 		"streaming": true
 	}
 ]

@@ -13,6 +13,7 @@
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
 		"format": "prettier --write .",
 		"lint": "prettier --check . && eslint .",
+		"images": "node scripts/images.js",
 		"generate-sitemap": "node scripts/generate-sitemap.js",
 		"build:with-sitemap": "npm run generate-sitemap && npm run build"
 	},

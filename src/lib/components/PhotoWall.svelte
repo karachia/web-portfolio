@@ -1,10 +1,12 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { picture, pictures } from '$lib/images';
 
 	/** Photos shown whole, in rows with even edges. On wide screens, two landscape photos in a row are stacked. */
+	/** Names of pictures in the "articles" section. */
 	export let images: string[];
 
-	type Photo = { src: string; ratio: number };
+	type Photo = { name: string; ratio: number };
 	let photos: Photo[] | undefined;
 	let wall: HTMLElement;
 	let width = 0;
@@ -16,11 +18,11 @@
 				if (!entry.isIntersecting) return;
 				near.disconnect();
 				const found = await Promise.all(
-					images.map(async (src) => {
+					images.map(async (name) => {
 						const img = new Image();
-						img.src = src;
+						img.src = picture('articles', name, 600);
 						await img.decode().catch(() => {});
-						return { src, ratio: img.naturalWidth / img.naturalHeight };
+						return { name, ratio: img.naturalWidth / img.naturalHeight };
 					})
 				);
 				photos = found.filter((p) => p.ratio); // leaves out any that failed to load
@@ -61,7 +63,7 @@
 		<!-- A row with little in it stays narrower instead of growing very tall. -->
 		<div class="photos" style={`aspect-ratio:${total};max-width:${total * 38}rem`}>
 			{#each row as column}
-				<div style={`flex-grow:${100 * shape(column)}`}>{#each column as p}<img src={p.src} alt="" style={`flex-grow:${100 / p.ratio}`} />{/each}</div>
+				<div style={`flex-grow:${100 * shape(column)}`}>{#each column as p}<img src={picture('articles', p.name, 600)} srcset={pictures('articles', p.name, [600, 1200])} sizes="(max-width: 700px) 50vw, 28rem" alt="" style={`flex-grow:${100 / p.ratio}`} />{/each}</div>
 			{/each}
 		</div>
 	{/each}

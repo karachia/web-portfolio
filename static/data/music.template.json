@@ -13,8 +13,8 @@
 			"category": "Large Ensemble, Chamber, Solo, Vocal or Open Instrumentation. It sets the color of the lights.",
 			"length": "In decimal minutes (7.5 is 7 min 30 s). Give \"default\", or \"min\" and \"max\". The Music list shows the shorter one.",
 			"date, origional_date": "YYYY-MM-DD. With both, the year reads \"2017 / rev. 2026\".",
-			"image": "The cover. Square, at least 1000 x 1000. White covers are dimmed a little by themselves.",
-			"cover, thumb, coverRound": "Optional lighter copies of the image: for pages, for the Music list, and for the round notes on the home page. Without them the image is used.",
+			"image": "The name of the cover, without folder or ending: \"orison\". Put the original (square, 1200 x 1200 or larger) in originals/music and run \"npm run images\". White covers are dimmed a little by themselves.",
+			"smallImage": "Optional: another picture for very small places (Explore and the strings on the home page), when the words on the cover get too tiny there. End its name in \"-small\".",
 			"videos": "\"title\" is its name in the list of recordings. \"url\" is the YouTube embed address. \"related\": true is for a video that is not a recording of the piece itself: it comes last, and stays out of the Music page's player.",
 			"recordings": "A release on streaming services. \"preview\" is the Spotify embed address. \"comingSoon\": true announces it before there are links. Any of the links can be left out. \"credit\" is a line under the player on the piece's page, such as who recorded it and for which album. It may contain HTML.",
 			"soundcloud": "\"url\" is the SoundCloud embed address, and \"height\" the height of its player: 180 for one track, 340 for a playlist.",
@@ -49,10 +49,8 @@
 		},
 		"date": "2026-07-12",
 		"origional_date": "2017-07-05",
-		"image": "/assets/music/example.png",
-		"cover": "/assets/home/cover-example.webp",
-		"thumb": "/assets/music/thumbs/example.webp",
-		"coverRound": "/assets/music/example_small.png",
+		"image": "example",
+		"smallImage": "example-small",
 		"videos": [
 			{
 				"title": "Performance",
@@ -91,7 +89,6 @@
 			"subtitle": "performed by the Example Quartet",
 			"description": "Listen to the excerpt from the premiere, and read the article on their website.",
 			"shortDescription": "Read the article on their website.",
-			"image": "/assets/music/example.png",
 			"link": "https://example.com/article",
 			"linkText": "Read the article",
 			"legalNote": "&#9432; This recording is hosted on and is embedded from <b><a href='https://example.com'>example.com</a></b>"
@@ -130,13 +127,13 @@
 		"customSections": [
 			{
 				"title": "Spotlight",
-				"bannerImage": "/assets/example-logo.webp",
+				"bannerImage": "example-logo",
 				"description": "<h2>Example Quartet</h2>A few lines about the premiere.",
 				"link": "https://example.com/article",
 				"linkText": "Read the full article",
 				"images": [
-					"/assets/example/1.jpeg",
-					"/assets/example/2.jpeg"
+					"example-1",
+					"example-2"
 				]
 			}
 		]

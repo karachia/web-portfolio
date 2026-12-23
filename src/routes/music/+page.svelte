@@ -6,7 +6,8 @@
 	import Tabs from '$lib/components/Tabs.svelte';
 	import PlayerModal from '$lib/components/PlayerModal.svelte';
 	import { duration, forces, hasScore, lights, matches, searchText, shortest, sources, years } from '$lib/catalog';
-	import { coverOf, loadMusic, splitTitle } from '$lib/homeData';
+	import { loadMusic, splitTitle } from '$lib/homeData';
+	import { coverOf } from '$lib/images';
 
 	const categoryOrder = ['Large Ensemble', 'Chamber', 'Solo', 'Vocal', 'Open Instrumentation'];
 	const lengths: Record<string, { label: string; from: number; to: number }> = {
@@ -52,7 +53,7 @@
 				duration: duration({ default: shortest(piece.length) }),
 				plays: sources(piece)[0]?.kind,
 				score: hasScore(piece),
-				thumb: piece.thumb ?? coverOf(piece),
+				thumb: coverOf(piece, 240),
 				light: lights[piece.category],
 				text: searchText(piece)
 			}));

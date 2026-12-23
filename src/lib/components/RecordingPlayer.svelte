@@ -2,7 +2,7 @@
 <script lang="ts">
 	import AudioPlayer from '$lib/components/AudioPlayer.svelte';
 	import type { Source } from '$lib/catalog';
-	import { coverOf } from '$lib/homeData';
+	import { coverOf } from '$lib/images';
 
 	export let piece: any;
 	export let title: string;
@@ -15,10 +15,10 @@
 {#if source.kind === 'video'}
 	<iframe class="video" src={source.url} title={`${title}, video`} loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
 {:else if source.kind === 'file'}
-	<div class="file"><AudioPlayer recording={source.recording} image={source.recording.image ?? coverOf(piece)} {autoplay} /></div>
+	<div class="file"><AudioPlayer recording={source.recording} image={coverOf(piece)} {autoplay} /></div>
 {:else if source.kind === 'soundcloud'}
 	<div class="file">
-		{#if cover && (piece.cover ?? piece.image)}<img src={coverOf(piece)} alt="" />{/if}
+		{#if cover && piece.image}<img src={coverOf(piece)} alt="" />{/if}
 		<iframe class="cloud" src={source.url} height={source.height ?? 180} title={`${title}, audio`} allow="autoplay"></iframe>
 	</div>
 {:else}

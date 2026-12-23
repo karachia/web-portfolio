@@ -1,5 +1,6 @@
-import { readFileSync } from 'fs';
+import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';
+import { imagePath, sections } from '../src/lib/imageSizes.js';
 
 const read = (name) => {
 	const text = readFileSync(join(process.cwd(), 'static', 'data', name), 'utf8');
@@ -12,6 +13,13 @@ const read = (name) => {
 
 const categories = ['Large Ensemble', 'Chamber', 'Solo', 'Vocal', 'Open Instrumentation'];
 
+/** Says so when a picture named in one of the files hasn't been made yet. */
+function checkImage(section, name, where) {
+	const sizes = name.endsWith('-small') ? sections[section].sizes.slice(-1) : sections[section].sizes;
+	if (sizes.every((size) => existsSync(join(process.cwd(), 'static', imagePath(section, name, size))))) return [];
+	return [`${where} has the picture "${name}", which isn't on the site yet. Put the original in originals/${section} and run: npm run images`];
+}
+
 /** Mistakes in music.json that would leave something missing or broken on the site. */
 function checkMusic(music, ids) {
 	const problems = [];
@@ -23,7 +31,10 @@ function checkMusic(music, ids) {
 		seen.add(piece.id);
 		if (piece.category && !categories.includes(piece.category)) problems.push(`${name} has the category "${piece.category}", which should be one of: ${categories.join(', ')}`);
 		if (piece.length && piece.length.default === undefined && (piece.length.min === undefined || piece.length.max === undefined)) problems.push(`${name} needs a "default" length, or both "min" and "max"`);
+		for (const old of ['cover', 'thumb', 'coverRound']) if (piece[old]) problems.push(`${name} has "${old}", which is no longer used: "image" is enough`);
 		for (const video of piece.videos ?? []) if (typeof video?.url !== 'string') problems.push(`${name} has a video that isn't written as { "title": "...", "url": "..." }`);
+		for (const image of [piece.image, piece.smallImage]) if (image) problems.push(...checkImage('music', image, name));
+		for (const s of piece.customSections ?? []) for (const image of [s.bannerImage, ...(s.images ?? [])]) if (image) problems.push(...checkImage('articles', image, name));
 		for (const other of piece.otherVersions ?? []) if (!ids.has(other)) problems.push(`${name} lists "${other}" in "otherVersions", which is not a piece id`);
 	}
 	return problems;
@@ -34,12 +45,13 @@ const stop = (file, problems) => {
 };
 
 /** Stops the build, with a readable reason, when one of the files in static/data has a mistake in it. */
-export function checkHomeData(home = read('home.json'), music = read('music.json'), explore = read('explore.json'), about = read('about.json')) {
+export function checkHomeData(home = read('home.json'), music = read('music.json'), explore = read('explore.json'), about = read('about.json'), art = read('art.json')) {
 	const ids = new Set(music.map((piece) => piece.id));
 	stop('music.json', checkMusic(music, ids));
 	const strangers = (list) => list.filter((item) => !ids.has(item.piece)).map((item) => `"${item.piece}" is not a piece id in music.json`);
-	stop('explore.json', strangers(explore));
+	stop('explore.json', [...strangers(explore), ...explore.flatMap((item) => (item.image ? checkImage('music', item.image, `"${item.piece}"`) : []))]);
 	stop('about.json', strangers(about.milestones));
+	stop('art.json', art.flatMap((item) => checkImage('art', item.image, `"${item.id}"`)));
 
 	const problems = [];
 	const player = music.find((piece) => piece.id === home.player);

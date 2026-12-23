@@ -30,7 +30,7 @@
 	"film": {
 		"piece": "whirlingOnwardDanceFilm",
 		"text": "A dance film for my orchestra piece.",
-		"image": "/assets/home/dancefilm.webp",
+		"image": "dance-film",
 		"imageDescription": "Still from the dance film: a dancer with closed eyes in low light"
 	}
 }

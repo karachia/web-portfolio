@@ -52,7 +52,7 @@
 <StagePage glow={0} beams={['#b592ff', '#f5b83d']} accent={['#ffc08a', '#ff7f96']}>
 	<section class="hero">
 		<div class="photo">
-			<img srcset="/assets/about/portrait-small.webp 900w, /assets/about/portrait.webp 1600w" sizes="(max-width: 800px) 130vw, 65vw" src="/assets/about/portrait.webp" alt="Sina at the piano, turning to look at the camera" />
+			<img srcset="/images/about/portrait-900.webp 900w, /images/about/portrait-1600.webp 1600w" sizes="(max-width: 800px) 130vw, 65vw" src="/images/about/portrait-1600.webp" alt="Sina at the piano, turning to look at the camera" />
 			<i></i>
 		</div>
 		<div class="hello">
@@ -64,7 +64,7 @@
 
 	<div class="story" id="story">
 		<section>
-			<a class="picture" href="/art?piece=artwork-3"><img src="/assets/art/web/artwork-3.webp" alt="My drawing of a woman dancing in front of a stained-glass window" loading="lazy" width="1499" height="2000" /></a>
+			<a class="picture" href="/art?piece=artwork-3"><img src="/images/art/artwork-3-1200.webp" alt="My drawing of a woman dancing in front of a stained-glass window" loading="lazy" width="1499" height="2000" /></a>
 			<div>
 				<h2>Esfahan</h2>
 				<p>I was born in Esfahan in 1996. There wasn't much Western classical music around me. What I heard was mostly Iranian pop and traditional music, on TV and the radio. Then, by chance, I came across Tchaikovsky's ballets, and fell in love with the orchestra.</p>
@@ -72,7 +72,7 @@
 			</div>
 		</section>
 		<section>
-			<a class="picture" href="/music/whirlingOnwardDanceFilm"><img src="/assets/home/dancefilm.webp" alt="Still from the dance film of Whirling, Onward: a dancer with closed eyes in low light" loading="lazy" width="1600" height="1600" /></a>
+			<a class="picture" href="/music/whirlingOnwardDanceFilm"><img src="/images/home/dance-film-900.webp" alt="Still from the dance film of Whirling, Onward: a dancer with closed eyes in low light" loading="lazy" width="1600" height="1600" /></a>
 			<div>
 				<h2>California</h2>
 				<p>After high school I moved to California and started studying music formally, first at Irvine Valley College and then at USC, where I took on two degrees at once: music composition and computer science.</p>
@@ -80,7 +80,7 @@
 			</div>
 		</section>
 		<section>
-			<a class="picture" href="/art?piece=artwork-8"><img src="/assets/art/web/artwork-8.webp" alt="My ink drawing of a giant cat curled around the San Francisco skyline" loading="lazy" width="1284" height="1603" /></a>
+			<a class="picture" href="/art?piece=artwork-8"><img src="/images/art/artwork-8-1200.webp" alt="My ink drawing of a giant cat curled around the San Francisco skyline" loading="lazy" width="1284" height="1603" /></a>
 			<div>
 				<h2>San Francisco</h2>
 				<p>These days I'm a software engineer at Apple, where I design immersive experiences for AR/VR, including Apple Vision Pro.</p>
@@ -90,7 +90,7 @@
 	</div>
 
 	<section class="plane">
-		<img src="/assets/art/web/artwork-17.webp" alt="My pencil drawing of a supersonic airliner taking off" loading="lazy" width="2000" height="1456" />
+		<img src="/images/art/artwork-17-2000.webp" alt="My pencil drawing of a supersonic airliner taking off" loading="lazy" width="2000" height="1456" />
 		<p>I also really, really like airplanes.</p>
 	</section>
 
@@ -104,7 +104,7 @@
 	</section>{/if}
 
 	<section class="press" id="bio">
-		<img src="/assets/about/profile.webp" alt="Sina in profile, with his shadow on the wall" loading="lazy" width="1000" height="1333" />
+		<img src="/images/about/profile-900.webp" alt="Sina in profile, with his shadow on the wall" loading="lazy" width="1000" height="1333" />
 		<div>
 			<h2>For programs and press</h2>
 			<div class="tools">

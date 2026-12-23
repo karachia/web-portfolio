@@ -4,7 +4,7 @@
 
 	/** A piece's "customRecording" from music.json. */
 	export let recording: any;
-	export let image = '';
+	export let image: string | undefined = undefined;
 	export let autoplay = false;
 
 	let paused = true;

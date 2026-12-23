@@ -9,9 +9,7 @@
 		"length": {
 			"default": 5
 		},
-		"image": "/assets/music/I_hate_and_I_love_medium.png",
-		"thumb": "/assets/music/thumbs/ihateandilove.webp",
-		"cover": "/assets/home/cover-ihateandilove.webp",
+		"image": "i-hate-and-i-love",
 		"tags": ["string quartet", "quartet", "viola", "violin", "cello"],
 		"date": "2026-06-28",
 		"detailed_instrumentation": "2 Violins, Viola, Cello",
@@ -45,10 +43,8 @@
 		"description": "<p>Meaning \"Glorious Dawn\" or \"The Grace of Dawn\" in Farsi, <b>Saharnaz (سحرناز)</b> is dedicated to my sister of the same name and to the people of Iran who continue to demand a better future. <br><br>Written in the wake of the late 2025 and early 2026 nationwide protests in Iran, violent regime crackdowns, and the war that ensued, the piece reflects on these events through the eyes of my sister in Iran—enduring a fearful and isolated life, as though imprisoned in her own home, yet bravely holding onto hope for a brighter future; a \"Glorious Dawn.\" <br><br>The work is structurally and emotionally guided by the following poem, which I wrote as a reflection on these events:</p><br><br><div dir=\"rtl\" style=\"text-align: right;\"><b>سحرناز</b><br><br>در ستیغِ سهمگین کوهی سیه فام و تار و بلند،<br>دربندِ دیوی پست و بی‌شاخ و دُمم.<br><br>تنها هم‌دمم، پژواکِ فریادهایم،<br>و عصایم، قلبِ سُربی و خون‌آلودم.<br><br> از زجر، امید رُست و از غم، آرزو،<br>و از سالیانِ اشکانم، گلستانی در دلِ سنگیِ کوه،<br>که از حیرت، برآمد شاخی سِتُرگ بر سرِ غول!<br><br> بنگر! که تا سپیده نمانده و کابوس رو به زوال است،<br> شب می‌شکند… سحری ناز در راه است.</div><br><br><div style=\"text-align: left;\">Translation:<br><br><b>Saharnaz<br>(Glorious Morning)</b><br><br>On the fearsome crest of a tall mountain, pitch-black and dark,<br>The prisoner of a base demon I am—one without tail or tusk.<br><br>The echo of my cries is my only confidant,<br> And my staff is my leaden and blood-stained heart.<br><br>From agony, hope sprouted; and from grief, desire; <br>And from the rainfall of my sorrows, a vast garden bloomed in the mountain’s stone heart; <br>Such that in sheer wonder, a massive horn broke from the demon’s brow!<br><br>Behold! For little remains until the dawn.<br>The nightmare is fading, and the night is breaking… a glorious morning, it will become.</div><br><br>",
 		"subcategory": "Duo",
 		"tags": ["Viola", "Piano", "Duo"],
-		"image": "/assets/music/saharnaz_medium.png",
-		"thumb": "/assets/music/thumbs/saharnaz_small.webp",
-		"cover": "/assets/home/cover-saharnaz.webp",
-		"coverRound": "/assets/music/saharnaz_small.png",
+		"image": "saharnaz",
+		"smallImage": "saharnaz-small",
 		"videos": [
 			{ "title": "Performance", "url": "https://www.youtube.com/embed/rPqLWNCM4f8?si=6WE_wVR31GzTmuvD" }
 		],
@@ -82,8 +78,7 @@
 		"for": "Double Bass & Piano",
 		"description": "\"For Ava\" was originally conceived as the second movement of my Sonata for Double Bass and Piano, one of my earliest compositions. While it remains part of the larger work, I always felt the movement possessed a distinct voice that could stand on its own. Composed years after the rest of the sonata, it represents a more evolved chapter of my early writing. Because this music has a special place in my heart, I chose to revisit it as a standalone work. I have titled it For Ava, dedicated to Ava May Jensen, the newborn daughter of my dear friend and collaborator Tim Jensen—the bassist for whom the sonata was written and who premiered the original work.",
 		"category": "Chamber",
-		"image": "/assets/music/bass_clef.png",
-		"thumb": "/assets/music/thumbs/bass_clef.webp",
+		"image": "bass-clef",
 		"subcategory": "Duo",
 		"tags": ["Contrabass", "Piano"],
 		"length": {
@@ -121,9 +116,7 @@
 		"id": "transients",
 		"title": "Transients",
 		"for": "Solo Piano & Optional Improvised Tonbak",
-		"image": "/assets/music/Transients.png",
-		"thumb": "/assets/music/thumbs/transients.webp",
-		"cover": "/assets/home/cover-transients.webp",
+		"image": "transients",
 		"category": "Solo",
 		"subcategory": "Piano",
 		"description": "Transients is a suite of three short piano pieces inspired by the story of <strong>\"Shaykh Sanan and the Christian Maiden\"</strong> from Attar’s 12th-century poem and masterpiece, Mantiq al-Tayr (The Conference of the Birds). The music traces the psychological and spiritual disintegration of a venerable holy man who abandons his faith for a fated obsession. <strong>Fevered Passion</strong> captures the hazy, meandering longing of this initial encounter, leading into the dark stillness of <strong>Quandary</strong>, which reflects the internal struggle of a devastating choice. Finally, <strong>Journey</strong> moves with the inevitability of fate, evoking a transient spiritual passage across an expansive desert landscape.",
@@ -181,8 +174,7 @@
 		"description": "\"Orison\" for string quartet invites listeners into a deeply personal realm of contemplation and introspection, akin to a prayer whispered in solitude. Drawing on influences from the composer's Iranian heritage, the piece weaves together ornate melodies that possess a free-flowing and improvisatory quality, following the rich and expressive traditions found in traditional and folk Persian music. The music unfolds as if detached from the external world, exploring the intricate landscape of inner emotions, marked by longing and yearning, turbulence, a sense of reaching and falling, and moments of hope and optimism.",
 		"category": "Chamber",
 		"subcategory": "Quartet",
-		"image": "/assets/home/cover-orison.webp",
-		"thumb": "/assets/music/thumbs/orison.webp",
+		"image": "orison",
 		"tags": ["string quartet", "quartet", "viola", "violin", "cello"],
 		"length": {
 			"min": 8.5,
@@ -244,9 +236,7 @@
 			"max": 11
 		},
 		"date": "2025-03-20",
-		"image": "/assets/music/stranger_of_kin_medium.png",
-		"thumb": "/assets/music/thumbs/stranger.webp",
-		"cover": "/assets/home/cover-stranger.webp",
+		"image": "stranger-of-kin",
 		"otherVersions": [
 			"StrangerOfKinForChamberOrchestra",
 			"StrangerOfKinForMixedEnsemble",
@@ -258,7 +248,6 @@
 			"subtitle": "performed by the Memphis Symphony Orchestra",
 			"description": "Listen to the excerpt from the premiere and click the link to read the spotlight article on the Memphis Symphony Orchestra website.",
 			"shortDescription": "Click the link to read the spotlight article on the MSO's website.",
-			"image": "/assets/music/stranger_of_kin_medium.png",
 			"link": "https://memphissymphony.org/composer-hightlight",
 			"legalNote": "&#9432; This recording is hosted on and is embedded from <b><a href='https://memphissymphony.org/composer-hightlight'>memphissymphony.org</a></b>"
 		},
@@ -267,25 +256,25 @@
 				"title": "Spotlight",
 				"link": "https://memphissymphony.org/composer-hightlight",
 				"linkText": "Read the Full Article",
-				"bannerImage": "/assets/mso.webp",
+				"bannerImage": "memphis-symphony",
 				"description": "<h2 class='mb-3'><strong>Memphis Symphony Orchestra</strong></h2>&nbsp<i>Stranger of Kin was premiered by the Memphis Symphony Orchestra under the baton of Kyle Dickson as part of the inaugural Memphis Composers Institute. This powerful work explores the complex emotions surrounding a loved one's struggle with Alzheimer's disease, mirroring the disorienting nature of memory loss in a cyclical structure. Read the full composer highlight on the Memphis Symphony Orchestra website.<i>",
 				"images": [
-					"/assets/memphisComposerInstitue/1.jpeg",
-					"/assets/memphisComposerInstitue/2.jpeg",
-					"/assets/memphisComposerInstitue/3.jpeg",
-					"/assets/memphisComposerInstitue/4.jpeg"
+					"memphis-composers-1",
+					"memphis-composers-2",
+					"memphis-composers-3",
+					"memphis-composers-4"
 				]
 			},
 			{
 				"link": "https://waldenschool.org/reflections-on-the-2025-memphis-composers-institute/",
 				"linkText": "Read the Full Article",
-				"bannerImage": "/assets/memphisComposerInstitue/walden.jpg",
+				"bannerImage": "walden-school",
 				"description": "<h2 class='mb-3'><strong>Memphis Composers Institute</strong></h2>&nbsp<i>Stranger of Kin for Orchestra was selected for the inaugural 2025 Memphis Composers Institute, a collaborative effort between the Memphis Symphony Orchestra, the Walden School, and University of Memphis to support and nurture the next generation of composers. The piece was rehearsed and premiered by the Memphis Symphony Orchestra under the baton of Kyle Dickson in February 2025, along with the works of two other selected composers and D.J. Sparr. Read the full article on the highlights from this opportunity on the Walden School website, written by the composer D.J. Sparr.<i>",
 				"images": [
-					"/assets/memphisComposerInstitue/5.jpeg",
-					"/assets/memphisComposerInstitue/6.jpeg",
-					"/assets/memphisComposerInstitue/7.jpeg",
-					"/assets/memphisComposerInstitue/8.jpeg"
+					"memphis-composers-5",
+					"memphis-composers-6",
+					"memphis-composers-7",
+					"memphis-composers-8"
 				]
 			}
 		]
@@ -305,8 +294,7 @@
 			"max": 11
 		},
 		"date": "2024-11-20",
-		"image": "/assets/music/stranger_of_kin_medium.png",
-		"thumb": "/assets/music/thumbs/stranger_of_kin_medium.webp",
+		"image": "stranger-of-kin",
 		"otherVersions": [
 			"StrangerOfKinForOrchestra",
 			"StrangerOfKinForMixedEnsemble",
@@ -318,7 +306,6 @@
 			"subtitle": "performed by the Memphis Symphony Orchestra",
 			"description": "Listen to the excerpt from the premiere.",
 			"shortDescription": "Click the link to read the spotlight article on the MSO's website.",
-			"image": "/assets/music/stranger_of_kin_medium.png",
 			"link": "https://memphissymphony.org/composer-hightlight",
 			"legalNote": "&#9432; This recording is hosted on and is embedded from <b><a href='https://memphissymphony.org/composer-hightlight'>memphissymphony.org</a></b>"
 		},
@@ -327,25 +314,25 @@
 				"title": "Spotlight",
 				"link": "https://memphissymphony.org/composer-hightlight",
 				"linkText": "Read the Full Article",
-				"bannerImage": "/assets/mso.webp",
+				"bannerImage": "memphis-symphony",
 				"description": "<h2 class='mb-3'><strong>Memphis Symphony Orchestra</strong></h2>&nbsp<i>Stranger of Kin was premiered by the Memphis Symphony Orchestra under the baton of Kyle Dickson as part of the inaugural Memphis Composers Institute. This powerful work explores the complex emotions surrounding a loved one's struggle with Alzheimer's disease, mirroring the disorienting nature of memory loss in a cyclical structure. Read the full composer highlight on the Memphis Symphony Orchestra website.<i>",
 				"images": [
-					"/assets/memphisComposerInstitue/1.jpeg",
-					"/assets/memphisComposerInstitue/2.jpeg",
-					"/assets/memphisComposerInstitue/3.jpeg",
-					"/assets/memphisComposerInstitue/4.jpeg"
+					"memphis-composers-1",
+					"memphis-composers-2",
+					"memphis-composers-3",
+					"memphis-composers-4"
 				]
 			},
 			{
 				"link": "https://waldenschool.org/reflections-on-the-2025-memphis-composers-institute/",
 				"linkText": "Read the Full Article",
-				"bannerImage": "/assets/memphisComposerInstitue/walden.jpg",
+				"bannerImage": "walden-school",
 				"description": "<h2 class='mb-3'><strong>Memphis Composers Institute</strong></h2>&nbsp<i>Stranger of Kin for Orchestra was selected for the inaugural 2025 Memphis Composers Institute, a collaborative effort between the Memphis Symphony Orchestra, the Walden School, and University of Memphis to support and nurture the next generation of composers. The piece was rehearsed and premiered by the Memphis Symphony Orchestra under the baton of Kyle Dickson in February 2025, along with the works of two other selected composers and D.J. Sparr. Read the full article on the highlights from this opportunity on the Walden School website, written by the composer D.J. Sparr.<i>",
 				"images": [
-					"/assets/memphisComposerInstitue/5.jpeg",
-					"/assets/memphisComposerInstitue/6.jpeg",
-					"/assets/memphisComposerInstitue/7.jpeg",
-					"/assets/memphisComposerInstitue/8.jpeg"
+					"memphis-composers-5",
+					"memphis-composers-6",
+					"memphis-composers-7",
+					"memphis-composers-8"
 				]
 			}
 		]
@@ -366,8 +353,7 @@
 		},
 		"detailed_instrumentation": "Flute, Bb Clarinet (doubling Bass), Alto Saxophone, Violin, Viola, Cello, Piano, 2 Percussions",
 		"date": "2024-09-20",
-		"image": "/assets/music/stranger_of_kin_medium.png",
-		"thumb": "/assets/music/thumbs/stranger_of_kin_medium.webp",
+		"image": "stranger-of-kin",
 		"otherVersions": [
 			"StrangerOfKinForOrchestra",
 			"StrangerOfKinForChamberOrchestra",
@@ -393,8 +379,7 @@
 			"max": 7.5
 		},
 		"date": "2024-06-20",
-		"image": "/assets/music/stranger_of_kin_medium.png",
-		"thumb": "/assets/music/thumbs/stranger_of_kin_medium.webp",
+		"image": "stranger-of-kin",
 		"otherVersions": [
 			"StrangerOfKinForOrchestra",
 			"StrangerOfKinForChamberOrchestra",
@@ -434,9 +419,7 @@
 		},
 		"date": "2024-05-11",
 		"detailed_instrumentation": "",
-		"image": "/assets/music/aulosinwonderland_sq.png",
-		"thumb": "/assets/music/thumbs/aulos.webp",
-		"cover": "/assets/home/cover-aulos.webp",
+		"image": "aulos-in-wonderland",
 		"soundcloud": {
 			"url": "https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/2162691318&color=%23252525",
 			"width": "100%",
@@ -459,8 +442,7 @@
 		},
 		"date": "2022-01-11",
 		"detailed_instrumentation": "",
-		"image": "/assets/music/coolandgood_album.png",
-		"thumb": "/assets/music/thumbs/coolandgood_album.webp",
+		"image": "cool-and-good-album",
 		"soundcloud": "",
 		"videos": [],
 		"recordings": {
@@ -506,9 +488,7 @@
 		},
 		"date": "2020-05-11",
 		"detailed_instrumentation": "",
-		"image": "/assets/music/coolandgood.png",
-		"thumb": "/assets/music/thumbs/coolandgood.webp",
-		"cover": "/assets/home/cover-coolandgood.webp",
+		"image": "cool-and-good",
 		"soundcloud": "",
 		"videos": [],
 		"recordings": [],
@@ -542,8 +522,7 @@
 		},
 		"date": "2021-04-11",
 		"detailed_instrumentation": "",
-		"image": "/assets/music/whirlingdancefilm.png",
-		"thumb": "/assets/music/thumbs/whirlingdancefilm.webp",
+		"image": "whirling-onward-dance-film",
 		"soundcloud": "",
 		"videos": [
 			{ "title": "Dance film", "url": "https://www.youtube.com/embed/zbDhZ-TRa4A?si=H6nahyWuZ7YQCtdp" }
@@ -567,9 +546,7 @@
 		},
 		"date": "2019-01-11",
 		"detailed_instrumentation": "",
-		"image": "/assets/music/whirlingonward_large.png",
-		"thumb": "/assets/music/thumbs/whirling.webp",
-		"cover": "/assets/home/whirling.webp",
+		"image": "whirling-onward",
 		"soundcloud": {
 			"url": "https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/playlists/soundcloud%253Aplaylists%253A1251411223&color=%23ff5500",
 			"width": "100%",
@@ -626,9 +603,7 @@
 		},
 		"date": "2018-10-11",
 		"detailed_instrumentation": "",
-		"image": "/assets/music/carolyn.png",
-		"thumb": "/assets/music/thumbs/carolyn.webp",
-		"cover": "/assets/home/cover-carolyn.webp",
+		"image": "carolyn",
 		"soundcloud": {
 			"url": "https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/soundcloud%253Atracks%253A531529713&color=%23ff5500",
 			"width": "100%",
@@ -679,7 +654,6 @@
 		},
 		"date": "2018-04-11",
 		"detailed_instrumentation": "",
-		"image": "",
 		"soundcloud": "",
 		"videos": [],
 		"recordings": []
@@ -697,7 +671,6 @@
 		},
 		"date": "2018-03-11",
 		"detailed_instrumentation": "",
-		"image": "",
 		"soundcloud": "",
 		"videos": [],
 		"recordings": []
@@ -714,7 +687,6 @@
 		},
 		"date": "2017-11-11",
 		"detailed_instrumentation": "Flute, Oboe, Clarinet, Bassoon",
-		"image": "",
 		"soundcloud": "",
 		"videos": [
 			{ "title": "Performance", "url": "https://www.youtube.com/embed/piN8LccY_iI?si=gNnU8O-8hGwZ65VA" }
@@ -750,7 +722,6 @@
 		},
 		"date": "2017-10-11",
 		"detailed_instrumentation": "",
-		"image": "",
 		"soundcloud": "",
 		"videos": [],
 		"recordings": []
@@ -767,8 +738,7 @@
 		},
 		"date": "2017-03-11",
 		"detailed_instrumentation": "",
-		"image": "/assets/music/wandereroflonelystreets.png",
-		"thumb": "/assets/music/thumbs/wandereroflonelystreets.webp",
+		"image": "wanderer-of-lonely-city-streets",
 		"soundcloud": "",
 		"videos": [],
 		"recordings": []
@@ -790,9 +760,7 @@
 		"videos": [
 			{ "title": "Performance", "url": "https://www.youtube.com/embed/xsoLlCgB1rk?si=vmc1JqRktdy0x986" }
 		],
-		"image": "/assets/music/persistence_medium.png",
-		"thumb": "/assets/music/thumbs/persistence.webp",
-		"cover": "/assets/home/cover-persistence.webp",
+		"image": "persistence-of-memory",
 		"recordings": [],
 		"movements": [
 			{
@@ -848,7 +816,6 @@
 		},
 		"date": "2016-03-11",
 		"detailed_instrumentation": "4 Horns, 4 Trumpets, 4 Trombones, Tuba, Timpani, Percussion",
-		"image": "",
 		"videos": [],
 		"recordings": [],
 		"soundcloud": {
@@ -885,7 +852,6 @@
 		},
 		"date": "2016-01-11",
 		"detailed_instrumentation": "Clarinet in A, 2 Bb Trumpets, Trombone, Piano",
-		"image": "",
 		"soundcloud": "",
 		"videos": [],
 		"recordings": []
@@ -903,7 +869,6 @@
 		},
 		"date": "2015-02-11",
 		"detailed_instrumentation": "",
-		"image": "",
 		"soundcloud": {
 			"url": "https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/193594468&color=%23151e68",
 			"width": "100%",
@@ -926,7 +891,6 @@
 		},
 		"date": "2015-01-11",
 		"detailed_instrumentation": "2 Trumpets, French Horn, Trombone, Tuba",
-		"image": "",
 		"soundcloud": "",
 		"videos": [],
 		"recordings": []
@@ -943,7 +907,6 @@
 		},
 		"date": "2014-11-11",
 		"detailed_instrumentation": "",
-		"image": "",
 		"soundcloud": "",
 		"videos": [],
 		"recordings": []
@@ -960,7 +923,6 @@
 		},
 		"date": "2014-10-11",
 		"detailed_instrumentation": "",
-		"image": "",
 		"soundcloud": "",
 		"videos": [],
 		"recordings": []
@@ -980,8 +942,7 @@
 		],
 		"date": "2014-04-11",
 		"detailed_instrumentation": "Double Bass, Piano",
-		"image": "/assets/music/bass_clef.png",
-		"thumb": "/assets/music/thumbs/bass_clef.webp",
+		"image": "bass-clef",
 		"videos": [],
 		"recordings": [],
 		"movements": [
@@ -1021,7 +982,6 @@
 		},
 		"date": "2013-11-11",
 		"detailed_instrumentation": "",
-		"image": "",
 		"soundcloud": "",
 		"videos": [],
 		"recordings": []
@@ -1037,7 +997,6 @@
 		},
 		"date": "2013-11-11",
 		"detailed_instrumentation": "",
-		"image": "",
 		"soundcloud": {
 			"url": "https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/soundcloud%253Atracks%253A148775152&color=%23ff5500",
 			"width": "100%",
@@ -1059,7 +1018,6 @@
 		},
 		"date": "2013-05-11",
 		"detailed_instrumentation": "",
-		"image": "",
 		"soundcloud": "",
 		"videos": [],
 		"recordings": []

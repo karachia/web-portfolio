@@ -53,8 +53,6 @@ export function loadHomeData() {
 }
 
 /** A piece's light cover if it has one, otherwise its full image. */
-export const coverOf = (piece: any): string => piece.cover ?? piece.image;
-
 export const year = (piece: any) => piece.date.slice(0, 4);
 
 /** "Saharnaz (سحرناز)" -> { latin: "Saharnaz", persian: "سحرناز" } */

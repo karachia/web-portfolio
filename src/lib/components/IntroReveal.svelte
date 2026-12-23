@@ -1,10 +1,12 @@
 <script lang="ts">
+	import { picture, pictures } from '$lib/images';
+
 	// The sentence proves itself: each underlined word shows a matching image beside it.
 	type Word = 'music' | 'art' | 'software' | 'intersect';
 	const images = [
-		{ name: 'music', srcset: '/assets/home/intro-music-small.webp 1500w, /assets/home/intro-music.webp 2400w' },
-		{ name: 'art' },
-		{ name: 'software' }
+		{ name: 'music', src: picture('home', 'intro-music', 1500), srcset: pictures('home', 'intro-music', [900, 1500, 2400]) },
+		{ name: 'art', src: picture('art', 'artwork-3', 2000) },
+		{ name: 'software', src: picture('home', 'intro-software', 900) }
 	];
 	const ensembles = ['Memphis Symphony Orchestra', 'Bergamot Quartet', 'Salastina'];
 	let active: Word = 'music';
@@ -16,13 +18,13 @@
 
 <section class="intro">
 	<div class="pictures" class:all={active === 'intersect'} aria-hidden="true">
-		{#each images as { name, srcset }}
+		{#each images as { name, src, srcset }}
 			<img
 				class={name}
 				class:on={active === name || active === 'intersect'}
 				{srcset}
 				sizes="(max-width: 800px) 125vw, 75vw"
-				src={`/assets/home/intro-${name}.webp`}
+				{src}
 				alt=""
 			/>
 		{/each}

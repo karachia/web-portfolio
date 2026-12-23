@@ -5,7 +5,8 @@
 	import StreamingIcons from '$lib/components/StreamingIcons.svelte';
 	import StagePage from '$lib/components/StagePage.svelte';
 	import { forces, lights, sources, written } from '$lib/catalog';
-	import { coverOf, loadMusic, splitTitle } from '$lib/homeData';
+	import { loadMusic, splitTitle } from '$lib/homeData';
+	import { coverOf } from '$lib/images';
 
 	let releases: any[] = [];
 	let watch: any[] = [];

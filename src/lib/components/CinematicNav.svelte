@@ -49,7 +49,7 @@
 
 <header class:past class:glass class:open class:soft={!home && !glass} bind:this={header}>
 	<a class="brand" href="/" on:click={toTop} inert={!past && !open} aria-label={home ? 'Sina Karachiani, back to top' : 'Sina Karachiani, home'}>
-		<img src="/assets/home/logo.webp" alt="" width="290" height="600" />
+		<img src="/images/site/logo-200.webp" alt="" width="290" height="600" />
 		<span>Sina Karachiani</span>
 	</a>
 

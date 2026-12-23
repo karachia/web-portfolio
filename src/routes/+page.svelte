@@ -11,7 +11,8 @@
 	import LightStrings, { type StringNote } from '$lib/components/LightStrings.svelte';
 	import { sources } from '$lib/catalog';
 	import { nowPlaying } from '$lib/nowPlaying';
-	import { coverOf, loadHomeData, splitTitle, year } from '$lib/homeData';
+	import { loadHomeData, splitTitle, year } from '$lib/homeData';
+	import { coverOf, picture, pictures, smallCoverOf } from '$lib/images';
 
 	const heroSocial = ['YouTube', 'Instagram', 'LinkedIn', 'SoundCloud'];
 	const social = [
@@ -78,7 +79,7 @@
 			...places[i],
 			title: splitTitle(piece.title).latin,
 			forces: piece.for,
-			image: piece.coverRound ?? coverOf(piece),
+			image: smallCoverOf(piece),
 			href: `/music/${piece.id}`
 		}));
 		excerpt = data.player?.customRecording ? data.player : null;
@@ -116,13 +117,13 @@
 <div class="page">
 	<section class="hero" class:playing>
 		<div class="photo">
-			<img src="/assets/home/portrait.webp" alt="Sina sitting at the piano, leaning forward" />
-			<img class="above" src="/assets/home/portrait.webp" alt="" />
+			<img src={picture('home', 'portrait', 1500)} alt="Sina sitting at the piano, leaning forward" />
+			<img class="above" src={picture('home', 'portrait', 1500)} alt="" />
 		</div>
 		<div class="shade"></div>
 		<div class="credits">
 			<div class="mark">
-				<img src="/assets/home/logo.webp" alt="" width="290" height="600" />
+				<img src="/images/site/logo-200.webp" alt="" width="290" height="600" />
 				<div>
 					<h1>Sina Karachiani</h1>
 					<p>Composer • Artist • Pianist • Engineer</p>
@@ -209,7 +210,7 @@
 					allowfullscreen
 				></iframe>
 			{:else}
-				<img src={film.image} alt={film.imageDescription} loading="lazy" />
+				<img src={picture('home', film.image, 1500)} srcset={pictures('home', film.image, [900, 1500, 2400])} sizes="(max-width: 800px) 150vw, 100vw" alt={film.imageDescription} loading="lazy" />
 				<div class="film-text">
 					<h2>{splitTitle(film.piece.title).latin}</h2>
 					<p>{film.text}</p>
@@ -226,7 +227,7 @@
 		</div>
 		{#each drawings as d}
 			<a class="drawing" href={`/art?piece=artwork-${d.n}`} aria-label={`${d.title}, in the art gallery`}>
-				<img src={`/assets/home/art-${d.n}.webp`} alt={d.alt} loading="lazy" />
+				<img src={picture('art', `artwork-${d.n}`, 800)} alt={d.alt} loading="lazy" />
 			</a>
 		{/each}
 	</section>
@@ -234,8 +235,8 @@
 	<section class="contact" id="contact">
 		<div class="sky">
 			<div class="drawn">
-				<img src="/assets/home/girl-and-dog.webp" alt="My drawing of a girl and her dog on a small planet, looking at the stars" width="1100" height="1467" loading="lazy" />
-				<img class="below" src="/assets/home/girl-and-dog.webp" alt="" loading="lazy" />
+				<img src={picture('art', 'artwork-11', 2000)} srcset="/images/art/artwork-11-1200.webp 900w, /images/art/artwork-11-2000.webp 1500w" sizes="(max-width: 800px) 130vw, 66vw" alt="My drawing of a girl and her dog on a small planet, looking at the stars" width="1100" height="1467" loading="lazy" />
+				<img class="below" src={picture('art', 'artwork-11', 2000)} srcset="/images/art/artwork-11-1200.webp 900w, /images/art/artwork-11-2000.webp 1500w" sizes="(max-width: 800px) 130vw, 66vw" alt="" loading="lazy" />
 			</div>
 			<i style="--blur:3px;--from:62%;--to:78%"></i>
 			<i style="--blur:8px;--from:72%;--to:90%"></i>
