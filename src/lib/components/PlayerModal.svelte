@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Chevron from '$lib/components/Chevron.svelte';
-	import { sources, streamingLinks, written as line } from '$lib/catalog';
+	import { sources, streamingLinks, written as line, type Source } from '$lib/catalog';
 	import RecordingPlayer from '$lib/components/RecordingPlayer.svelte';
 	import StreamingIcons from '$lib/components/StreamingIcons.svelte';
 	import StageDialog from '$lib/components/StageDialog.svelte';
@@ -20,10 +20,21 @@
 	// The streaming links belong to the release: they go under its player, or under any audio when it has none here.
 	const release = options.some((o) => o.kind === 'album') ? 'album' : '';
 	const linked = streamingLinks(piece).length > 0;
-	$: links = linked && (release ? current.kind === release : current.kind !== 'video');
+	const hasLinks = (o: Source) => linked && (release ? o.kind === release : o.kind !== 'video');
+	$: links = hasLinks(current);
+
+	// How tall each recording makes the pop-up, so its top can stay put when switching between them.
+	// On phones the cover sits above the audio players, which adds to their height.
+	const stacked = 'max(0px, min(8.5rem, (600px - 100vw) * 999))';
+	const heightOf = (o: Source) => {
+		if (o.kind === 'video') return 'var(--width) * 9 / 16';
+		const player = o.kind === 'file' ? 260 : (o.height ?? 180);
+		return `${player}px + ${hasLinks(o) ? 4.5 : 1.5}rem${o.kind === 'album' ? '' : ` + ${stacked}`}`;
+	};
+	const tallest = options.length > 1 ? `calc(8.5rem + max(${options.map(heightOf).join(', ')}))` : '';
 </script>
 
-<StageDialog {light} width="60rem, (100svh - 14rem) * 16 / 9" label={`${title}, recording`} on:close>
+<StageDialog {light} {tallest} width="60rem, (100svh - 14rem) * 16 / 9" label={`${title}, recording`} on:close>
 	<header>
 		<h2>{title}</h2>
 		<div class="details" class:tabbed={options.length > 1}>

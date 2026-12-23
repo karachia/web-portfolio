@@ -7,6 +7,8 @@
 	export let width = '34rem';
 	/** Take up nearly the whole window, and all of it on phones. */
 	export let filling = false;
+	/** For contents that change height: the tallest they get, as a CSS length. The top then stays put, where that height would be centered. */
+	export let tallest = '';
 
 	const dispatch = createEventDispatcher();
 	let dialog: HTMLDialogElement;
@@ -22,7 +24,7 @@
 <!-- Escape already closes a dialog; the click handler adds closing by pressing outside it. -->
 <!-- svelte-ignore a11y_click_events_have_key_events -->
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-<dialog class:filling bind:this={dialog} tabindex="-1" style={`--light:${light};--width:min(${width}, 100vw - 2rem)`} aria-label={label} on:close={() => dispatch('close')} on:click={(e) => e.target === dialog && dialog.close()}>
+<dialog class:filling class:anchored={tallest} bind:this={dialog} tabindex="-1" style={`--light:${light};--width:min(${width}, 100vw - 2rem);${tallest ? `--tallest:${tallest}` : ''}`} aria-label={label} on:close={() => dispatch('close')} on:click={(e) => e.target === dialog && dialog.close()}>
 	<div class="box">
 		<slot />
 		<button type="button" class="close" aria-label="Close" on:click={() => dialog.close()}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 4 12 12M16 4 4 16" /></svg></button>
@@ -38,6 +40,8 @@
 	/* No borders on focus. Moving with the keyboard shows a soft fill instead. */
 	dialog, button { outline: none; }
 	.box { max-height: calc(100svh - 2rem); overflow-y: auto; }
+	.anchored { --top: max(1rem, (100svh - var(--tallest)) / 2); margin-top: var(--top); margin-bottom: 0; }
+	.anchored .box { max-height: calc(100svh - var(--top) - 1rem); }
 	.filling { width: calc(100vw - 2rem); height: calc(100svh - 2rem); max-height: none; }
 	.filling .box { height: 100%; max-height: none; overflow: hidden; }
 	@media (max-width: 640px) { .filling { width: 100vw; height: 100svh; border-radius: 0; } }
