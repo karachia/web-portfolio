@@ -10,6 +10,7 @@
 			"default": 5
 		},
 		"image": "/assets/music/I_hate_and_I_love_medium.png",
+		"cover": "/assets/home/cover-ihateandilove.webp",
 		"tags": ["string quartet", "quartet", "viola", "violin", "cello"],
 		"date": "2026-06-28",
 		"detailed_instrumentation": "2 Violins, Viola, Cello",
@@ -44,6 +45,7 @@
 		"subcategory": "Duo",
 		"tags": ["Viola", "Piano", "Duo"],
 		"image": "/assets/music/saharnaz_medium.png",
+		"cover": "/assets/home/cover-saharnaz.webp",
 		"coverRound": "/assets/music/saharnaz_small.png",
 		"videos": ["https://www.youtube.com/embed/rPqLWNCM4f8?si=6WE_wVR31GzTmuvD"],
 		"length": {
@@ -114,6 +116,7 @@
 		"title": "Transients",
 		"for": "Solo Piano",
 		"image": "/assets/music/Transients.png",
+		"cover": "/assets/home/cover-transients.webp",
 		"category": "Solo",
 		"subcategory": "Piano",
 		"description": "Transients is a suite of three short piano pieces inspired by the story of <strong>\"Shaykh Sanan and the Christian Maiden\"</strong> from Attar’s 12th-century poem and masterpiece, Mantiq al-Tayr (The Conference of the Birds). The music traces the psychological and spiritual disintegration of a venerable holy man who abandons his faith for a fated obsession. <strong>Fevered Passion</strong> captures the hazy, meandering longing of this initial encounter, leading into the dark stillness of <strong>Quandary</strong>, which reflects the internal struggle of a devastating choice. Finally, <strong>Journey</strong> moves with the inevitability of fate, evoking a transient spiritual passage across an expansive desert landscape.",

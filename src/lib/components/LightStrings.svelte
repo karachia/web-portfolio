@@ -211,6 +211,8 @@
 	.head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1.25rem 2rem; padding: 0 var(--gutter); }
 	h2 { font-size: clamp(2rem, 4vw, 3.5rem); font-weight: 200; line-height: 1.1; letter-spacing: -0.02em; }
 	.all { display: inline-block; margin-top: 0.75rem; text-decoration: underline; text-decoration-color: #ffffff66; text-underline-offset: 0.35em; }
+	.all { position: relative; }
+	.all::before { content: ''; position: absolute; inset: -0.7rem -0.5rem; }
 	.all:hover { text-decoration-color: #fff; }
 	a:focus-visible, button:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
 

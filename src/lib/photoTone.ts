@@ -1,12 +1,13 @@
 import { writable } from 'svelte/store';
 
 // PREVIEW ONLY: lets us compare portraits, in color and black and white. Remove once one is chosen.
-export type Tone = 'color' | 'bw';
+// 'tint' is photo 3's original black and white, which keeps some blue; 'bw' is fully gray.
+export type Tone = 'color' | 'bw' | 'tint';
 export type Shot = 1 | 2 | 3;
 
 export function createTone(fallback: Tone) {
 	const fromUrl = new URLSearchParams(window.location.search).get('photo');
-	return writable<Tone>(fromUrl === 'color' || fromUrl === 'bw' ? fromUrl : fallback);
+	return writable<Tone>(fromUrl === 'color' || fromUrl === 'bw' || fromUrl === 'tint' ? fromUrl : fallback);
 }
 
 export function createShot(fallback: Shot) {

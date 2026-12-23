@@ -31,6 +31,7 @@
 	<hr />
 	<button type="button" aria-pressed={$tone === 'color'} on:click={() => ($tone = 'color')}>Color</button>
 	<button type="button" aria-pressed={$tone === 'bw'} on:click={() => ($tone = 'bw')}>B&amp;W</button>
+	{#if $shot === 3}<button type="button" aria-pressed={$tone === 'tint'} on:click={() => ($tone = 'tint')}>Tint</button>{/if}
 	<hr />
 	<label for="title-scale">Title %</label>
 	<input id="title-scale" type="number" min={TITLE_MIN} max={TITLE_MAX} step="5" value={$titleScale} on:input={resize} on:change={tidy} />

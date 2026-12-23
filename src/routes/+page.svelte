@@ -121,7 +121,8 @@
 <div class="page">
 	<section class="hero" class:playing>
 		{#key `${$shot}-${$tone}`}
-			{@const src = `/assets/home/portrait-${$shot}-${$tone}.webp`}
+			{@const file = $tone === 'color' ? 'color' : $shot === 3 && $tone === 'bw' ? 'gray' : 'bw'}
+			{@const src = `/assets/home/portrait-${$shot}-${file}.webp`}
 			<div class={`photo shot-${$shot}`}>
 				<img {src} alt={alts[$shot]} />
 				<img class="above" {src} alt="" />
@@ -314,6 +315,9 @@
 	.button { padding: 0.8rem 1.5rem; border-radius: 999px; background: #f4f3f1; color: #0b0b0d; font-weight: 600; cursor: pointer; transition: background 0.2s; }
 	.button:hover { background: #cfcdca; }
 	.quiet { text-decoration: underline; text-decoration-color: #ffffff66; text-underline-offset: 0.35em; }
+	/* A taller area to tap, without changing the look. */
+	.quiet { position: relative; }
+	.quiet::before { content: ''; position: absolute; inset: -0.7rem -0.5rem; }
 	.quiet:hover { text-decoration-color: #fff; }
 
 	.works-head { display: flex; flex-direction: column; align-items: flex-start; gap: 0.75rem; padding: 0 var(--gutter); }
@@ -373,6 +377,7 @@
 		.photo.shot-3 { --at: 72% 0; }
 		.shade::before { height: 12rem; }
 		.shade { background: linear-gradient(to top, #0b0b0d 24%, #0b0b0db3 42%, #0b0b0d00 66%); }
+		.film-text { background: linear-gradient(to top, #0b0b0df2 8%, #0b0b0db3 34%, #0b0b0d00 68%); }
 		.contact { grid-template-columns: 1fr; }
 		.contact { --edge: to top; min-height: 0; }
 		.contact-text { grid-column: 1; padding: 4.5rem var(--gutter) 0; }

@@ -23,16 +23,7 @@
 	<title>Sina Karachiani</title>
 	<meta name="description" content="Portfolio of Sina Karachiani, composer, artist, and software engineer." />
 	<link rel="canonical" href={canonicalUrl} />
-	<meta property="og:title" content="Sina Karachiani" />
-	<meta property="og:description" content="Portfolio of Sina Karachiani, composer, artist, and software engineer." />
-	<meta property="og:image" content="https://sinakarachiani.com/assets/web_icon.png" />
-	<meta property="og:type" content="website" />
 	<meta property="og:url" content="https://sinakarachiani.com/" />
-	<meta property="og:site_name" content="Sina Karachiani" />
-	<meta name="twitter:card" content="summary_large_image" />
-	<meta name="twitter:title" content="Sina Karachiani" />
-	<meta name="twitter:description" content="Portfolio of Sina Karachiani, composer, artist, and software engineer." />
-	<meta name="twitter:image" content="https://sinakarachiani.com/assets/web_icon.png" />
 	<meta name="robots" content="index, follow" />
 	<meta name="googlebot" content="index, follow" />
 	<meta name="author" content="Sina Karachiani" />
