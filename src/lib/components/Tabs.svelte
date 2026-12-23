@@ -63,5 +63,7 @@
 	}
 	@media (max-width: 480px) { .tabs { --space: 0.5rem; font-size: 0.875rem; } }
 	@media (max-width: 360px) { .tabs { --space: 0.25rem; font-size: 0.82rem; } }
+	/* Too narrow for equal tabs: each takes what its own words need. */
+	@media (max-width: 360px) { .small { grid-auto-columns: auto; } }
 	@media (prefers-reduced-motion: reduce) { .ready i { transition: none; } }
 </style>

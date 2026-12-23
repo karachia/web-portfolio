@@ -205,6 +205,13 @@
 			"amazonMusic": "https://music.amazon.com/tracks/B0HTBVMPRP/?ref=dm_sh_q9VLhylPkM38bvnCB7HpLwv0V",
 			"soundcloud": "https://soundcloud.com/sinakarachiani/orison-for-string-quartet"
 		},
+		"soundcloud": {
+			"url": "https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/2162692143&color=%23000000",
+			"width": "100%",
+			"height": 180,
+			"link": "https://soundcloud.com/sinakarachiani/orison-for-string-quartet",
+			"title": "Orison for String Quartet"
+		},
 		"score": {
 			"payhipPage": "https://payhip.com/b/4hmKI", 
 			"scoreOptions": [
@@ -568,7 +575,6 @@
 			{ "title": "Dance film", "url": "https://www.youtube.com/embed/zbDhZ-TRa4A?si=H6nahyWuZ7YQCtdp", "related": true }
 		],
 		"recordings": {
-			"listTitle": "Full album",
 			"preview": "https://open.spotify.com/embed/album/5kzwUV5Y6SU1jthWJ2Pdkq?utm",
 			"previewWidth": "100%",
 			"previewHeight": 380,

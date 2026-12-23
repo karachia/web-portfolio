@@ -85,13 +85,13 @@ export function sources(piece: any, autoplay = true): Source[] {
 	};
 	const videos = list(piece.videos).filter((v) => !v.related);
 	const found = videos.map((v, i) => ({ ...video(v, i, videos.length), url: autoplay ? withParams(v.url, { autoplay: '1' }) : v.url }));
-	const named = (block: any) => block.listTitle || 'Audio recording';
+	const named = (block: any, usual = 'Audio recording') => ({ label: block.listTitle || usual, name: block.listTitle || usual });
 	const audio: Source[] = [];
-	if (piece.recordings?.preview) audio.push({ label: 'Spotify', name: named(piece.recordings), site: 'Spotify', kind: 'album', url: withParams(piece.recordings.preview, { theme: '0' }), height: piece.recordings.preview.includes('/track/') ? 152 : 380 });
-	if (piece.customRecording?.url) audio.push({ label: 'Recording', name: named(piece.customRecording), site: '', kind: 'file', url: piece.customRecording.url, recording: piece.customRecording });
-	if (piece.soundcloud?.url) audio.push({ label: 'SoundCloud', name: named(piece.soundcloud), site: 'SoundCloud', kind: 'soundcloud', url: withParams(piece.soundcloud.url, { auto_play: String(autoplay), show_artwork: 'false', color: lights[piece.category] ?? '#ff5500' }), height: piece.soundcloud.height });
-	// One audio source is simply "Audio"; several go by where they come from.
-	if (audio.length === 1) audio[0].label = 'Audio';
+	if (piece.recordings?.preview) audio.push({ ...named(piece.recordings, 'Streaming'), site: 'Spotify', kind: 'album', url: withParams(piece.recordings.preview, { theme: '0' }), height: piece.recordings.preview.includes('/track/') ? 152 : 380 });
+	if (piece.customRecording?.url) audio.push({ ...named(piece.customRecording), site: '', kind: 'file', url: piece.customRecording.url, recording: piece.customRecording });
+	if (piece.soundcloud?.url) audio.push({ ...named(piece.soundcloud), site: 'SoundCloud', kind: 'soundcloud', url: withParams(piece.soundcloud.url, { auto_play: String(autoplay), show_artwork: 'false', color: lights[piece.category] ?? '#ff5500' }), height: piece.soundcloud.height });
+	// Two by the same name go by where they come from in the tabs, which don't say so otherwise.
+	for (const a of audio) if (a.site && audio.some((b) => b !== a && b.name === a.name)) a.label = a.site;
 	return [...found, ...audio];
 }
 
