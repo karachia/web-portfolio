@@ -269,7 +269,7 @@
 	{:else if ready}
 		<div class="columns">
 			<button type="button" class="c-title" class:on={sort === 'title'} on:click={press('title')}>Title</button>
-			<span class="c-for">For</span>
+			<span class="c-for">Instrumentation</span>
 			<button type="button" class:on={sort === 'newest' || sort === 'oldest'} class:up={sort === 'oldest'} on:click={press('newest', 'oldest')}>Year</button>
 			<button type="button" class:on={sort === 'shortest' || sort === 'longest'} class:up={sort === 'shortest'} on:click={press('shortest', 'longest')}>Length</button>
 		</div>
@@ -283,7 +283,7 @@
 						<li>
 							<span class="thumb" style={`--light:${face.light}`}>{#if face.thumb}<img src={face.thumb} alt="" width="48" height="48" loading="lazy" />{/if}</span>
 							{#each versions as r, i (r.piece.id)}
-								<div class="row" class:again={i > 0} class:spot={target?.id === r.piece.id} data-id={r.piece.id} data-kind={r.piece.category} style={`--light:${r.light}`} on:pointerenter={(e) => e.pointerType === 'mouse' && point(e.currentTarget, r.piece.id, r.piece.category)} on:focusin={(e) => point(e.currentTarget, r.piece.id, r.piece.category)}>
+								<div class="row" class:first={!i && versions.length > 1} class:again={i > 0} class:spot={target?.id === r.piece.id} data-id={r.piece.id} data-kind={r.piece.category} style={`--light:${r.light}`} on:pointerenter={(e) => e.pointerType === 'mouse' && point(e.currentTarget, r.piece.id, r.piece.category)} on:focusin={(e) => point(e.currentTarget, r.piece.id, r.piece.category)}>
 									<span class="title">
 										{#if !i}
 											<a href={`/music/${r.piece.id}`}>{r.title.latin}{#if r.title.persian}<span class="persian" lang="fa" dir="rtl">{r.title.persian}</span>{/if}</a>
@@ -438,6 +438,8 @@
 		.columns, .row { grid-template-columns: minmax(0, 1fr) 7.4rem 6.5rem; column-gap: 1.5rem; }
 		.c-for { display: none; }
 		.row { grid-template-areas: 'title year length' 'for year length'; row-gap: 0.1rem; padding: 0.15rem 0; }
+		/* With several versions, each year and length sits beside its own instrumentation. */
+		.row.first { grid-template-areas: 'title title title' 'for year length'; }
 		.row.again { grid-template-areas: 'for year length'; }
 		.again .title { display: none; }
 		.title { grid-area: title; }
@@ -463,7 +465,9 @@
 		.thumb { top: 0.85rem; }
 		li { padding: 0.75rem 0 0.75rem 4rem; }
 		.row { grid-template: 'title year' 'for length' / minmax(0, 1fr) auto; gap: 0.1rem 1rem; min-height: 0; }
-		.row.again { grid-template: 'for year' '. length' / minmax(0, 1fr) auto; min-height: 0; margin-top: 0.75rem; }
+		.row.first { grid-template: 'title title' 'for year' 'for length' / minmax(0, 1fr) auto; }
+		.row.first, .row.again { align-items: baseline; }
+		.row.again { grid-template: 'for year' 'for length' / minmax(0, 1fr) auto; min-height: 0; margin-top: 0.75rem; }
 		.title { grid-area: title; font-size: 1.15rem; }
 		.again .title { display: none; }
 		.for { grid-area: for; color: #cfcdca; }
