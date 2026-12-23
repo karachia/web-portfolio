@@ -88,6 +88,10 @@
 		returnToPlace();
 	});
 
+	// "performed by the Memphis Symphony Orchestra", as music.json words it, and whether it's an excerpt.
+	$: by = (excerpt?.customRecording.subtitle ?? '').replace(/^performed by (the )?/i, '');
+	$: credit = [by, /excerpt/i.test(excerpt?.customRecording.title ?? '') && 'excerpt'].filter(Boolean).join(', ');
+
 	async function toggle() {
 		if (!audio.paused) return audio.pause();
 		try {
@@ -148,7 +152,7 @@
 						<a href={`/music/${excerpt.id}`}>{excerpt.title} <span>for {excerpt.for}</span></a>
 						<p>
 							{#if audioError}The recording couldn't load. Open the piece to listen.
-							{:else}Memphis Symphony Orchestra, excerpt{/if}
+							{:else}{credit}{/if}
 						</p>
 						<div class="scrub">
 							<input

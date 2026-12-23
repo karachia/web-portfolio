@@ -9,7 +9,7 @@ export function loadMusic() {
 	music ??= fetch('/data/music.json')
 		.then((r) => r.json())
 		// PREVIEW ONLY: two made-up pieces that use every option. Never part of the built site.
-		.then(async (all) => (import.meta.env.DEV ? [...(await import('$lib/testPieces.json')).default, ...all] : all))
+		.then(async (all) => (import.meta.env.DEV ? [...all, ...(await import('$lib/testPieces.json')).default] : all))
 		.catch((err) => {
 			music = null;
 			throw err;
