@@ -8,6 +8,7 @@
  *   --keep-first 5        protect more pages at the start from being picked at random (5 at least)
  *   --no-watermark        for a PDF that already has one
  *   --watermark "TEXT"    different watermark text (default "PERUSAL SCORE")
+ *   --darkness 25         how dark the watermark is, from 5 (faint) to 100 (black); default 25
  *   --out <folder>        default: "perusal-scores" in your home folder
  *
  * A removed page is replaced by a notice, so the others keep their number and their side of the book.
@@ -39,6 +40,7 @@ try {
 			'remove-pages': { type: 'string' },
 			'keep-first': { type: 'string', default: '5' },
 			watermark: { type: 'string' },
+			darkness: { type: 'string', default: '25' },
 			'no-watermark': { type: 'boolean' },
 			out: { type: 'string', default: path.join(os.homedir(), 'perusal-scores') }
 		}
@@ -62,6 +64,9 @@ if (keepFirst < 5) stop('--keep-first can\'t be lower than 5. To leave out one o
 if (values.remove && values['remove-pages']) stop('Use either --remove or --remove-pages, not both.');
 if (values.remove && !/^\d+%?$/.test(values.remove)) stop('--remove needs a number of pages, such as 4, or a share, such as 20%.');
 const watermark = values['no-watermark'] ? '' : (values.watermark ?? 'PERUSAL SCORE').trim();
+
+const darkness = whole('darkness', values.darkness.replace(/%$/, ''));
+if (darkness < 5 || darkness > 100) stop('--darkness goes from 5 (faint) to 100 (black).');
 
 const root = path.resolve(values.out);
 const isInside = (folder, parent) => !path.relative(parent, folder).startsWith('..');
@@ -100,7 +105,7 @@ const font = 'font-family="Helvetica Neue, Helvetica, Arial, sans-serif"';
 function stamp({ width: w, height: h }) {
 	const length = Math.hypot(w, h) * 0.72;
 	const angle = (-Math.atan2(h, w) * 180) / Math.PI;
-	return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><text x="${w / 2}" y="${h / 2}" transform="rotate(${angle} ${w / 2} ${h / 2})" text-anchor="middle" dominant-baseline="central" ${font} font-size="${Math.min(length / (watermark.length * 0.68), h * 0.12)}" fill="#000" fill-opacity="0.17">${escape(watermark)}</text></svg>`);
+	return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><text x="${w / 2}" y="${h / 2}" transform="rotate(${angle} ${w / 2} ${h / 2})" text-anchor="middle" dominant-baseline="central" ${font} font-size="${Math.min(length / (watermark.length * 0.68), h * 0.12)}" fill="#000" fill-opacity="${darkness / 100}">${escape(watermark)}</text></svg>`);
 }
 function notice({ width: w, height: h }, number) {
 	const line = (y, size, color, text) => `<text x="${w / 2}" y="${h / 2 + y}" text-anchor="middle" ${font} font-size="${size}" fill="${color}">${text}</text>`;
@@ -153,7 +158,7 @@ try {
 
 	console.log(`
 ${pages.length} pages, ${(bytes / 1024 / 1024).toFixed(1)} MB
-Watermark: ${watermark || 'none added'}
+Watermark: ${watermark ? `${watermark}, darkness ${darkness}` : 'none added'}
 Left out:  ${removed.length ? `${removed.join(', ')}   (to get the same pages again: --remove-pages ${removed.join(',')})` : 'nothing'}
 Saved in:  ${folder}
 

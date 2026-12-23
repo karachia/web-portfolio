@@ -39,6 +39,7 @@ The images are saved in `perusal-scores/<piece id>` in your home folder. Running
 | `--remove-pages 9,14` | Leaves out exactly these pages, even among the first 5 |
 | `--no-watermark` | Adds no watermark, for a PDF that already has one |
 | `--watermark "TEXT"` | Uses this text instead of "PERUSAL SCORE" |
+| `--darkness 35` | Makes the watermark darker or lighter, from 5 (faint) to 100 (black). Normally 25 |
 | `--out <folder>` | Saves somewhere else (not inside this project) |
 
 Pages are counted from the cover, not by the number printed on them.
