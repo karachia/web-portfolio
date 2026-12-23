@@ -62,7 +62,7 @@
 				</li>
 			{/each}
 		</ul>
-		<p class="ways"><a class="pill" href="/">Visit my website</a><a class="quiet" href="/contact">Contact me</a></p>
+		<p class="ways"><a class="pill" href="/">Visit my website</a><a class="pill filled" href="/contact">Contact me</a></p>
 	</div>
 </StagePage>
 
@@ -98,7 +98,7 @@
 	.links img { flex: none; width: 3.75rem; height: 3.75rem; object-fit: cover; border-radius: 0.5rem; }
 	.links span { flex: 1; min-width: 0; line-height: 1.4; color: #cfcdca; }
 	.links strong { display: block; font-size: 1.1rem; font-weight: 500; color: #f4f3f1; }
-	.ways { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.75rem 1.75rem; margin-top: 2rem; }
+	.ways { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.75rem 1rem; margin-top: 2rem; }
 
 	.stream { padding: 1.25rem 1.25rem 1.5rem; }
 	.stream h2 { padding-right: 2.5rem; font-size: 1.6rem; font-weight: 300; letter-spacing: -0.02em; }

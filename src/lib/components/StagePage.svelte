@@ -37,6 +37,7 @@
 </div>
 <div class="foot"><CinematicFooter /></div>
 <DesignSwitch>
+	<slot name="preview" />
 	{#if lightSwitch}<button type="button" aria-pressed={lit} on:click={flip}>Spotlights {lit ? 'on' : 'off'}</button>{/if}
 </DesignSwitch>
 

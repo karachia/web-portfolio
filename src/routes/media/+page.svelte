@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import Icon from 'svelte-awesome';
+	import volumeUp from 'svelte-awesome/icons/volumeUp';
 	import Chevron from '$lib/components/Chevron.svelte';
 	import PlayerModal from '$lib/components/PlayerModal.svelte';
 	import StagePage from '$lib/components/StagePage.svelte';
@@ -65,10 +67,11 @@
 	{:else}
 		{#if releases.length}
 			<section>
-				<h2>Discography</h2>
+				<div class="heading"><i style="--icon:url(/assets/media-features/recording.png)"></i><h2>Discography</h2></div>
 				<ul class="releases">
 					{#each releases as c (c.piece.id)}
 						<li style={`--light:${c.light}`}>
+							<img class="backdrop" src={c.cover} alt="" />
 							{#if c.piece.recordings.comingSoon}
 								<a class="release" href={`/music/${c.piece.id}`}>
 									<span class="picture"><img src={c.cover} alt="" /></span>
@@ -90,7 +93,7 @@
 			</section>
 		{/if}
 		<section>
-			<h2>Watch</h2>
+			<div class="heading"><i style="--icon:url(/assets/media-features/video.png)"></i><h2>Watch</h2></div>
 			<ul class="watch">
 				{#each watch as c, i (c.piece.id)}
 					<li class:first={!i} style={`--light:${c.light}`}>
@@ -111,7 +114,7 @@
 		</section>
 		{#if listen.length}
 			<section>
-				<h2>Listen</h2>
+				<div class="heading"><Icon data={volumeUp} scale={1.7} /><h2>Listen</h2></div>
 				<ul class="listen">
 					{#each listen as c (c.piece.id)}
 						<li style={`--light:${c.light}`}>
@@ -135,6 +138,8 @@
 
 <style>
 	.lead { margin-top: 1rem; font-size: 1.15rem; color: #cfcdca; }
+	.heading { display: flex; align-items: center; gap: 0.7rem; color: var(--accent); }
+	.heading i { width: 1.6rem; height: 1.6rem; background: currentColor; -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; }
 	section { margin-top: clamp(2.25rem, 4.5vw, 3.5rem); }
 	section + section { margin-top: clamp(3.5rem, 7vw, 6rem); }
 	ul { display: grid; gap: clamp(2rem, 4vw, 3.25rem) clamp(1rem, 2.2vw, 2rem); align-content: start; margin-top: 1.25rem; }
@@ -147,13 +152,14 @@
 	/* A piece without a cover gets an empty staff, as in the catalog. */
 	.picture.bare { background: repeating-linear-gradient(transparent 0 9px, color-mix(in srgb, var(--light) 45%, transparent) 9px 10px) 0 45% / 100% 50px no-repeat, linear-gradient(140deg, color-mix(in srgb, var(--light) 16%, #17171a), #17171a); }
 	li button, .release { display: block; width: 100%; text-align: left; cursor: pointer; border-radius: 0.75rem; }
-	.picture { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 0.75rem; background: #17171a; box-shadow: 0 0 0 1px #ffffff1c, 0 1rem 4rem -1rem color-mix(in srgb, var(--light) 25%, transparent); transition: box-shadow 0.4s; }
+	.picture { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 0.75rem; background: #17171a; box-shadow: 0 0 0 1px #ffffff1c; transition: box-shadow 0.4s; }
 	img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-	.picture img { filter: brightness(0.8); transition: filter 0.4s, transform 0.6s ease-out; }
-	.picture svg { position: absolute; left: 0.9rem; bottom: 0.9rem; width: 2.75rem; padding: 0.7rem; border-radius: 50%; background: rgb(11 11 13 / 0.72); box-shadow: inset 0 0 0 1px #ffffff40; fill: #fff; transition: background 0.3s, transform 0.3s; }
-	button:hover .picture, button:focus-visible .picture { box-shadow: 0 0 0 1px color-mix(in srgb, var(--light) 60%, transparent), 0 1rem 5rem -0.5rem color-mix(in srgb, var(--light) 50%, transparent); }
-	button:hover img { filter: none; }
-	button:hover svg { background: color-mix(in srgb, var(--light) 45%, #0b0b0d); transform: scale(1.08); }
+	/* Pictures rest in half-light. Pointing at one brings its own light up, and fills the play button. */
+	.picture img { filter: brightness(0.74); transition: filter 0.5s, transform 0.8s ease-out; }
+	.picture svg { position: absolute; left: 0.9rem; bottom: 0.9rem; width: 2.75rem; padding: 0.7rem; border-radius: 50%; background: rgb(11 11 13 / 0.72); box-shadow: inset 0 0 0 1px #ffffff40; fill: #fff; transition: background 0.3s, fill 0.3s; }
+	li button:hover .picture, li button:focus-visible .picture { box-shadow: 0 0 0 1px #ffffff47; }
+	li button:hover .picture img, li button:focus-visible .picture img { filter: none; transform: scale(1.02); }
+	li button:hover .picture svg, li button:focus-visible .picture svg { background: #f4f3f1; fill: #0b0b0d; }
 	.text { display: block; padding: 0.9rem 0.15rem 0; line-height: 1.45; }
 	strong { display: block; font-size: 1.2rem; font-weight: 400; }
 	.persian { margin-left: 0.6rem; color: var(--dim); }
@@ -171,9 +177,18 @@
 	.first svg { width: 4rem; padding: 1.05rem; left: 1.25rem; bottom: 1.25rem; }
 
 	.releases { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-	.releases .picture { aspect-ratio: 1; border-radius: 0.5rem; }
-	.release:hover .picture { box-shadow: 0 0 0 1px color-mix(in srgb, var(--light) 60%, transparent), 0 1rem 5rem -0.5rem color-mix(in srgb, var(--light) 50%, transparent); }
-	.release:hover img { filter: none; }
+	/* Each release sits on a card in the colors of its own cover: a blurred, darkened copy of it. */
+	.releases { gap: clamp(0.75rem, 1.6vw, 1.5rem); }
+	.releases li { position: relative; isolation: isolate; overflow: hidden; padding: clamp(0.6rem, 1.1vw, 1rem); border-radius: 1rem; background: #17171a; box-shadow: 0 0 0 1px #ffffff1c, 0 1rem 4rem -1rem color-mix(in srgb, var(--light) 25%, transparent); transition: box-shadow 0.4s; }
+	.releases li:has(.release:hover), .releases li:has(.release:focus-visible) { box-shadow: 0 0 0 1px color-mix(in srgb, var(--light) 60%, transparent), 0 1rem 5rem -0.5rem color-mix(in srgb, var(--light) 50%, transparent); }
+	.backdrop { z-index: -1; filter: blur(40px) saturate(1.5) brightness(0.3); transform: scale(1.5); }
+	/* A touch of the piece's spotlight, so black and white covers don't turn plain gray. */
+	.releases li::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(165deg, color-mix(in srgb, var(--light) 16%, transparent), #0b0b0d80 85%); }
+	.releases .picture { aspect-ratio: 1; border-radius: 0.5rem; box-shadow: 0 0.5rem 1.5rem #0007; }
+	.releases .release:hover .picture { box-shadow: 0 0.5rem 1.5rem #0007; }
+	.releases .picture img { filter: brightness(0.9); }
+	.releases .release:hover .picture img { filter: none; }
+	.releases em, .releases .services a { color: #dddbd8; }
 	.services { display: flex; flex-wrap: wrap; margin: 0.35rem 0 0 -0.45rem; }
 	.services a { display: grid; place-items: center; width: 2.5rem; height: 2.75rem; opacity: 0.75; transition: opacity 0.2s; }
 	.services a:hover, .services a:focus-visible { opacity: 1; }
