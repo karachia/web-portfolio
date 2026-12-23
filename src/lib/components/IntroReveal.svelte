@@ -69,7 +69,9 @@
 	.all .art { clip-path: polygon(47.5% 0, 74% 0, 62% 100%, 35.5% 100%); }
 	.all .software { left: 33%; clip-path: polygon(41.5% 0, 100% 0, 100% 100%, 29.5% 100%); }
 
-	.heard::before { content: ''; display: block; width: min(22rem, 60%); height: 1px; margin-bottom: 1.75rem; background: #ffffff4d; }
+	/* As wide as the ensemble names, so the line above them matches. */
+	.heard { width: fit-content; max-width: 100%; }
+	.heard::before { content: ''; display: block; height: 1px; margin-bottom: 1.75rem; background: linear-gradient(to right, transparent, #ffffff80 22%, #ffffff80 78%, transparent); }
 	.heard p { font-size: 0.95rem; color: #a5a3a8; }
 	.heard ul { display: flex; flex-wrap: wrap; gap: 0.35rem clamp(1.75rem, 4vw, 4rem); margin-top: 0.5rem; }
 	.heard li { font-size: clamp(1.1rem, 1.7vw, 1.5rem); font-weight: 300; }
