@@ -65,10 +65,8 @@
 <StagePage beams={['#ff8370', '#f5b83d', '#b592ff']} accent={['#ffc08a', '#ff7f96']}>
 	<div class="top">
 		<h1>Art</h1>
-		<div>
-			<p>I've been drawing and painting since before I could speak, and it's still a joyful, therapeutic way for me to express myself. Many of my pieces are gifts for friends and family: sketches, digital paintings, logos, cartoons, and cards.</p>
-			<p class="ask"><a class="pill" href="/contact?type=artCommission">Commission a drawing</a></p>
-		</div>
+		<p>I've been drawing and painting since before I could speak, and it's still a joyful, therapeutic way for me to express myself. Many of my pieces are gifts for friends and family: sketches, digital paintings, logos, cartoons, and cards.</p>
+		<p class="ask"><a class="pill" href="/contact?type=artCommission">Commission a drawing</a></p>
 	</div>
 
 	{#if state === 'failed'}<p class="failed">The drawings couldn't load. Refresh the page to try again.</p>{/if}
@@ -106,15 +104,13 @@
 {/if}
 
 <style>
-	.top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 36rem); gap: 1.5rem clamp(2rem, 6vw, 5rem); align-items: end; }
-	.top p { font-size: 1.15rem; line-height: 1.7; color: #dddbd8; }
-	.ask { margin-top: 1.5rem; }
+	.top { max-width: 40rem; margin: 0 auto; text-align: center; }
+	.top p { margin-top: 1.25rem; text-wrap: pretty; font-size: 1.15rem; line-height: 1.7; color: #dddbd8; }
 	.failed { margin-top: 3rem; }
 
-	ul { --row: 19rem; display: flex; flex-wrap: wrap; gap: clamp(0.6rem, 1.2vw, 1.1rem); min-height: 60vh; align-content: flex-start; margin-top: clamp(2.5rem, 5vw, 4rem); }
-	li { flex: calc(var(--r) * 100) 1 calc(var(--r) * var(--row)); }
-	/* Takes up what's left of the last row, so its drawings don't stretch. */
-	ul::after { content: ''; flex: 1000 1 0; }
+	ul { --row: 19rem; --most: 1.35; display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(0.6rem, 1.2vw, 1.1rem); min-height: 60vh; align-content: flex-start; margin-top: clamp(2.5rem, 5vw, 4rem); }
+	/* The last row stops growing at --most, and stays in the middle. */
+	li { flex: calc(var(--r) * 100) 1 calc(var(--r) * var(--row)); max-width: calc(var(--r) * var(--row) * var(--most)); }
 	li button { position: relative; display: block; width: 100%; aspect-ratio: var(--r); overflow: hidden; border-radius: 0.4rem; background: #17171a; cursor: pointer; text-align: left; }
 	li img { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.86); transition: filter 0.4s, transform 0.7s ease-out; }
 	li span { position: absolute; inset: auto 0 0; padding: 3rem 1rem 0.85rem; background: linear-gradient(transparent, rgb(11 11 13 / 0.88)); opacity: 0; transition: opacity 0.3s; }
@@ -138,8 +134,7 @@
 	.label svg { width: 1.5rem; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 
 	@media (max-width: 800px) {
-		.top { grid-template-columns: minmax(0, 1fr); }
-		ul { --row: 9.5rem; }
+		ul { --row: 9.5rem; --most: 2.6; }
 		.frame { padding: 4rem 0.75rem 0; }
 	}
 	/* Without a mouse there's nothing to point with, so tapping goes straight to the drawing and its title. */

@@ -322,11 +322,12 @@
 
 	/* Stage lights, one per category, fixed above the screen. The one in use swings to its piece. */
 	.lights { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
-	.lights i { position: absolute; top: -5rem; left: calc(24% + var(--i) * 18%); width: 38rem; height: 44rem; margin-left: -19rem; filter: blur(48px); opacity: 0.5; transform-origin: 50% 0; transform: rotate(calc(24deg - var(--i) * 13deg)); transition: opacity 0.8s, transform 0.9s cubic-bezier(0.3, 0.7, 0.2, 1); will-change: transform, opacity; }
+	.lights i { position: absolute; top: -5rem; left: calc(24% + var(--i) * 18%); width: 38rem; height: 44rem; margin-left: -19rem; filter: blur(48px); opacity: 0.5; transform-origin: 50% 0; transform: rotate(calc(24deg - var(--i) * 13deg)); transition: opacity 0.8s, transform 0.9s cubic-bezier(0.3, 0.7, 0.2, 1); will-change: transform, opacity; animation: arrive 1.4s ease-out; }
 	.lights b { position: absolute; inset: 0; background: linear-gradient(var(--light), color-mix(in srgb, var(--light) 40%, transparent) 45%, transparent 92%); clip-path: polygon(43% 0, 57% 0, 96% 100%, 4% 100%); transform-origin: 50% 0; animation: sway 14s calc(var(--i) * -4.3s) ease-in-out infinite alternate; }
 	.lights.away i { opacity: 0.16; }
 	.lights.any i { opacity: 0.12; }
 	.lights.any .lit { opacity: 0.62; }
+	@keyframes arrive { from { opacity: 0; } }
 	@keyframes sway { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }
 	.controls, .columns, .lists, .empty { position: relative; }
 
@@ -479,7 +480,7 @@
 		select { padding: 0 1.75rem 0 0.8rem; background-position: right 0.35rem center; }
 	}
 	@media (prefers-reduced-motion: reduce) {
-		.lights b, .panel { animation: none; }
+		.lights i, .lights b, .panel { animation: none; }
 		.lights i, .row, .row::before, .views::before, .play { transition: none; }
 	}
 </style>

@@ -56,7 +56,7 @@
 	<meta name="description" content="Listen to and watch performances of music by Sina Karachiani." />
 </svelte:head>
 
-<StagePage lightSwitch beams={['#45d1b8', '#6fb4ff', '#b592ff']} accent={['#8ff0d4', '#5cb8ff']}>
+<StagePage lightSwitch waves glow={0.38} beams={['#45d1b8', '#6fb4ff', '#b592ff']} accent={['#8ff0d4', '#5cb8ff']}>
 	<h1>Recordings</h1>
 	<p class="lead">Releases, performances, score videos, and a dance film.</p>
 
