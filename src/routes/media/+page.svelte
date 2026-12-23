@@ -35,8 +35,7 @@
 
 	onMount(async () => {
 		try {
-			// PREVIEW ONLY: the made-up test pieces stay out of this page.
-			const music = (await loadMusic()).filter((p) => !/^test/.test(p.id) && p.showOnRecordingsPage !== false).sort((a, b) => b.date.localeCompare(a.date));
+			const music = (await loadMusic()).filter((p) => p.showOnRecordingsPage !== false).sort((a, b) => b.date.localeCompare(a.date));
 			const all = music.map(describe);
 			// Anything with "recordings" in music.json is a release. The ones still to come go last.
 			const coming = (c: any) => Number(!!c.piece.recordings.comingSoon);
@@ -55,7 +54,7 @@
 	<meta name="description" content="Listen to and watch performances of music by Sina Karachiani." />
 </svelte:head>
 
-<StagePage lightSwitch waves glow={0.38} beams={['#45d1b8', '#6fb4ff', '#b592ff']} accent={['#8ff0d4', '#5cb8ff']}>
+<StagePage waves glow={0.38} beams={['#45d1b8', '#6fb4ff', '#b592ff']} accent={['#8ff0d4', '#5cb8ff']}>
 	<h1>Recordings</h1>
 	<p class="lead">Releases, performances, score videos, and a dance film.</p>
 

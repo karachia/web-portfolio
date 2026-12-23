@@ -42,11 +42,6 @@
 		timer = setTimeout(() => (copied = ''), 2500);
 	}
 
-	let glowing = localStorage.getItem('preview-image-glow') !== 'off';
-	function flipGlow() {
-		glowing = !glowing;
-		localStorage.setItem('preview-image-glow', glowing ? 'on' : 'off');
-	}
 </script>
 
 <svelte:head>
@@ -54,10 +49,7 @@
 	<meta name="description" content="Sina Karachiani is an Iranian-American composer, pianist, artist, and software engineer based in San Francisco. Read his story, and a bio for programs and press." />
 </svelte:head>
 
-<StagePage lightSwitch lightsOn={false} glow={0.28} beams={['#b592ff', '#f5b83d']} accent={['#ffc08a', '#ff7f96']}>
-	<!-- PREVIEW ONLY: turns the light around the pictures on and off. -->
-	<button slot="preview" type="button" aria-pressed={glowing} on:click={flipGlow}>Image glow {glowing ? 'on' : 'off'}</button>
-
+<StagePage glow={0} beams={['#b592ff', '#f5b83d']} accent={['#ffc08a', '#ff7f96']}>
 	<section class="hero">
 		<div class="photo">
 			<img srcset="/assets/about/portrait-small.webp 900w, /assets/about/portrait.webp 1600w" sizes="(max-width: 800px) 130vw, 65vw" src="/assets/about/portrait.webp" alt="Sina at the piano, turning to look at the camera" />
@@ -70,7 +62,7 @@
 		</div>
 	</section>
 
-	<div class="story" class:glowing id="story">
+	<div class="story" id="story">
 		<section>
 			<a class="picture" href="/art?piece=artwork-3"><img src="/assets/art/web/artwork-3.webp" alt="My drawing of a woman dancing in front of a stained-glass window" loading="lazy" width="1499" height="2000" /></a>
 			<div>
@@ -152,9 +144,8 @@
 	.story section { display: grid; grid-template-columns: minmax(0, 24rem) minmax(0, 34rem); justify-content: center; align-items: center; gap: clamp(2rem, 7vw, 6.5rem); }
 	.story section:nth-child(even) { grid-template-columns: minmax(0, 34rem) minmax(0, 24rem); }
 	.story section:nth-child(even) .picture { order: 1; }
-	.picture { display: block; border-radius: 0.5rem; overflow: hidden; box-shadow: 0 0 0 1px #ffffff14, 0 1.5rem 5rem -1rem transparent; transition: box-shadow 0.5s; }
-	/* The light behind a picture: barely there at rest, or gone with the glow off, and it comes up on hover. */
-	.glowing .picture { box-shadow: 0 0 0 1px #ffffff14, 0 1.5rem 5rem -1rem color-mix(in srgb, var(--light) 11%, transparent); }
+	/* The light behind a picture: barely there at rest, and it comes up on hover. */
+	.picture { display: block; border-radius: 0.5rem; overflow: hidden; box-shadow: 0 0 0 1px #ffffff14, 0 1.5rem 5rem -1rem color-mix(in srgb, var(--light) 11%, transparent); transition: box-shadow 0.5s; }
 	.story .picture:hover, .story .picture:focus-visible { box-shadow: 0 0 0 1px #ffffff14, 0 1.5rem 5rem -1rem color-mix(in srgb, var(--light) 27%, transparent); }
 	/* will-change keeps Safari from moving a picture to a new layer for each animation, which makes it jump. */
 	.picture img { width: 100%; height: auto; max-height: 34rem; object-fit: cover; filter: brightness(0.9); transition: filter 0.4s; will-change: filter; }

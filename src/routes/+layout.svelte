@@ -1,23 +1,14 @@
 <script lang="ts">
 	import '../app.css';
-	import Navbar from '$lib/Navbar.svelte';
 	import CinematicNav from '$lib/components/CinematicNav.svelte';
 	import { page } from '$app/stores';
-	
-	// Pages already in the dark design; the rest keep the old menu until they're moved over.
-	const dark = /^\/(about|media|art|contact|explore|music(\/[^/]+)?)?$/;
-	$: path = $page.url.pathname.replace(/(.)\/$/, '$1');
 
 	// Create canonical URL based on current page
 	$: canonicalUrl = `https://sinakarachiani.com${$page.url.pathname}`;
 
 </script>
 
-{#if dark.test(path)}
-	<CinematicNav />
-{:else}
-	<Navbar />
-{/if}
+<CinematicNav />
 <div class="pt-20">
 	<slot />
 </div>

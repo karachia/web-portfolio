@@ -79,7 +79,7 @@ src/
 ├── lib/
 │   ├── components/     # Reusable Svelte components
 │   ├── utils/         # Utility functions
-│   └── Navbar.svelte  # Navigation component
+│   └── components/     # Page parts, such as the menu, footer and players
 ├── routes/            # SvelteKit pages
 │   ├── about/         # About page
 │   ├── art/           # Art gallery

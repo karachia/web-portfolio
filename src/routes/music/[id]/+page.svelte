@@ -4,7 +4,6 @@
 	import { page } from '$app/stores';
 	import Chevron from '$lib/components/Chevron.svelte';
 	import CinematicFooter from '$lib/components/CinematicFooter.svelte';
-	import DesignSwitch from '$lib/components/DesignSwitch.svelte';
 	import PerusalViewer from '$lib/components/PerusalViewer.svelte';
 	import PhotoWall from '$lib/components/PhotoWall.svelte';
 	import RecordingList from '$lib/components/RecordingList.svelte';
@@ -262,7 +261,6 @@
 	{/if}
 </div>
 <div class="foot"><CinematicFooter /></div>
-<DesignSwitch />
 
 <style>
 	.page, .foot { --gutter: clamp(1.25rem, 4.5vw, 4.5rem); --footer: calc(5.5rem + env(safe-area-inset-bottom)); --dim: #a5a3a8; --line: #ffffff1f; position: relative; z-index: 2; background: #0b0b0d; color: #f4f3f1; font-weight: 300; }
