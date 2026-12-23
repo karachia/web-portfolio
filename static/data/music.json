@@ -49,8 +49,9 @@
 		"thumb": "/assets/music/thumbs/saharnaz_small.webp",
 		"cover": "/assets/home/cover-saharnaz.webp",
 		"coverRound": "/assets/music/saharnaz_small.png",
-		"videos": ["https://www.youtube.com/embed/rPqLWNCM4f8?si=6WE_wVR31GzTmuvD"],
-		"recordingTitles": { "videos": ["Performance"] },
+		"videos": [
+			{ "title": "Performance", "url": "https://www.youtube.com/embed/rPqLWNCM4f8?si=6WE_wVR31GzTmuvD" }
+		],
 		"length": {
 			"min": 9,
 			"max": 10.5
@@ -190,8 +191,9 @@
 		},
 		"date": "2025-05-12",
 		"detailed_instrumentation": "2 Violins, Viola, Cello",
-		"videos": ["https://www.youtube.com/embed/OSNETvVimig?si=Ss4tCKblQ1LB_0D2"],
-		"recordingTitles": { "videos": ["Score video"] },
+		"videos": [
+			{ "title": "Score video", "url": "https://www.youtube.com/embed/OSNETvVimig?si=Ss4tCKblQ1LB_0D2" }
+		],
 		"recordings": {
 			"preview": "",
 			"previewWidth": "100%",
@@ -381,8 +383,9 @@
 		"category": "Chamber",
 		"subcategory": "Quartet",
 		"detailed_instrumentation": "Violin, French Horn in F, Piano, Percussion",
-		"videos": ["https://www.youtube.com/embed/s0oUMY2HJh0?si=_-zSLvokxsQi6n88"],
-		"recordingTitles": { "videos": ["Performance"] },
+		"videos": [
+			{ "title": "Performance", "url": "https://www.youtube.com/embed/s0oUMY2HJh0?si=_-zSLvokxsQi6n88" }
+		],
 		"tags": [],
 		"length": {
 			"min": 6,
@@ -443,7 +446,7 @@
 	},
 	{
 		"id": "coolAndGoodDuo",
-		"title": "Cool & Good (Duo Version)",
+		"title": "Cool & Good",
 		"for": "Piano & Alto Saxophone",
 		"dedication": "Dedicated to the victims of flight 752",
 		"category": "Chamber",
@@ -526,7 +529,8 @@
 	},
 	{
 		"id": "whirlingOnwardDanceFilm",
-		"title": "Dance Film: Whirling, Onward…",
+		"format": "Dance film",
+		"title": "Whirling, Onward…",
 		"category": "Large Ensemble",
 		"subcategory": "Orchestra",
 		"description": "\"Whirling, Onward…\" is a deeply personal compilation of the emotional landscape I navigated over the past few years prior to composing this piece. It portrays the anxious mind of a young adult, wrestling with determination to forge his own path, discover his destiny and purpose, find his people, understand himself, and ultimately make sense of life. This music echoes a mind constantly whirling, reflecting on all past and present events while acutely aware of, and concerned about, what the future holds. It embodies the countless small triumphs and setbacks of daily life, the clash of our hopes and fears, joys and regrets, strengths and weaknesses, and the vivid divide between fantasy and reality, all fueled by a yearning for happiness and fulfillment and a profound fear of loneliness.\n\n The composition is built upon three constantly evolving musical ideas, reappearing in new colors, characters, and moods, much like a stream of consciousness. It unfolds in three continuous parts:\n\n <strong>• Muse:</strong> Depicts the decision-making process; summoning the courage to simply try, not knowing what the outcome will be. Partial references to the main theme gradually culminate in its full emergence at the very end of the section, voiced by strings and celesta.\n\n <strong>• Whirling:</strong> Representing interactions with the physical world, this part illustrates our attempts in life—succeeding in some, failing in many. It is playful but volatile, unpredictable, and rapidly changing.\n\n <strong>• Onward:</strong> Commencing with Haydn’s Hornsignal Symphony—a concert within a concert—this serves as a reference to the external world, musically linked by a shared octave-jump motif. Earlier themes and motives are gradually layered over or interject, ultimately dramatically take over and draw the listener into a state of contemplation, disconnected from the physical world, looking deep within one's own heart and mind. Ultimately, a path forward becomes clear. The struggles and wounds of the past remain fresh, but now there is a distinct direction. There is focus. And there is renewed hope. \n\n I envision this piece as a solitary voyage to the moon, perhaps in a spaceship that cannot be stopped. Behind us is the Earth, where our past and memories reside. Ahead, the moon looms—daunting, unknown, and mysterious. During this unstoppable journey, we are left with thoughts of the past and the future, ceaselessly whirling in our minds.",
@@ -540,8 +544,9 @@
 		"image": "/assets/music/whirlingdancefilm.png",
 		"thumb": "/assets/music/thumbs/whirlingdancefilm.webp",
 		"soundcloud": "",
-		"videos": ["https://www.youtube.com/embed/zbDhZ-TRa4A?si=H6nahyWuZ7YQCtdp"],
-		"recordingTitles": { "videos": ["Dance film"] },
+		"videos": [
+			{ "title": "Dance film", "url": "https://www.youtube.com/embed/zbDhZ-TRa4A?si=H6nahyWuZ7YQCtdp" }
+		],
 		"recordings": [],
 		"otherVersions": [
 			"whirlingOnward"
@@ -549,7 +554,6 @@
 	},
 	{
 		"id": "whirlingOnward",
-		"player": "audio",
 		"title": "Whirling, Onward…",
 		"for": "Orchestra",
 		"category": "Large Ensemble",
@@ -566,9 +570,11 @@
 		"thumb": "/assets/music/thumbs/whirling.webp",
 		"cover": "/assets/home/whirling.webp",
 		"soundcloud": "",
-		"videos": ["https://www.youtube.com/embed/zbDhZ-TRa4A?si=H6nahyWuZ7YQCtdp"],
-		"recordingTitles": { "videos": ["Dance film"], "spotify": "Full album" },
+		"videos": [
+			{ "title": "Dance film", "url": "https://www.youtube.com/embed/zbDhZ-TRa4A?si=H6nahyWuZ7YQCtdp", "related": true }
+		],
 		"recordings": {
+			"listTitle": "Full album",
 			"preview": "https://open.spotify.com/embed/album/5kzwUV5Y6SU1jthWJ2Pdkq?utm",
 			"previewWidth": "100%",
 			"previewHeight": 380,
@@ -618,8 +624,10 @@
 		"thumb": "/assets/music/thumbs/carolyn.webp",
 		"cover": "/assets/home/cover-carolyn.webp",
 		"soundcloud": "",
-		"videos": ["https://www.youtube.com/embed/j8Gl8GBnBWI?si=jMhezp8BxJLLg0K-", "https://www.youtube.com/embed/_nDSGgHhAjY?si=nMPSyhvSJ957PaGi"],
-		"recordingTitles": { "videos": ["Performance", "Score video"] },
+		"videos": [
+			{ "title": "Performance", "url": "https://www.youtube.com/embed/j8Gl8GBnBWI?si=jMhezp8BxJLLg0K-" },
+			{ "title": "Score video", "url": "https://www.youtube.com/embed/_nDSGgHhAjY?si=nMPSyhvSJ957PaGi" }
+		],
 		"recordings": {
 			"preview": "https://open.spotify.com/embed/track/3msZZf2N0fzpsr7alLwvwj?utm_source=generator",
 			"previewWidth": "100%",
@@ -696,8 +704,9 @@
 		"detailed_instrumentation": "Flute, Oboe, Clarinet, Bassoon",
 		"image": "",
 		"soundcloud": "",
-		"videos": ["https://www.youtube.com/embed/piN8LccY_iI?si=gNnU8O-8hGwZ65VA"],
-		"recordingTitles": { "videos": ["Performance"] },
+		"videos": [
+			{ "title": "Performance", "url": "https://www.youtube.com/embed/piN8LccY_iI?si=gNnU8O-8hGwZ65VA" }
+		],
 		"recordings": [],
 		"movements": [
 			{
@@ -766,8 +775,9 @@
 		"date": "2016-11-11",
 		"detailed_instrumentation": "",
 		"soundcloud": "",
-		"videos": ["https://www.youtube.com/embed/xsoLlCgB1rk?si=vmc1JqRktdy0x986"],
-		"recordingTitles": { "videos": ["Performance"] },
+		"videos": [
+			{ "title": "Performance", "url": "https://www.youtube.com/embed/xsoLlCgB1rk?si=vmc1JqRktdy0x986" }
+		],
 		"image": "/assets/music/persistence_medium.png",
 		"thumb": "/assets/music/thumbs/persistence.webp",
 		"cover": "/assets/home/cover-persistence.webp",

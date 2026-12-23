@@ -10,10 +10,42 @@ const read = (name) => {
 	}
 };
 
-/** Stops the build, with a readable reason, when static/data/home.json has a mistake in it. */
-export function checkHomeData(home = read('home.json'), music = read('music.json')) {
-	const ids = new Set(music.map((piece) => piece.id));
+const categories = ['Large Ensemble', 'Chamber', 'Solo', 'Vocal', 'Open Instrumentation'];
+
+/** Mistakes in music.json that would leave something missing or broken on the site. */
+function checkMusic(music, ids) {
 	const problems = [];
+	const seen = new Set();
+	for (const [i, piece] of music.entries()) {
+		const name = piece.id ? `"${piece.id}"` : `Piece number ${i + 1}`;
+		for (const field of ['id', 'title', 'category', 'date', 'length']) if (!piece[field]) problems.push(`${name} has no "${field}"`);
+		if (seen.has(piece.id)) problems.push(`${name} is used by two pieces`);
+		seen.add(piece.id);
+		if (piece.category && !categories.includes(piece.category)) problems.push(`${name} has the category "${piece.category}", which should be one of: ${categories.join(', ')}`);
+		if (piece.length && piece.length.default === undefined && (piece.length.min === undefined || piece.length.max === undefined)) problems.push(`${name} needs a "default" length, or both "min" and "max"`);
+		for (const video of piece.videos ?? []) if (typeof video?.url !== 'string') problems.push(`${name} has a video that isn't written as { "title": "...", "url": "..." }`);
+		for (const other of piece.otherVersions ?? []) if (!ids.has(other)) problems.push(`${name} lists "${other}" in "otherVersions", which is not a piece id`);
+	}
+	return problems;
+}
+
+const stop = (file, problems) => {
+	if (problems.length) throw new Error(`Please fix static/data/${file}:\n${problems.map((p) => `  - ${p}`).join('\n')}\n`);
+};
+
+/** Stops the build, with a readable reason, when one of the files in static/data has a mistake in it. */
+export function checkHomeData(home = read('home.json'), music = read('music.json'), explore = read('explore.json'), about = read('about.json')) {
+	const ids = new Set(music.map((piece) => piece.id));
+	stop('music.json', checkMusic(music, ids));
+	const strangers = (list) => list.filter((item) => !ids.has(item.piece)).map((item) => `"${item.piece}" is not a piece id in music.json`);
+	stop('explore.json', strangers(explore));
+	stop('about.json', strangers(about.milestones));
+
+	const problems = [];
+	const player = music.find((piece) => piece.id === home.player);
+	if (!player?.customRecording?.url) problems.push(`"player" should be the id of a piece with a "customRecording", and "${home.player}" isn't`);
+	const film = music.find((piece) => piece.id === home.film?.piece);
+	if (!film?.videos?.some((video) => !video.related)) problems.push(`"film.piece" should be the id of a piece with a video, and "${home.film?.piece}" isn't`);
 	const lists = {
 		'music.always': home.music?.always,
 		'music.random': home.music?.random,
@@ -37,5 +69,5 @@ export function checkHomeData(home = read('home.json'), music = read('music.json
 	if (Array.isArray(lists['music.always']) && Array.isArray(lists['music.random']))
 		for (const id of lists['music.always']) if (lists['music.random'].includes(id)) problems.push(`"${id}" is in both "music.always" and "music.random"`);
 
-	if (problems.length) throw new Error(`Please fix static/data/home.json:\n${problems.map((p) => `  - ${p}`).join('\n')}\n`);
+	stop('home.json', problems);
 }

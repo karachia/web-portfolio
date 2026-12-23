@@ -13,11 +13,10 @@ export const cost = (price: number) => (price ? `$${Number.isInteger(price) ? pr
 export const scoreLink = (piece: any, { productId: id, variantId }: any) =>
 	id ? `https://payhip.com/buy?link=${id}${variantId ? `&variant_combination[${id}]=${variantId}` : ''}` : `/contact?type=scorePurchase&piece=${piece.id}`;
 
-/** Versions of one piece share a title: "Cool & Good (Duo Version)" and "Dance Film: Whirling, Onward…" drop the extra words. */
-export const baseTitle = (piece: any) => piece.title.replace(/^Dance Film:\s*/i, '').replace(/\s*\([^)]*\bversion\)$/i, '');
-
 export const forces = (piece: any): string =>
-	/^Dance Film:/i.test(piece.title) ? 'Dance film' : piece.for || piece.detailed_instrumentation || piece.subcategory;
+	piece.format || piece.for || piece.detailed_instrumentation || piece.subcategory;
+/** The line under a title: "for String Quartet", or the "format" of something else, such as "Dance film". */
+export const written = (piece: any): string => piece.format || `for ${forces(piece)}`;
 
 export function years(piece: any) {
 	const latest = piece.date.slice(0, 4);
@@ -50,7 +49,7 @@ const plain = (text: string) =>
 
 export function searchText(piece: any) {
 	const { latin, persian } = splitTitle(piece.title);
-	const parts = [latin, persian, piece.for, piece.detailed_instrumentation, piece.category, piece.subcategory, ...(piece.tags ?? []), years(piece), piece.summary, piece.dedication];
+	const parts = [latin, persian, piece.for, piece.detailed_instrumentation, piece.category, piece.subcategory, ...(piece.tags ?? []), years(piece), piece.summary, piece.dedication, piece.format];
 	return ` ${plain(parts.filter(Boolean).join(' '))} `;
 }
 /** Every word typed must start a word of the piece, so "sax" finds saxophone. A plural "s" is ignored. */
@@ -63,38 +62,36 @@ export const matches = (text: string, query: string) =>
 /** `label` is for tabs. `name`, `site` and `picture` are for the list on a piece's page. */
 export type Source = { label: string; name: string; site: string; picture?: string; kind: 'video' | 'soundcloud' | 'album' | 'file'; url: string; height?: number; recording?: any };
 
-/** A video by its address, named by "recordingTitles" in music.json. The picture is a still from the middle of it. */
-function video(piece: any, url: string, i: number, count: number, plain: string): Source {
+/** A video from "videos" in music.json. The picture is a still from the middle of it. */
+function video({ title, url }: any, i: number, count: number): Source {
 	const id = url.match(/youtube\.com\/embed\/([\w-]+)/)?.[1];
-	const name = piece.recordingTitles?.videos?.[i] ?? (count > 1 ? `${plain} ${i + 1}` : plain);
+	const name = title || (count > 1 ? `Video ${i + 1}` : 'Video');
 	return { label: name, name, site: id ? 'YouTube' : '', picture: id && `https://i.ytimg.com/vi/${id}/mq2.jpg`, kind: 'video', url };
 }
 
-/** Everything playable for a piece, videos first. */
+/** Everything playable for a piece, videos first. A video marked "related" isn't of the piece itself, so it's left out. */
 export function sources(piece: any, autoplay = true): Source[] {
 	const withParams = (url: string, params: Record<string, string>) => {
 		const u = new URL(url);
 		for (const key in params) u.searchParams.set(key, params[key]);
 		return u.href;
 	};
-	// "player": "audio" in music.json keeps a piece's videos out of this player, for a video that isn't of the piece itself.
-	const videos = piece.player === 'audio' ? [] : list(piece.videos);
-	const found = videos.map((url, i) => ({ ...video(piece, url, i, videos.length, 'Video'), url: autoplay ? withParams(url, { autoplay: '1' }) : url }));
-	const named = (key: string) => piece.recordingTitles?.[key] ?? 'Audio recording';
+	const videos = list(piece.videos).filter((v) => !v.related);
+	const found = videos.map((v, i) => ({ ...video(v, i, videos.length), url: autoplay ? withParams(v.url, { autoplay: '1' }) : v.url }));
+	const named = (block: any) => block.listTitle || 'Audio recording';
 	const audio: Source[] = [];
-	if (piece.recordings?.preview) audio.push({ label: 'Spotify', name: named('spotify'), site: 'Spotify', kind: 'album', url: withParams(piece.recordings.preview, { theme: '0' }), height: piece.recordings.preview.includes('/track/') ? 152 : 380 });
-	if (piece.customRecording?.url) audio.push({ label: 'Recording', name: named('file'), site: '', kind: 'file', url: piece.customRecording.url, recording: piece.customRecording });
-	if (piece.soundcloud?.url) audio.push({ label: 'SoundCloud', name: named('soundcloud'), site: 'SoundCloud', kind: 'soundcloud', url: withParams(piece.soundcloud.url, { auto_play: String(autoplay), show_artwork: 'false', color: lights[piece.category] ?? '#ff5500' }), height: piece.soundcloud.height });
+	if (piece.recordings?.preview) audio.push({ label: 'Spotify', name: named(piece.recordings), site: 'Spotify', kind: 'album', url: withParams(piece.recordings.preview, { theme: '0' }), height: piece.recordings.preview.includes('/track/') ? 152 : 380 });
+	if (piece.customRecording?.url) audio.push({ label: 'Recording', name: named(piece.customRecording), site: '', kind: 'file', url: piece.customRecording.url, recording: piece.customRecording });
+	if (piece.soundcloud?.url) audio.push({ label: 'SoundCloud', name: named(piece.soundcloud), site: 'SoundCloud', kind: 'soundcloud', url: withParams(piece.soundcloud.url, { auto_play: String(autoplay), show_artwork: 'false', color: lights[piece.category] ?? '#ff5500' }), height: piece.soundcloud.height });
 	// One audio source is simply "Audio"; several go by where they come from.
 	if (audio.length === 1) audio[0].label = 'Audio';
 	return [...found, ...audio];
 }
 
-/** For a piece's own page: nothing starts by itself, and a video kept out of the catalog player comes last. */
+/** For a piece's own page: nothing starts by itself, and related videos come last. */
 export function pageSources(piece: any): Source[] {
-	const own = sources(piece, false);
-	if (piece.player !== 'audio') return own;
-	return [...own, ...list(piece.videos).map((url, i, all) => video(piece, url, i, all.length, 'Film'))];
+	const related = list(piece.videos).filter((v) => v.related);
+	return [...sources(piece, false), ...related.map((v, i) => video(v, i, related.length))];
 }
 
 /** Two colors that stand out against each category's light, for the gradient of its headings. */

@@ -10,7 +10,8 @@
 	import RecordingList from '$lib/components/RecordingList.svelte';
 	import RecordingPlayer from '$lib/components/RecordingPlayer.svelte';
 	import ScoreDialog from '$lib/components/ScoreDialog.svelte';
-	import { accents, baseTitle, cost, duration, forces, lights, pageSources, perusalHost, scoreLink, years, type Source } from '$lib/catalog';
+	import { accents, cost, duration, forces, lights, pageSources, perusalHost, scoreLink, years, type Source } from '$lib/catalog';
+	import { dimBright } from '$lib/dimBright';
 	import { coverOf, loadMusic, splitTitle } from '$lib/homeData';
 
 	const services = { spotify: ['Spotify', 'spotify'], appleMusic: ['Apple Music', 'apple-music'], youtubeMusic: ['YouTube Music', 'youtube-music'], amazonMusic: ['Amazon Music', 'amazon-music'], soundcloud: ['SoundCloud', 'soundcloud'] };
@@ -28,8 +29,8 @@
 
 	// Everything follows the address, so going from one piece to another updates the page.
 	$: piece = music.find((p) => p.id === $page.params.id);
-	$: title = piece ? splitTitle(baseTitle(piece)) : { latin: '', persian: '' };
-	$: written = !piece ? '' : /^Dance Film:/i.test(piece.title) ? 'Dance film' : piece.for ? `for ${piece.for}` : '';
+	$: title = piece ? splitTitle(piece.title) : { latin: '', persian: '' };
+	$: written = !piece ? '' : piece.format ? piece.format : piece.for ? `for ${piece.for}` : '';
 	$: light = lights[piece?.category] ?? '#f4f3f1';
 	$: accent = accents[piece?.category] ?? ['#f4f3f1', '#cfcdca'];
 	$: options = piece ? pageSources(piece) : [];
@@ -54,7 +55,7 @@
 	$: note = (piece?.description ?? '').replace(/(\s|<br\s*\/?>)+$/i, '');
 	$: instruments = piece?.detailed_instrumentation ?? '';
 
-	const latin = (p: any) => splitTitle(baseTitle(p)).latin;
+	const latin = (p: any) => splitTitle(p.title).latin;
 	// music.json lists related pieces together; the ones sharing this title are versions of it.
 	$: linked = (piece?.otherVersions ?? []).map((id: string) => music.find((p) => p.id === id)).filter(Boolean);
 	$: groups = [
@@ -125,7 +126,7 @@
 			<a class="back" href="/music" on:click={back}><svg viewBox="0 0 8 12" aria-hidden="true"><path d="M6.5 1.5 2 6l4.5 4.5" /></svg>All music</a>
 
 			<header class:pictured={piece.image}>
-				{#if piece.image}<div class="cover"><img src={coverOf(piece)} alt={`Cover of ${title.latin}`} /><img class="echo" src={coverOf(piece)} alt="" /></div>{/if}
+				{#if piece.image}<div class="cover" use:dimBright><img src={coverOf(piece)} alt={`Cover of ${title.latin}`} /><img class="echo" src={coverOf(piece)} alt="" /></div>{/if}
 				<div class="intro">
 					<h1>{title.latin}{#if title.persian}<span class="persian" lang="fa" dir="rtl">{title.persian}</span>{/if}</h1>
 					{#if written}<p class="written">{written}</p>{/if}
@@ -229,8 +230,8 @@
 									<a href={`/music/${p.id}`}><b>{forces(p)}</b><span class="dim">{years(p)}{#if p.length}<span class="dot">·</span>{duration(p.length)}{/if}</span></a>
 								{:else}
 									<a href={`/music/${p.id}`}>
-										{#if p.image}<img src={coverOf(p)} alt="" loading="lazy" />{:else}<i class="blank"></i>{/if}
-										<b>{splitTitle(baseTitle(p)).latin}</b>
+										<span class="frame">{#if p.image}<img src={coverOf(p)} alt="" loading="lazy" />{:else}<i class="blank"></i>{/if}</span>
+										<b>{splitTitle(p.title).latin}</b>
 										<span class="dim">{forces(p)}</span>
 									</a>
 								{/if}
@@ -273,7 +274,7 @@
 
 	/* The piece's own stage light, falling from above onto its cover and title. */
 	.page > .lamp { position: absolute; inset: 0 0 auto; height: 58rem; overflow: hidden; pointer-events: none; -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
-	.lamp i { position: absolute; top: -8rem; left: 50%; width: 74rem; height: 62rem; margin-left: -30rem; filter: blur(56px); opacity: 0.55; animation: arrive 1.4s ease-out; }
+	.lamp i { position: absolute; top: -8rem; left: 50%; width: 74rem; height: 62rem; margin-left: -30rem; filter: blur(60px); opacity: 0.44; animation: arrive 1.4s ease-out; }
 	.lamp b { position: absolute; inset: 0; background: linear-gradient(var(--light), color-mix(in srgb, var(--light) 38%, transparent) 42%, transparent 90%); clip-path: polygon(44% 0, 56% 0, 98% 100%, 2% 100%); transform-origin: 50% 0; animation: sway 16s ease-in-out infinite alternate; }
 	@keyframes arrive { from { opacity: 0; } }
 	@keyframes sway { from { transform: rotate(2.5deg); } to { transform: rotate(-2.5deg); } }
@@ -286,9 +287,9 @@
 	header { display: grid; gap: clamp(2rem, 5vw, 5rem); align-items: center; }
 	.pictured { grid-template-columns: minmax(0, 1fr) minmax(0, 25rem); }
 	.cover { position: relative; grid-column: 2; grid-row: 1; aspect-ratio: 1; border-radius: 0.5rem; box-shadow: 0 0 6rem -1rem color-mix(in srgb, var(--light) 34%, transparent); }
-	.cover img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+	.cover img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; filter: brightness(var(--dim, 1)); }
 	/* The cover stands on a dark, polished stage floor: a mirrored copy, blurred and quickly lost in the dark. */
-	.cover .echo { position: absolute; top: calc(100% + 3px); left: 0; transform: scaleY(-1); filter: blur(3px); pointer-events: none; -webkit-mask-image: linear-gradient(to top, rgb(0 0 0 / 0.34), rgb(0 0 0 / 0.12) 11%, rgb(0 0 0 / 0.03) 20%, transparent 26%); mask-image: linear-gradient(to top, rgb(0 0 0 / 0.34), rgb(0 0 0 / 0.12) 11%, rgb(0 0 0 / 0.03) 20%, transparent 26%); }
+	.cover .echo { position: absolute; top: calc(100% + 3px); left: 0; transform: scaleY(-1); filter: brightness(var(--dim, 1)) blur(3px); pointer-events: none; -webkit-mask-image: linear-gradient(to top, rgb(0 0 0 / 0.34), rgb(0 0 0 / 0.12) 11%, rgb(0 0 0 / 0.03) 20%, transparent 26%); mask-image: linear-gradient(to top, rgb(0 0 0 / 0.34), rgb(0 0 0 / 0.12) 11%, rgb(0 0 0 / 0.03) 20%, transparent 26%); }
 	.intro { position: relative; min-width: 0; }
 	.written { margin-top: 0.6rem; font-size: clamp(1.2rem, 2vw, 1.5rem); font-style: italic; color: #dddbd8; }
 	.written + .dim { margin-top: 0.4rem; }
@@ -366,12 +367,15 @@
 	.versions a:hover { background-color: #242428; }
 	.related { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: 2rem 1.5rem; max-width: 66rem; margin-top: 1.5rem; }
 	.related a { display: grid; line-height: 1.45; }
-	.related img, .blank { width: 100%; aspect-ratio: 1; margin-bottom: 0.8rem; border-radius: 0.5rem; object-fit: cover; transition: box-shadow 0.3s, transform 0.3s ease-out; }
-	.related a:hover :is(img, .blank) { transform: translateY(-3px); box-shadow: 0 1rem 3rem -0.75rem color-mix(in srgb, var(--light) 50%, transparent); }
+	/* As on the Recordings page: only the shadow's color changes, and will-change keeps Safari from moving the picture between layers. */
+	.frame { aspect-ratio: 1; margin-bottom: 0.8rem; border-radius: 0.5rem; overflow: hidden; box-shadow: 0 0 0 1px #ffffff1c, 0 1rem 4rem -1rem transparent; transition: box-shadow 0.4s; }
+	.frame > * { display: block; width: 100%; height: 100%; object-fit: cover; filter: brightness(0.86); transition: filter 0.5s, transform 0.8s ease-out; will-change: filter, transform; }
+	.related a:hover .frame, .related a:focus-visible .frame { box-shadow: 0 0 0 1px color-mix(in srgb, var(--light) 38%, transparent), 0 1rem 4rem -1rem color-mix(in srgb, var(--light) 20%, transparent); }
+	.related a:hover .frame > *, .related a:focus-visible .frame > * { filter: brightness(1); transform: scale(1.02); }
 	/* No picture: an empty staff in the category's color. */
 	.blank { background: repeating-linear-gradient(transparent 0 11px, color-mix(in srgb, var(--light) 45%, transparent) 11px 12px) center / 100% 60px no-repeat #17171a; }
 	.related b { font-size: 1.1rem; font-weight: 400; transition: color 0.2s; }
-	.related a:hover b { color: var(--light); }
+	.related a:hover b { color: color-mix(in srgb, var(--light) 60%, #f4f3f1); }
 
 	.touch { padding-top: clamp(3rem, 6vw, 4.5rem); border-top: 1px solid var(--line); }
 	.touch p { margin: 0.6rem 0 1.5rem; }
@@ -409,5 +413,5 @@
 		.streaming a { justify-content: center; width: 2.75rem; }
 		.streaming a span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 	}
-	@media (prefers-reduced-motion: reduce) { .pill, .outlined { transition: none; } .lamp i, .lamp b { animation: none; } .related a:hover :is(img, .blank) { transform: none; } }
+	@media (prefers-reduced-motion: reduce) { .pill, .outlined { transition: none; } .lamp i, .lamp b { animation: none; } .frame > * { transition: none; } .related a:hover .frame > * { transform: none; } }
 </style>

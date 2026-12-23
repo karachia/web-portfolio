@@ -14,7 +14,7 @@
 
   // Check what media features are available
   $: hasRecording = (item.recordings && item.recordings.preview) || hasValidItems(item.recordings);
-  $: hasVideo = hasValidItems(item.videos);
+  $: hasVideo = item.videos?.length > 0;
   $: hasAudio = isValidString(item.soundcloud) || (item.soundcloud && item.soundcloud.url) || (item.customRecording && item.customRecording.url);
 </script>
 

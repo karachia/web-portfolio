@@ -5,7 +5,7 @@
 	import CinematicFooter from '$lib/components/CinematicFooter.svelte';
 	import Tabs from '$lib/components/Tabs.svelte';
 	import PlayerModal from '$lib/components/PlayerModal.svelte';
-	import { baseTitle, duration, forces, hasScore, lights, matches, searchText, shortest, sources, years } from '$lib/catalog';
+	import { duration, forces, hasScore, lights, matches, searchText, shortest, sources, years } from '$lib/catalog';
 	import { coverOf, loadMusic, splitTitle } from '$lib/homeData';
 
 	const categoryOrder = ['Large Ensemble', 'Chamber', 'Solo', 'Vocal', 'Open Instrumentation'];
@@ -45,7 +45,7 @@
 		try {
 			rows = (await loadMusic()).map((piece: any) => ({
 				piece,
-				title: splitTitle(baseTitle(piece)),
+				title: splitTitle(piece.title),
 				forces: forces(piece),
 				years: years(piece),
 				minutes: shortest(piece.length) ?? 0,
@@ -299,7 +299,7 @@
 				{#if section.name}<h2 style={`--light:${lights[section.name]}`}>{section.name}</h2>{/if}
 				<ul class="list">
 					{#each section.groups as versions (versions[0].title.latin)}
-						{@const face = versions.find((r) => r.forces !== 'Dance film') ?? versions[0]}
+						{@const face = versions.find((r) => !r.piece.format) ?? versions[0]}
 						<li>
 							<span class="thumb" style={`--light:${face.light}`}>{#if face.thumb}<img src={face.thumb} alt="" width="48" height="48" loading="lazy" />{/if}</span>
 							{#each versions as r, i (r.piece.id)}

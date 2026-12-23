@@ -10,7 +10,7 @@
 	import Chevron from '$lib/components/Chevron.svelte';
 	import StageDialog from '$lib/components/StageDialog.svelte';
 	import StagePage from '$lib/components/StagePage.svelte';
-	import { loadMusic } from '$lib/homeData';
+	import { coverOf, loadMusic, splitTitle } from '$lib/homeData';
 
 	const social = [
 		{ name: 'YouTube', icon: youtube, href: 'https://www.youtube.com/@SinaKarachianiMusic/' },
@@ -19,21 +19,23 @@
 		{ name: 'Facebook', icon: facebook, href: 'https://www.facebook.com/sina.karachiani/' },
 		{ name: 'SoundCloud', icon: soundcloud, href: 'https://soundcloud.com/sinakarachiani' }
 	];
-	/** "stream" opens the piece's streaming services; "href" is a link. */
-	const links: { title: string; note: string; image: string; href?: string; stream?: string }[] = [
-		{ title: 'Saharnaz', note: 'Watch the performance', image: '/assets/music/saharnaz_small.png', href: 'https://youtu.be/rPqLWNCM4f8' },
-		{ title: 'Whirling, Onward…', note: 'Watch the dance film', image: '/assets/home/whirling.webp', href: 'https://youtu.be/zbDhZ-TRa4A' },
-		{ title: 'Orison', note: 'Watch the score video', image: '/assets/music/orison_small.png', href: 'https://www.youtube.com/watch?v=OSNETvVimig' },
-		{ title: 'Stranger of Kin', note: 'Hear it played by the Memphis Symphony Orchestra', image: '/assets/music/stranger_of_kin_small.png', href: '/music/StrangerOfKinForOrchestra' },
-		{ title: 'Whirling, Onward…', note: 'Stream the orchestra album', image: '/assets/music/whirlingonward_small.png', stream: 'whirlingOnward' },
-		{ title: 'Carolyn', note: 'Stream the piano piece', image: '/assets/music/carolyn_small.png', stream: 'carolyn' }
-	];
 	const services = { spotify: ['Spotify', 'spotify'], appleMusic: ['Apple Music', 'apple-music'], youtubeMusic: ['YouTube Music', 'youtube-music'], amazonMusic: ['Amazon Music', 'amazon-music'], soundcloud: ['SoundCloud', 'soundcloud'] };
 
-	let music: any[] = [];
-	onMount(async () => (music = await loadMusic().catch(() => [])));
-	let streaming: (typeof links)[number] | null = null;
-	$: recordings = music.find((p) => p.id === streaming?.stream)?.recordings ?? {};
+	/** Chosen in static/data/explore.json. "streaming" opens the piece's streaming services, "link" goes elsewhere, and without either it's the piece's page. */
+	let links: any[] = [];
+	onMount(async () => {
+		try {
+			const [chosen, music] = await Promise.all([fetch('/data/explore.json').then((r) => r.json()), loadMusic()]);
+			links = chosen.flatMap((l: any) => {
+				const piece = music.find((p) => p.id === l.piece);
+				return piece ? [{ ...l, piece, title: splitTitle(piece.title).latin, image: l.image ?? coverOf(piece), href: l.streaming ? '' : (l.link ?? `/music/${piece.id}`) }] : [];
+			});
+		} catch {
+			// The buttons to the rest of the site are still there.
+		}
+	});
+	let streaming: any = null;
+	$: recordings = streaming?.piece.recordings ?? {};
 </script>
 
 <svelte:head>
@@ -55,9 +57,9 @@
 			{#each links as l}
 				<li>
 					{#if l.href}
-						<a href={l.href} target={l.href.startsWith('http') ? '_blank' : undefined} rel="noopener"><img src={l.image} alt="" /><span><strong>{l.title}</strong>{l.note}</span><Chevron /></a>
+						<a href={l.href} target={l.href.startsWith('http') ? '_blank' : undefined} rel="noopener"><img src={l.image} alt="" /><span><strong>{l.title}</strong>{l.text}</span><Chevron /></a>
 					{:else}
-						<button type="button" aria-haspopup="dialog" on:click={() => (streaming = l)}><img src={l.image} alt="" /><span><strong>{l.title}</strong>{l.note}</span><Chevron /></button>
+						<button type="button" aria-haspopup="dialog" on:click={() => (streaming = l)}><img src={l.image} alt="" /><span><strong>{l.title}</strong>{l.text}</span><Chevron /></button>
 					{/if}
 				</li>
 			{/each}
@@ -75,7 +77,7 @@
 				{#each Object.entries(services).filter(([key]) => recordings[key]) as [key, [name, icon]]}
 					<li><a href={recordings[key]} target="_blank" rel="noopener"><img src={`/assets/mono/${icon}.svg`} alt="" />{name}<Chevron /></a></li>
 				{:else}
-					<li>The links couldn't load. <a class="plain" href={`/music/${streaming.stream}`}>Open the piece instead</a></li>
+					<li>The links couldn't load. <a class="plain" href={`/music/${streaming.piece.id}`}>Open the piece instead</a></li>
 				{/each}
 			</ul>
 		</div>

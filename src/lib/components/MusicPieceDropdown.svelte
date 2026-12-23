@@ -31,6 +31,7 @@
         const fields = [
           piece.title?.toLowerCase() || '',
           (('for ' + piece.for) || '').toLowerCase(),
+          piece.format?.toLowerCase() || '',
           piece.detailed_instrumentation?.toLowerCase() || ''
         ];
         return words.every(word => fields.some(field => field.includes(word.toLowerCase())));
@@ -43,7 +44,7 @@
     if (piece.for) {
       searchTerm = `${piece.title} - for ${piece.for}`;
     } else {
-      searchTerm = `${piece.title}`;
+      searchTerm = piece.format ? `${piece.title} - ${piece.format}` : piece.title;
     } 
     isOpen = false;
   }
@@ -88,7 +89,7 @@
     if (selectedPiece.for) {
       searchTerm = `${selectedPiece.title} - for ${selectedPiece.for}`;
     } else {
-      searchTerm = `${selectedPiece.title}`;
+      searchTerm = selectedPiece.format ? `${selectedPiece.title} - ${selectedPiece.format}` : selectedPiece.title;
     }
   }
   
@@ -110,7 +111,7 @@
       on:click={toggleDropdown}
     >
       {#if selectedPiece}
-        {selectedPiece.title} {#if selectedPiece.for} - for {selectedPiece.for}{/if}
+        {selectedPiece.title} {#if selectedPiece.for} - for {selectedPiece.for}{:else if selectedPiece.format} - {selectedPiece.format}{/if}
       {:else}
         {placeholder}
       {/if}

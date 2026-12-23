@@ -9,6 +9,7 @@
 	import CinematicFooter from '$lib/components/CinematicFooter.svelte';
 	import IntroReveal from '$lib/components/IntroReveal.svelte';
 	import LightStrings, { type StringNote } from '$lib/components/LightStrings.svelte';
+	import { sources } from '$lib/catalog';
 	import { nowPlaying } from '$lib/nowPlaying';
 	import { coverOf, loadHomeData, splitTitle, year } from '$lib/homeData';
 
@@ -80,8 +81,8 @@
 			image: piece.coverRound ?? coverOf(piece),
 			href: `/music/${piece.id}`
 		}));
-		excerpt = data.music.find((p) => p.customRecording) ?? null;
-		film = data.music.find((p) => p.id === 'whirlingOnwardDanceFilm') ?? null;
+		excerpt = data.player?.customRecording ? data.player : null;
+		film = data.film.piece ? data.film : null;
 		reel = data.musicRow;
 		await tick();
 		filled = true;
@@ -202,16 +203,16 @@
 		<section class="film">
 			{#if filmPlaying}
 				<iframe
-					src={`${film.videos[0]}&autoplay=1`}
-					title={film.title}
+					src={sources(film.piece)[0].url}
+					title={film.piece.title}
 					allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
 					allowfullscreen
 				></iframe>
 			{:else}
-				<img src="/assets/home/dancefilm.webp" alt="Still from the dance film: a dancer with closed eyes in low light" loading="lazy" />
+				<img src={film.image} alt={film.imageDescription} loading="lazy" />
 				<div class="film-text">
-					<h2>Whirling, Onward…</h2>
-					<p>A dance film for my orchestra piece.</p>
+					<h2>{splitTitle(film.piece.title).latin}</h2>
+					<p>{film.text}</p>
 					<button class="button" type="button" on:click={() => (filmPlaying = true)}>Watch the film</button>
 				</div>
 			{/if}

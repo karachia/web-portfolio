@@ -25,5 +25,12 @@
 		"carolyn",
 		"whirlingOnward",
 		"orisonForStringQuartet"
-	]
+	],
+	"player": "StrangerOfKinForOrchestra",
+	"film": {
+		"piece": "whirlingOnwardDanceFilm",
+		"text": "A dance film for my orchestra piece.",
+		"image": "/assets/home/dancefilm.webp",
+		"imageDescription": "Still from the dance film: a dancer with closed eyes in low light"
+	}
 }

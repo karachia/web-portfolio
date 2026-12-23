@@ -3,7 +3,7 @@
 	import Chevron from '$lib/components/Chevron.svelte';
 	import PlayerModal from '$lib/components/PlayerModal.svelte';
 	import StagePage from '$lib/components/StagePage.svelte';
-	import { baseTitle, forces, lights, sources } from '$lib/catalog';
+	import { forces, lights, sources, written } from '$lib/catalog';
 	import { coverOf, loadMusic, splitTitle } from '$lib/homeData';
 
 	let releases: any[] = [];
@@ -18,17 +18,16 @@
 
 	const describe = (piece: any) => {
 		const options = sources(piece, false);
-		const written = forces(piece);
 		return {
 			piece,
 			light: lights[piece.category] ?? '#f4f3f1',
-			title: splitTitle(baseTitle(piece)),
-			written: written === 'Dance film' ? written : `for ${written}`,
+			title: splitTitle(piece.title),
+			written: written(piece),
 			// A still from the middle of the video, in its largest size.
 			still: options.find((o) => o.picture)?.picture?.replace('mq2', 'maxres2'),
 			video: options.some((o) => o.kind === 'video'),
 			// "Audio" on its own, as some of these are live and others aren't.
-			names: [...new Set(options.map((o) => (o.name === 'Audio recording' ? 'Audio' : o.name)))].filter((name) => name.toLowerCase() !== written.toLowerCase()).join(' · '),
+			names: [...new Set(options.map((o) => (o.name === 'Audio recording' ? 'Audio' : o.name)))].filter((name) => name.toLowerCase() !== forces(piece).toLowerCase()).join(' · '),
 			count: options.length,
 			cover: coverOf(piece)
 		};

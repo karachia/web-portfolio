@@ -1,268 +1,161 @@
 [
 	{
-		"id": "Example",
-		"title": "Example",
+		"_help": {
+			"required": "id, title, category, subcategory, date and length. Leave out anything else a piece does not have.",
+			"id": "The piece's web address: /music/<id>. Don't change it later, or old links break.",
+			"title": "A Farsi title goes in parentheses at the end: \"Saharnaz (سحرناز)\". Versions of one piece share the same title and are grouped by it.",
+			"for": "Shown after the word \"for\". Example: \"Viola & Piano\".",
+			"format": "Shown in place of \"for ...\", when the piece is something else. Example: \"Dance film\".",
+			"detailed_instrumentation": "Always shown beside the program note when it is here.",
+			"commissionedBy, dedication": "Lines under the title, shown as written.",
+			"summary, tags": "Not shown. They help people find the piece in the search.",
+			"description": "The program note. May contain HTML. A blank line starts a new paragraph.",
+			"category": "Large Ensemble, Chamber, Solo, Vocal or Open Instrumentation. It sets the color of the lights.",
+			"length": "In decimal minutes (7.5 is 7 min 30 s). Give \"default\", or \"min\" and \"max\". The Music list shows the shorter one.",
+			"date, origional_date": "YYYY-MM-DD. With both, the year reads \"2017 / rev. 2026\".",
+			"image": "The cover. Square, at least 1000 x 1000. White covers are dimmed a little by themselves.",
+			"cover, thumb, coverRound": "Optional lighter copies of the image: for pages, for the Music list, and for the round notes on the home page. Without them the image is used.",
+			"videos": "\"title\" is its name in the list of recordings. \"url\" is the YouTube embed address. \"related\": true is for a video that is not a recording of the piece itself: it comes last, and stays out of the Music page's player.",
+			"recordings": "A release on streaming services. \"preview\" is the Spotify embed address. \"comingSoon\": true announces it before there are links. Any of the links can be left out.",
+			"soundcloud": "\"url\" is the SoundCloud embed address, and \"height\" the height of its player: 180 for one track, 340 for a playlist.",
+			"customRecording": "An audio file. \"description\" is for large screens and \"shortDescription\" for phones. \"linkText\" names the link; without it, it says \"Read the article\". \"legalNote\" is always shown in full.",
+			"listTitle": "In recordings, soundcloud and customRecording: its name in the list of recordings. Without it, it says \"Audio recording\".",
+			"score": "\"perusalPages\" turns on the flip book (see scripts/README.md); without it, \"preview\" is a link to a PDF. An option without a \"productId\" leads to the contact form. \"variantId\" is for Payhip products with variants.",
+			"otherVersions": "Ids of related pieces. Those with the same title appear as other versions, the rest as related pieces. List them on both pieces.",
+			"movements": "\"duration\" is in decimal minutes, and can be left out. \"numbered\": true puts 1., 2., 3. before the names.",
+			"customSections": "Extra sections, such as articles and photos. Every part is optional."
+		}
+	},
+	{
+		"id": "exampleForStringQuartet",
+		"title": "Example (نمونه)",
 		"for": "String Quartet",
-		"commissionedBy": "Commissioned by the University of Michigan",
-		"dedication": "Dedicated to my grandmother, Tahereh Moeini",
-		"summary": "A piece inspired by the poems of the persian poet, Rumi.",
-		"description": "Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos. Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos. Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos. Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos. Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.",
+		"detailed_instrumentation": "2 Violins, Viola, Cello",
+		"commissionedBy": "Commissioned by the Example Quartet",
+		"dedication": "Dedicated to my grandmother",
+		"summary": "Inspired by a poem by Rumi.",
+		"description": "The first paragraph of the program note.\n\nThe second paragraph, with a word in <i>italics</i>.",
 		"category": "Chamber",
 		"subcategory": "Quartet",
-		"tags": ["String Quartet", "Chamber"],
+		"tags": [
+			"String Quartet",
+			"Chamber"
+		],
 		"length": {
 			"min": 7.5,
-			"max": 10,
-			"default": 7.5
+			"max": 10
 		},
-		"date": "2025-07-12",
+		"date": "2026-07-12",
 		"origional_date": "2017-07-05",
-		"detailed_instrumentation": "2 Violins, Viola, Cello",
-		"image": "/assets/music/whirlingonward.png",
-		"thumb": "/assets/music/thumbs/whirling.webp",
-		"player": "audio",
-		"cover": "/assets/home/whirling.webp",
-		"coverRound": "/assets/music/whirlingonward_small.png",
-		"soundcloud": {
-			"url": "https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/playlists/1251411223&color=%23282828",
-			"width": "100%",
-			"height": 320,
-			"link": "https://soundcloud.com/sinakarachiani/sets/whirling-onward",
-			"title": "Whirling Onward..."
-		},
-		"videos": ["https://www.youtube.com/embed/j8Gl8GBnBWI"],
-		"recordingTitles": { "videos": ["Performance"], "spotify": "Full album", "soundcloud": "Audio recording", "file": "Excerpt" },
+		"image": "/assets/music/example.png",
+		"cover": "/assets/home/cover-example.webp",
+		"thumb": "/assets/music/thumbs/example.webp",
+		"coverRound": "/assets/music/example_small.png",
+		"videos": [
+			{
+				"title": "Performance",
+				"url": "https://www.youtube.com/embed/VIDEO_ID"
+			},
+			{
+				"title": "Score video",
+				"url": "https://www.youtube.com/embed/VIDEO_ID"
+			},
+			{
+				"title": "Dance film",
+				"url": "https://www.youtube.com/embed/VIDEO_ID",
+				"related": true
+			}
+		],
 		"recordings": {
-			"preview": "https://open.spotify.com/embed/album/5kzwUV5Y6SU1jthWJ2Pdkq?utm",
-			"previewWidth": "100%",
-			"previewHeight": 380,
-			"theme": 0,
-			"appleMusic": "https://music.apple.com/us/album/whirling-onward-single/1565630022",
-			"spotify": "https://open.spotify.com/album/5kzwUV5Y6SU1jthWJ2Pdkq?si=piS_UfE0QaC0enFA6Qt_GA",
-			"youtubeMusic": "https://youtube.com/playlist?list=OLAK5uy_kWq544bu_-l0TjLE3dDSs7m3tu8KfwMcg&si=87Za6iQwDYq-W73L",
-			"amazonMusic": "https://amazon.com/music/player/albums/B093ZLG8ZD?marketplaceId=ATVPDKIKX0DER&musicTerritory=US&ref=dm_sh_5FVmKNH5FaSQOFCOoIbNulZNl",
-			"soundcloud": "https://soundcloud.com/sinakarachiani/sets/whirling-onward?si=f6c2383b255942a7ae2eecd613bd8740&utm_source=clipboard&utm_medium=text&utm_campaign=social_sharing"
+			"listTitle": "Full album",
+			"comingSoon": false,
+			"preview": "https://open.spotify.com/embed/album/ALBUM_ID",
+			"spotify": "https://open.spotify.com/album/ALBUM_ID",
+			"appleMusic": "https://music.apple.com/us/album/ALBUM_ID",
+			"youtubeMusic": "https://music.youtube.com/playlist?list=LIST_ID",
+			"amazonMusic": "https://music.amazon.com/albums/ALBUM_ID",
+			"soundcloud": "https://soundcloud.com/sinakarachiani/sets/example"
+		},
+		"soundcloud": {
+			"listTitle": "Live recording",
+			"url": "https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/TRACK_ID",
+			"height": 180
 		},
 		"customRecording": {
-			"url": "https://static1.squarespace.com/static/62560d51a8c6693ad47609a9/t/68dac6d267df56156348e49b/1759168217170/Stranger+of+Kin+Excerpt+-+Short.mp3/original/Stranger+of+Kin+Excerpt+-+Short.mp3",
-			"title": "Stranger of Kin for Orchestra - Excerpt",
-			"subtitle": "Listen to the excerpt from the premiere performance by the Memphis Symphony Orchestra",
-			"description": "Shown on larger screens.",
-			"shortDescription": "Shown on phones.",
-			"image": "/assets/music/stranger_of_kin_medium.png",
-			"link": "https://memphissymphony.org/composer-hightlight",
-			"legalNote": "&#9432; This recording is hosted on and is embedded from <b><a href='https://memphissymphony.org/composer-hightlight'>memphissymphony.org</a></b>"
+			"listTitle": "Excerpt",
+			"url": "https://example.com/recording.mp3",
+			"title": "Example for String Quartet - Excerpt",
+			"subtitle": "performed by the Example Quartet",
+			"description": "Listen to the excerpt from the premiere, and read the article on their website.",
+			"shortDescription": "Read the article on their website.",
+			"image": "/assets/music/example.png",
+			"link": "https://example.com/article",
+			"linkText": "Read the article",
+			"legalNote": "&#9432; This recording is hosted on and is embedded from <b><a href='https://example.com'>example.com</a></b>"
 		},
 		"score": {
-			"payhipPage": "https://payhip.com/b/gku5S",
+			"perusalPages": 24,
 			"scoreOptions": [
 				{
 					"name": "Score (PDF)",
 					"productId": "gku5S",
-					"preview": "https://example.com/preview.pdf",
-					"price": 10.00,
-					"variantId": "1752562440529"
+					"variantId": "1752562440529",
+					"price": 10,
+					"preview": "https://example.com/preview.pdf"
 				},
 				{
-					"name": "Parts (PDF)",
-					"variantId": "1752562541803"
-				},
-				{
-					"preview": "https://example.com/preview.pdf",
 					"name": "Score & Parts (PDF)",
-					"price": 10.00,
-
-					"variantId": "1752563680122"
+					"price": 25
 				}
 			]
 		},
 		"otherVersions": [
-			"StrangerOfKinForOrchestra",
-			"StrangerOfKinForChamberOrchestra",
-			"StrangerOfKinForMixedEnsemble",
-			"StrangerOfKinForMixedQuartet"
+			"exampleDanceFilm"
 		],
 		"movements": [
 			{
-				"name": "-   Movement 1",
-				"duration": 10,
-				"numbered": true
-			},
-			{
-				"name": "-   Movement 2",
+				"name": "First Movement",
 				"duration": 5.5,
 				"numbered": true
 			},
 			{
-				"name": "-   Movement 3",
-				"duration": 7,
+				"name": "Second Movement",
+				"duration": 2,
 				"numbered": true
 			}
 		],
 		"customSections": [
 			{
 				"title": "Spotlight",
-				"link": "https://memphissymphony.org/composer-hightlight",
-				"linkText": "Read the Full Article",
-				"bannerImage": "/assets/mso.webp",
-				"description": "<h2 class='mb-3'><strong>Memphis Symphony Orchestra</strong></h2>&nbsp<i>Stranger of Kin was premiered by the Memphis Symphony Orchestra under the baton of Kyle Dickson as part of the inaugural Memphis Composers Institute. This powerful work explores the complex emotions surrounding a loved one's struggle with Alzheimer's disease, mirroring the disorienting nature of memory loss in a cyclical structure. Read the full composer highlight on the Memphis Symphony Orchestra website.<i>",
+				"bannerImage": "/assets/example-logo.webp",
+				"description": "<h2>Example Quartet</h2>A few lines about the premiere.",
+				"link": "https://example.com/article",
+				"linkText": "Read the full article",
 				"images": [
-					"/assets/memphisComposerInstitue/1.jpeg",
-					"/assets/memphisComposerInstitue/2.jpeg",
-					"/assets/memphisComposerInstitue/3.jpeg",
-					"/assets/memphisComposerInstitue/4.jpeg"
-				]
-			},
-			{
-				"link": "https://waldenschool.org/reflections-on-the-2025-memphis-composers-institute/",
-				"linkText": "Read the Full Article",
-				"bannerImage": "/assets/memphisComposerInstitue/walden.jpg",
-				"description": "<h2 class='mb-3'><strong>Memphis Composers Institute</strong></h2>&nbsp<i>Stranger of Kin for Orchestra was selected for the inaugural 2025 Memphis Composers Institute, a collaborative effort between the Memphis Symphony Orchestra, the Walden School, and University of Memphis to support and nurture the next generation of composers. The piece was rehearsed and premiered by the Memphis Symphony Orchestra under the baton of Kyle Dickson in February 2025, along with the works of two other selected composers and D.J. Sparr. Read the full article on the highlights from this opportunity on the Walden School website, written by the composer D.J. Sparr.<i>",
-				"images": [
-					"/assets/memphisComposerInstitue/5.jpeg",
-					"/assets/memphisComposerInstitue/6.jpeg",
-					"/assets/memphisComposerInstitue/7.jpeg",
-					"/assets/memphisComposerInstitue/8.jpeg"
+					"/assets/example/1.jpeg",
+					"/assets/example/2.jpeg"
 				]
 			}
 		]
 	},
 	{
-		"id": "Example2",
-		"title": "Example 2 with no image or streaming",
-		"for": "String Quartet",
-		"commissionedBy": "Commissioned by the University of Michigan",
-		"dedication": "Dedicated to my grandmother, Tahereh Moeini",
-		"summary": "A piece inspired by the poems of the persian poet, Rumi.",
-		"description": "Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos. Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos. Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos. Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos. Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.",
+		"id": "exampleDanceFilm",
+		"title": "Example (نمونه)",
+		"format": "Dance film",
 		"category": "Chamber",
 		"subcategory": "Quartet",
-		"tags": ["String Quartet", "Chamber"],
 		"length": {
-			"min": 7.5,
-			"max": 10,
-			"default": 7.5
+			"default": 5.5
 		},
-		"date": "2025-07-12",
-		"detailed_instrumentation": "2 Violins, Viola, Cello",
-		"soundcloud": {
-			"url": "https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/playlists/1251411223&color=%23282828",
-			"width": "100%",
-			"height": 320,
-			"link": "https://soundcloud.com/sinakarachiani/sets/whirling-onward",
-			"title": "Whirling Onward..."
-		},
-		"videos": ["https://www.youtube.com/embed/j8Gl8GBnBWI"],
-		"score": {
-			"url": "https://www.dropbox.com/scl/fi/0000000000000000000000000000000000000000/0000000000000000000000000000000000000000?rlkey=0000000000000000000000000000000000000000&dl=0",
-			"price": 100,
-			"partsPrice": 100
-		}, 
+		"date": "2026-09-01",
+		"videos": [
+			{
+				"title": "Dance film",
+				"url": "https://www.youtube.com/embed/VIDEO_ID"
+			}
+		],
 		"otherVersions": [
-			"StrangerOfKinForOrchestra",
-			"StrangerOfKinForChamberOrchestra",
-			"StrangerOfKinForMixedEnsemble",
-			"StrangerOfKinForMixedQuartet"
-		]
-	},
-	{
-		"id": "Example3",
-		"title": "Example 3",
-		"for": "Orchestra",
-		"commissionedBy": "Commissioned by the University of Michigan",
-		"dedication": "Dedicated to my grandmother, Tahereh Moeini",
-		"summary": "A piece inspired by the poems of the persian poet, Rumi.",
-		"description": "Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos. Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos. Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos. Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos. Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.",
-		"category": "Chamber",
-		"subcategory": "Quartet",
-		"tags": ["String Quartet", "Chamber"],
-		"length": {
-			"min": 7.5,
-			"max": 10,
-			"default": 7.5
-		},
-		"date": "2025-07-12",
-		"detailed_instrumentation": "2 Violins, Viola, Cello",
-		"image": "/assets/music/whirlingonward_large.png",
-		"soundcloud": {
-			"url": "https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/playlists/1251411223&color=%23282828",
-			"width": "100%",
-			"height": 320,
-			"link": "https://soundcloud.com/sinakarachiani/sets/whirling-onward",
-			"title": "Whirling, Onward..."
-		},
-		"videos": ["https://www.youtube.com/embed/j8Gl8GBnBWI"],
-		"recordings": {
-			"preview": "https://open.spotify.com/embed/album/5kzwUV5Y6SU1jthWJ2Pdkq?utm",
-			"previewWidth": "100%",
-			"previewHeight": 380,
-			"theme": 0,
-			"appleMusic": "https://music.apple.com/us/album/whirling-onward-single/1565630022",
-			"spotify": "https://open.spotify.com/album/5kzwUV5Y6SU1jthWJ2Pdkq?si=piS_UfE0QaC0enFA6Qt_GA",
-			"youtubeMusic": "https://youtube.com/playlist?list=OLAK5uy_kWq544bu_-l0TjLE3dDSs7m3tu8KfwMcg&si=87Za6iQwDYq-W73L",
-			"amazonMusic": "https://amazon.com/music/player/albums/B093ZLG8ZD?marketplaceId=ATVPDKIKX0DER&musicTerritory=US&ref=dm_sh_5FVmKNH5FaSQOFCOoIbNulZNl",
-			"soundcloud": "https://soundcloud.com/sinakarachiani/sets/whirling-onward?si=f6c2383b255942a7ae2eecd613bd8740&utm_source=clipboard&utm_medium=text&utm_campaign=social_sharing"
-		},
-		"score": {
-			"url": "https://www.dropbox.com/scl/fi/0000000000000000000000000000000000000000/0000000000000000000000000000000000000000?rlkey=0000000000000000000000000000000000000000&dl=0",
-			"price": 100,
-			"partsPrice": 100
-		}, 
-		"otherVersions": [
-			"StrangerOfKinForOrchestra",
-			"StrangerOfKinForChamberOrchestra",
-			"StrangerOfKinForMixedEnsemble",
-			"StrangerOfKinForMixedQuartet"
-		]
-	},
-	{
-		"id": "Example4",
-		"title": "Exampl 4 - coming soon",
-		"for": "String Quartet",
-		"commissionedBy": "Commissioned by the University of Michigan",
-		"dedication": "Dedicated to my grandmother, Tahereh Moeini",
-		"summary": "A piece inspired by the poems of the persian poet, Rumi.",
-		"description": "Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos. Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos. Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos. Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos. Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.",
-		"category": "Chamber",
-		"subcategory": "Quartet",
-		"tags": ["String Quartet", "Chamber"],
-		"length": {
-			"min": 7.5,
-			"max": 10,
-			"default": 7.5
-		},
-		"date": "2025-07-12",
-		"detailed_instrumentation": "2 Violins, Viola, Cello",
-		"soundcloud": {
-			"url": "https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/playlists/1251411223&color=%23282828",
-			"width": "100%",
-			"height": 320,
-			"link": "https://soundcloud.com/sinakarachiani/sets/whirling-onward",
-			"title": "Whirling Onward..."
-		},
-		"videos": ["https://www.youtube.com/embed/j8Gl8GBnBWI"],
-		"recordings": {
-			"comingSoon": true,
-			"preview": "https://open.spotify.com/embed/album/5kzwUV5Y6SU1jthWJ2Pdkq?utm",
-			"previewWidth": "100%",
-			"previewHeight": 380,
-			"theme": 0,
-			"appleMusic": "https://music.apple.com/us/album/whirling-onward-single/1565630022",
-			"spotify": "https://open.spotify.com/album/5kzwUV5Y6SU1jthWJ2Pdkq?si=piS_UfE0QaC0enFA6Qt_GA",
-			"youtubeMusic": "https://youtube.com/playlist?list=OLAK5uy_kWq544bu_-l0TjLE3dDSs7m3tu8KfwMcg&si=87Za6iQwDYq-W73L",
-			"amazonMusic": "https://music.amazon.com/albums/B08JCSGFYH?marketplaceId=ATVPDKIKX0DER&musicTerritory=US&ref=dm_sh_YmKZoxE3rySjhvzc2iUtERwqA&trackAsin=B08JCFLNWZ",
-			"soundcloud": "https://soundcloud.com/sinakarachiani/sets/whirling-onward?si=f6c2383b255942a7ae2eecd613bd8740&utm_source=clipboard&utm_medium=text&utm_campaign=social_sharing"
-		},
-		"score": {
-			"url": "https://www.dropbox.com/scl/fi/0000000000000000000000000000000000000000/0000000000000000000000000000000000000000?rlkey=0000000000000000000000000000000000000000&dl=0",
-			"price": 100,
-			"partsPrice": 100
-		}, 
-		"otherVersions": [
-			"StrangerOfKinForOrchestra",
-			"StrangerOfKinForChamberOrchestra",
-			"StrangerOfKinForMixedEnsemble",
-			"StrangerOfKinForMixedQuartet"
+			"exampleForStringQuartet"
 		]
 	}
 ]

@@ -1,0 +1,44 @@
+{
+	"milestones": [
+		{
+			"who": "Memphis Symphony Orchestra",
+			"what": "Premiere, 2025 Memphis Composers Institute",
+			"piece": "StrangerOfKinForOrchestra"
+		},
+		{
+			"who": "Banff Centre for Arts & Creativity",
+			"what": "Chamber Music Festival, 2026",
+			"piece": "ihateandiloveforstringquartet"
+		},
+		{
+			"who": "Salastina Composer Collective",
+			"what": "Written for the 2026 collective",
+			"piece": "saharnazforviolaandpiano"
+		},
+		{
+			"who": "Bergamot Quartet",
+			"what": "Commission and premiere, 2025",
+			"piece": "orisonForStringQuartet"
+		},
+		{
+			"who": "International Contemporary Ensemble",
+			"what": "Performed and recorded by its members",
+			"piece": "StrangerOfKinForMixedQuartet"
+		},
+		{
+			"who": "USC Thornton Symphony",
+			"what": "Premiere",
+			"piece": "whirlingOnward"
+		},
+		{
+			"who": "The American Prize",
+			"what": "2nd place, COVID-Related Compositions",
+			"piece": "coolAndGoodEnsemble"
+		},
+		{
+			"who": "The American Prize",
+			"what": "3rd place, Orchestra",
+			"piece": "whirlingOnward"
+		}
+	]
+}

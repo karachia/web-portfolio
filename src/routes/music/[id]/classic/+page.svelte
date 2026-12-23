@@ -327,7 +327,7 @@
 							<div id="video-section" class="mt-8 mb-6">
 								<h3 class="mb-4 text-xl font-bold text-zinc-700">Watch</h3>
 								{#each musicItem.videos as video, index}
-									<YouTubeEmbed videoUrl={video} />
+									<YouTubeEmbed videoUrl={video.url} />
 								{/each}
 							</div>
 						{/if}

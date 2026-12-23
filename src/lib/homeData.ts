@@ -1,6 +1,8 @@
 type HomeFile = {
 	music: { always: string[]; alwaysCount: number; random: string[]; randomCount: number };
 	recordings: string[];
+	player: string;
+	film: { piece: string; text: string; image: string; imageDescription: string };
 };
 
 /** Every piece, fetched once per visit. */
@@ -26,7 +28,8 @@ async function fetchHomeData() {
 	const pieces = (ids: string[]) => ids.map((id) => music.find((p) => p.id === id)).filter(Boolean);
 	const { always, alwaysCount, random, randomCount } = home.music;
 	return {
-		music,
+		player: pieces([home.player])[0],
+		film: { ...home.film, piece: pieces([home.film.piece])[0] },
 		musicRow: pieces([...always.slice(0, alwaysCount), ...shuffled(random).slice(0, randomCount)]),
 		recordings: pieces(home.recordings)
 	};

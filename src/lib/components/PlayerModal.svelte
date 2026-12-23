@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Chevron from '$lib/components/Chevron.svelte';
-	import { baseTitle, forces, sources } from '$lib/catalog';
+	import { sources, written as line } from '$lib/catalog';
 	import RecordingPlayer from '$lib/components/RecordingPlayer.svelte';
 	import StageDialog from '$lib/components/StageDialog.svelte';
 	import Tabs from '$lib/components/Tabs.svelte';
@@ -12,9 +12,9 @@
 	export let album = false;
 
 	const options = sources(piece);
-	const title = splitTitle(baseTitle(piece)).latin;
+	const title = splitTitle(piece.title).latin;
 	// A film isn't written "for" anything.
-	const written = forces(piece) === 'Dance film' ? 'Dance film' : `for ${forces(piece)}`;
+	const written = line(piece);
 	let current = (album && options.find((o) => o.kind === 'album')) || options[0];
 </script>
 

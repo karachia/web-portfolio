@@ -180,7 +180,7 @@
 
   function getSelectedPieceString() {
     if (selectedPiece) {
-      return `${selectedPiece.title} ${selectedPiece.for ? `for ${selectedPiece.for}` : ''}`;
+      return `${selectedPiece.title} ${selectedPiece.for ? `for ${selectedPiece.for}` : selectedPiece.format ? `(${selectedPiece.format})` : ''}`;
     }
     return '';
   }

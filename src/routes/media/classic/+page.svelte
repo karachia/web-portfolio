@@ -168,7 +168,7 @@
             {#key music}
               {@html (() => { displayedVideos.clear(); return '' })()}
               {#each music.filter(item => item.videos && item.videos.length > 0) as item}
-                {#each item.videos as videoUrl}
+                {#each item.videos.map((v: any) => v.url) as videoUrl}
                   {#if !displayedVideos.has(videoUrl)}
                     {@html (() => { displayedVideos.add(videoUrl); return '' })()}
                     <div class="bg-white shadow-2xl rounded-2xl p-4 flex flex-col relative z-[2]">

@@ -30,11 +30,11 @@
 			"title": "Orison for String Quartet"
 		},
 		"videos": [
-			"https://www.youtube.com/embed/j8Gl8GBnBWI?si=jMhezp8BxJLLg0K-",
-			"https://www.youtube.com/embed/_nDSGgHhAjY?si=nMPSyhvSJ957PaGi"
+			{ "title": "Performance", "url": "https://www.youtube.com/embed/j8Gl8GBnBWI?si=jMhezp8BxJLLg0K-" },
+			{ "title": "Score video", "url": "https://www.youtube.com/embed/_nDSGgHhAjY?si=nMPSyhvSJ957PaGi" }
 		],
-		"recordingTitles": { "videos": ["Performance", "Score video"], "spotify": "Full album", "file": "Excerpt" },
 		"recordings": {
+			"listTitle": "Full album",
 			"preview": "https://open.spotify.com/embed/album/5kzwUV5Y6SU1jthWJ2Pdkq?utm",
 			"previewWidth": "100%",
 			"previewHeight": 380,
@@ -46,6 +46,7 @@
 			"soundcloud": "https://soundcloud.com/sinakarachiani/sets/whirling-onward?si=f6c2383b255942a7ae2eecd613bd8740&utm_source=clipboard&utm_medium=text&utm_campaign=social_sharing"
 		},
 		"customRecording": {
+			"listTitle": "Excerpt",
 			"url": "https://static1.squarespace.com/static/62560d51a8c6693ad47609a9/t/68dac6d267df56156348e49b/1759168217170/Stranger+of+Kin+Excerpt+-+Short.mp3/original/Stranger+of+Kin+Excerpt+-+Short.mp3",
 			"title": "Stranger of Kin for Orchestra - Excerpt",
 			"subtitle": "performed by the Memphis Symphony Orchestra",
@@ -134,7 +135,7 @@
 	},
 	{
 		"id": "test-version",
-		"title": "Test Piece (Duo Version)",
+		"title": "Test Piece",
 		"for": "Viola & Piano",
 		"category": "Chamber",
 		"subcategory": "Duo",

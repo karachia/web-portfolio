@@ -1,19 +1,24 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import Chevron from '$lib/components/Chevron.svelte';
 	import StagePage from '$lib/components/StagePage.svelte';
 	import Tabs from '$lib/components/Tabs.svelte';
 	import { bios } from '$lib/bios';
+	import { loadMusic, splitTitle } from '$lib/homeData';
 
-	const milestones = [
-		{ who: 'Memphis Symphony Orchestra', what: 'Premiere, 2025 Memphis Composers Institute', piece: 'Stranger of Kin', id: 'StrangerOfKinForOrchestra' },
-		{ who: 'Banff Centre for Arts & Creativity', what: 'Chamber Music Festival, 2026', piece: 'I Hate, and I Love', id: 'ihateandiloveforstringquartet' },
-		{ who: 'Salastina Composer Collective', what: 'Written for the 2026 collective', piece: 'Saharnaz', id: 'saharnazforviolaandpiano' },
-		{ who: 'Bergamot Quartet', what: 'Commission and premiere, 2025', piece: 'Orison', id: 'orisonForStringQuartet' },
-		{ who: 'International Contemporary Ensemble', what: 'Performed and recorded by its members', piece: 'Stranger of Kin', id: 'StrangerOfKinForMixedQuartet' },
-		{ who: 'USC Thornton Symphony', what: 'Premiere', piece: 'Whirling, Onward…', id: 'whirlingOnward' },
-		{ who: 'The American Prize', what: '2nd place, COVID-Related Compositions', piece: 'Cool & Good', id: 'coolAndGoodEnsemble' },
-		{ who: 'The American Prize', what: '3rd place, Orchestra', piece: 'Whirling, Onward…', id: 'whirlingOnward' }
-	];
+	/** "Along the way", from static/data/about.json. */
+	let milestones: any[] = [];
+	onMount(async () => {
+		try {
+			const [about, music] = await Promise.all([fetch('/data/about.json').then((r) => r.json()), loadMusic()]);
+			milestones = about.milestones.flatMap((m: any) => {
+				const piece = music.find((p) => p.id === m.piece);
+				return piece ? [{ ...m, id: piece.id, piece: splitTitle(piece.title).latin }] : [];
+			});
+		} catch {
+			// The section stays away without its list.
+		}
+	});
 
 	let bio = bios[2];
 	let bioBox: HTMLElement;
@@ -97,14 +102,14 @@
 		<p>I also really, really like airplanes.</p>
 	</section>
 
-	<section class="milestones">
+	{#if milestones.length}<section class="milestones">
 		<h2>Along the way</h2>
 		<ul>
 			{#each milestones as m}
 				<li><a href={`/music/${m.id}`}><b>{m.who}</b><span>{m.what}</span><em>{m.piece}<Chevron /></em></a></li>
 			{/each}
 		</ul>
-	</section>
+	</section>{/if}
 
 	<section class="press" id="bio">
 		<img src="/assets/about/profile.webp" alt="Sina in profile, with his shadow on the wall" loading="lazy" width="1000" height="1333" />
