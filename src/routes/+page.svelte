@@ -125,11 +125,11 @@
 <div class="page">
 	<section class="hero" class:playing>
 		{#key `${$shot}-${$tone}`}
-			<img
-				class={`photo shot-${$shot}`}
-				src={`/assets/home/portrait-${$shot}-${$tone}.webp`}
-				alt={alts[$shot]}
-			/>
+			{@const src = `/assets/home/portrait-${$shot}-${$tone}.webp`}
+			<div class={`photo shot-${$shot}`}>
+				<img {src} alt={alts[$shot]} />
+				<img class="above" {src} alt="" />
+			</div>
 		{/key}
 		<div class="shade"></div>
 		<div class="credits">
@@ -277,12 +277,18 @@
 	h2 { font-size: clamp(2rem, 4vw, 3.5rem); font-weight: 200; line-height: 1.1; letter-spacing: -0.02em; }
 
 	.hero { position: relative; height: 100svh; min-height: 38rem; overflow: hidden; display: flex; align-items: flex-end; }
-	.photo { position: absolute; top: 4.25rem; left: 0; width: 100%; height: calc(100% - 4.25rem); object-fit: cover; object-position: 60% 0; filter: brightness(0.72); transition: filter 3s ease, transform 14s ease-out; animation: lights 2.2s ease-out; }
-	.photo.shot-2 { object-position: 50% 6%; }
-	.photo.shot-3 { object-position: 50% 0; }
+	.photo { position: absolute; top: 4.25rem; left: 0; width: 100%; height: calc(100% - 4.25rem); --at: 60% 0; filter: brightness(0.72); transition: filter 3s ease, transform 14s ease-out; animation: lights 2.2s ease-out; }
+	.photo.shot-2 { --at: 50% 6%; }
+	.photo.shot-3 { --at: 50% 0; }
+	.photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--at); -webkit-mask-image: var(--m, none); mask-image: var(--m, none); }
+	/* Continues the wall up behind the menu, so the fade has no edge to hide: the photo flipped upward and
+	   stretched, so only its top sliver of bare wall shows, never a reflection of the head. */
+	.photo .above { transform: scaleY(-6); transform-origin: top; }
 	.playing .photo { filter: brightness(1); transform: scale(1.05); }
 	@keyframes lights { from { filter: brightness(0); } }
-	.shade { position: absolute; inset: 0; background: linear-gradient(to top, #0b0b0d 2%, #0b0b0dc9 26%, #0b0b0d00 62%), linear-gradient(to bottom, #0b0b0d 4.25rem, #0b0b0d00 13rem); }
+	.shade { position: absolute; inset: 0; background: linear-gradient(to top, #0b0b0d 2%, #0b0b0dc9 26%, #0b0b0d00 62%); }
+	/* Eased at both ends: a straight fade leaves a visible line where it stops. */
+	.shade::before { content: ''; position: absolute; inset: 0 0 auto; height: 14rem; background: linear-gradient(#0b0b0d, #0b0b0def 15%, #0b0b0dc8 30%, #0b0b0d93 45%, #0b0b0d5a 60%, #0b0b0d28 75%, #0b0b0d0a 88%, #0b0b0d00); }
 	.credits { position: relative; width: 100%; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 2rem 4rem; padding: 0 var(--gutter) clamp(2rem, 5vh, 3.5rem); }
 	.mark { display: flex; align-items: center; gap: calc(clamp(0.9rem, 2vw, 2rem) * var(--s)); }
 	.mark img { height: calc(clamp(5.5rem, 11vw, 10rem) * var(--s)); width: auto; filter: invert(1); }
@@ -349,20 +355,21 @@
 
 	/* Photo 3 sits a little higher, under a lighter shade, so the piano keys show. */
 	@media (min-width: 801px) {
-		.photo.shot-3 { object-position: 50% -2.8vw; }
-		.photo.shot-3 ~ .shade { background: linear-gradient(to top, #0b0b0d 1%, #0b0b0d80 15%, #0b0b0d40 32%, #0b0b0d00 55%), linear-gradient(to bottom, #0b0b0d 4.25rem, #0b0b0d00 13rem); }
+		.photo.shot-3 { top: calc(4.25rem - 2.8vw); height: calc(100% - 4.25rem + 2.8vw); }
+		.photo.shot-3 ~ .shade { background: linear-gradient(to top, #0b0b0d 1%, #0b0b0d80 15%, #0b0b0d40 32%, #0b0b0d00 55%); }
 	}
 
 	/* Photo 2 is square: filling a wide screen would enlarge it, so show it smaller and fade its sides. */
 	@media (min-width: 801px) and (min-aspect-ratio: 5/4) {
-		.photo.shot-2 { --m: linear-gradient(to right, transparent, #0008 14%, #000 32%, #000 70%, #0008 87%, transparent); left: auto; right: 9%; width: min(74%, 122svh); object-position: 50% 0; -webkit-mask-image: var(--m); mask-image: var(--m); }
+		.photo.shot-2 { --m: linear-gradient(to right, transparent, #0008 14%, #000 32%, #000 70%, #0008 87%, transparent); left: auto; right: 9%; width: min(74%, 122svh); --at: 50% 0; }
 	}
 
 	@media (max-width: 800px) {
-		.photo { object-position: 58% 0; height: 74%; }
-		.photo.shot-2 { object-position: 66% 0; }
-		.photo.shot-3 { object-position: 72% 0; }
-		.shade { background: linear-gradient(to top, #0b0b0d 24%, #0b0b0db3 42%, #0b0b0d00 66%), linear-gradient(to bottom, #0b0b0d 4.25rem, #0b0b0d00 11rem); }
+		.photo { --at: 58% 0; height: 74%; }
+		.photo.shot-2 { --at: 66% 0; }
+		.photo.shot-3 { --at: 72% 0; }
+		.shade::before { height: 12rem; }
+		.shade { background: linear-gradient(to top, #0b0b0d 24%, #0b0b0db3 42%, #0b0b0d00 66%); }
 		.contact { grid-template-columns: 1fr; }
 		.contact { --edge: to top; min-height: 0; }
 		.contact-text { grid-column: 1; padding: 4.5rem var(--gutter) 0; }
