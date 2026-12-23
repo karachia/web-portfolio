@@ -2,11 +2,7 @@ import { splitTitle } from '$lib/homeData';
 
 const list = (value: any): any[] => (Array.isArray(value) ? value.filter(Boolean) : []);
 
-/** What a visitor can hear, see or buy on a piece's page. */
-export function offers(piece: any) {
-	const audio = piece.recordings?.preview || list(piece.recordings).length || piece.soundcloud?.url || (typeof piece.soundcloud === 'string' && piece.soundcloud.trim()) || piece.customRecording?.url;
-	return { audio: Boolean(audio), video: list(piece.videos).length > 0, score: list(piece.score?.scoreOptions).length > 0 };
-}
+export const hasScore = (piece: any) => list(piece.score?.scoreOptions).length > 0;
 
 /** Versions of one piece share a title: "Cool & Good (Duo Version)" and "Dance Film: Whirling, Onward…" drop the extra words. */
 export const baseTitle = (piece: any) => piece.title.replace(/^Dance Film:\s*/i, '').replace(/\s*\([^)]*\bversion\)$/i, '');
@@ -54,3 +50,29 @@ export const matches = (text: string, query: string) =>
 		.split(' ')
 		.filter(Boolean)
 		.every((word) => text.includes(` ${word.length > 3 ? word.replace(/s$/, '') : word}`));
+
+export type Source = { label: string; kind: 'video' | 'soundcloud' | 'album' | 'file'; url: string; height?: number; recording?: any };
+
+/** Everything playable for a piece, videos first. */
+export function sources(piece: any): Source[] {
+	const withParam = (url: string, key: string, value: string) => {
+		const u = new URL(url);
+		u.searchParams.set(key, value);
+		return u.href;
+	};
+	const videos = list(piece.videos);
+	const found: Source[] = videos.map((url, i) => ({ label: videos.length > 1 ? `Video ${i + 1}` : 'Video', kind: 'video', url: withParam(url, 'autoplay', '1') }));
+	if (piece.recordings?.preview) found.push({ label: 'Audio', kind: 'album', url: piece.recordings.preview, height: 352 });
+	else if (piece.customRecording?.url) found.push({ label: 'Audio', kind: 'file', url: piece.customRecording.url, recording: piece.customRecording });
+	else if (piece.soundcloud?.url) found.push({ label: 'Audio', kind: 'soundcloud', url: withParam(piece.soundcloud.url, 'auto_play', 'true'), height: piece.soundcloud.height });
+	return found;
+}
+
+/** Each category's stage light. */
+export const lights: Record<string, string> = {
+	'Large Ensemble': '#f5b83d',
+	Chamber: '#b592ff',
+	Solo: '#45d1b8',
+	Vocal: '#ff8370',
+	'Open Instrumentation': '#6fb4ff'
+};
