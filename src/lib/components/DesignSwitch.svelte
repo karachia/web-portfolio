@@ -7,12 +7,15 @@
 </script>
 
 <nav aria-label="Design preview">
+	<slot />
 	<a href={current} aria-current={!old}>New design</a>
 	<a href={`${current}/classic`} aria-current={old}>Old design</a>
 </nav>
 
 <style>
 	nav { position: fixed; right: 1rem; bottom: calc(1rem + env(safe-area-inset-bottom)); z-index: 45; display: flex; padding: 0.25rem; border-radius: 999px; background: #1d1d21; box-shadow: 0 0 0 1px #ffffff33, 0 0.5rem 1.5rem #0006; color: #cfcdca; font-size: 0.85rem; }
+	nav :global(button) { margin-right: 0.35rem; padding: 0.4rem 0.85rem; border-right: 1px solid #ffffff33; cursor: pointer; }
+	nav :global(button:hover) { color: #fff; }
 	a { padding: 0.4rem 0.85rem; border-radius: 999px; }
 	a[aria-current='true'] { background: #ffffff2b; color: #fff; }
 </style>

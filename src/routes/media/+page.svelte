@@ -6,11 +6,15 @@
 	import { baseTitle, forces, lights, sources } from '$lib/catalog';
 	import { coverOf, loadMusic, splitTitle } from '$lib/homeData';
 
+	let releases: any[] = [];
 	let watch: any[] = [];
 	let listen: any[] = [];
-	let soon: any[] = [];
 	let state: 'loading' | 'ready' | 'failed' = 'loading';
 	let playing: any = null;
+	let album = false;
+	const play = (c: any, release = false) => ((album = release), (playing = c));
+
+	const services = { spotify: ['Spotify', 'spotify'], appleMusic: ['Apple Music', 'apple-music'], youtubeMusic: ['YouTube Music', 'youtube-music'], amazonMusic: ['Amazon Music', 'amazon-music'], soundcloud: ['SoundCloud', 'soundcloud'] };
 
 	const describe = (piece: any) => {
 		const options = sources(piece, false);
@@ -35,9 +39,11 @@
 			// PREVIEW ONLY: the made-up test pieces stay out of this page.
 			const music = (await loadMusic()).filter((p) => !/^test/.test(p.id)).sort((a, b) => b.date.localeCompare(a.date));
 			const all = music.map(describe);
+			// Anything with "recordings" in music.json is a release. The ones still to come go last.
+			const coming = (c: any) => Number(!!c.piece.recordings.comingSoon);
+			releases = all.filter((c) => Object.keys(c.piece.recordings ?? {}).length).sort((a, b) => coming(a) - coming(b));
 			watch = all.filter((c) => c.video);
-			listen = all.filter((c) => c.count && !c.video);
-			soon = all.filter((c) => !c.count && c.piece.recordings?.comingSoon);
+			listen = all.filter((c) => c.count && !c.video && !releases.includes(c));
 			state = 'ready';
 		} catch {
 			state = 'failed';
@@ -50,19 +56,45 @@
 	<meta name="description" content="Listen to and watch performances of music by Sina Karachiani." />
 </svelte:head>
 
-<StagePage beams={['#45d1b8', '#6fb4ff', '#b592ff']} accent={['#8ff0d4', '#5cb8ff']}>
+<StagePage lightSwitch beams={['#45d1b8', '#6fb4ff', '#b592ff']} accent={['#8ff0d4', '#5cb8ff']}>
 	<h1>Recordings</h1>
-	<p class="lead">Performances, score videos, a dance film, and audio. Press one to play it.</p>
+	<p class="lead">Releases, performances, score videos, and a dance film.</p>
 
 	{#if state === 'failed'}
 		<p class="lead">The recordings couldn't load. Refresh the page to try again.</p>
 	{:else}
+		{#if releases.length}
+			<section>
+				<h2>Discography</h2>
+				<ul class="releases">
+					{#each releases as c (c.piece.id)}
+						<li style={`--light:${c.light}`}>
+							{#if c.piece.recordings.comingSoon}
+								<a class="release" href={`/music/${c.piece.id}`}>
+									<span class="picture"><img src={c.cover} alt="" /></span>
+									<span class="text"><strong>{c.title.latin}</strong><em>{c.written}</em></span>
+								</a>
+								<p class="soon">Coming soon</p>
+							{:else}
+								<button type="button" class="release" aria-haspopup="dialog" aria-label={`Play ${c.title.latin}, ${c.written}`} on:click={() => play(c, true)}>
+									<span class="picture"><img src={c.cover} alt="" /><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13l10-6.5z" /></svg></span>
+									<span class="text"><strong>{c.title.latin}</strong><em>{c.written}</em></span>
+								</button>
+								<p class="services">
+									{#each Object.entries(services).filter(([key]) => c.piece.recordings[key]) as [key, [name, icon]] (key)}<a href={c.piece.recordings[key]} target="_blank" rel="noopener" aria-label={`${c.title.latin} on ${name}`} title={name}><img src={`/assets/mono/${icon}.svg`} alt="" /></a>{/each}
+								</p>
+							{/if}
+						</li>
+					{/each}
+				</ul>
+			</section>
+		{/if}
 		<section>
 			<h2>Watch</h2>
 			<ul class="watch">
 				{#each watch as c, i (c.piece.id)}
 					<li class:first={!i} style={`--light:${c.light}`}>
-						<button type="button" aria-haspopup="dialog" aria-label={`Play ${c.title.latin}, ${c.written}`} on:click={() => (playing = c)}>
+						<button type="button" aria-haspopup="dialog" aria-label={`Play ${c.title.latin}, ${c.written}`} on:click={() => play(c)}>
 							<span class="picture">
 								{#if c.still}<img src={c.still} alt="" loading={i < 4 ? 'eager' : 'lazy'} />{/if}
 								<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13l10-6.5z" /></svg>
@@ -83,7 +115,7 @@
 				<ul class="listen">
 					{#each listen as c (c.piece.id)}
 						<li style={`--light:${c.light}`}>
-							<button type="button" aria-haspopup="dialog" aria-label={`Play ${c.title.latin}, ${c.written}`} on:click={() => (playing = c)}>
+							<button type="button" aria-haspopup="dialog" aria-label={`Play ${c.title.latin}, ${c.written}`} on:click={() => play(c)}>
 								<span class="picture" class:bare={!c.cover}>
 									{#if c.cover}<img src={c.cover} alt="" loading="lazy" />{/if}
 									<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13l10-6.5z" /></svg>
@@ -95,19 +127,11 @@
 				</ul>
 			</section>
 		{/if}
-		{#if soon.length}
-			<div class="soon">
-				<h2>Coming soon</h2>
-				{#each soon as c}
-					<a href={`/music/${c.piece.id}`}><img src={coverOf(c.piece)} alt="" loading="lazy" /><span><strong>{c.title.latin}</strong><em>{c.written}</em></span><Chevron /></a>
-				{/each}
-			</div>
-		{/if}
 		{#if state === 'ready'}<p class="more"><a class="quiet" href="/music?recording">See these in the full catalog</a></p>{/if}
 	{/if}
 </StagePage>
 
-{#if playing}<PlayerModal piece={playing.piece} light={playing.light} on:close={() => (playing = null)} />{/if}
+{#if playing}<PlayerModal {album} piece={playing.piece} light={playing.light} on:close={() => (playing = null)} />{/if}
 
 <style>
 	.lead { margin-top: 1rem; font-size: 1.15rem; color: #cfcdca; }
@@ -122,7 +146,7 @@
 	.listen em { font-size: 0.95rem; }
 	/* A piece without a cover gets an empty staff, as in the catalog. */
 	.picture.bare { background: repeating-linear-gradient(transparent 0 9px, color-mix(in srgb, var(--light) 45%, transparent) 9px 10px) 0 45% / 100% 50px no-repeat, linear-gradient(140deg, color-mix(in srgb, var(--light) 16%, #17171a), #17171a); }
-	li button { display: block; width: 100%; text-align: left; cursor: pointer; border-radius: 0.75rem; }
+	li button, .release { display: block; width: 100%; text-align: left; cursor: pointer; border-radius: 0.75rem; }
 	.picture { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 0.75rem; background: #17171a; box-shadow: 0 0 0 1px #ffffff1c, 0 1rem 4rem -1rem color-mix(in srgb, var(--light) 25%, transparent); transition: box-shadow 0.4s; }
 	img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 	.picture img { filter: brightness(0.8); transition: filter 0.4s, transform 0.6s ease-out; }
@@ -146,11 +170,20 @@
 	.first small { margin-top: 0.5rem; font-size: 1rem; }
 	.first svg { width: 4rem; padding: 1.05rem; left: 1.25rem; bottom: 1.25rem; }
 
-	.soon { margin-top: clamp(3.5rem, 7vw, 6rem); }
-	.soon a { display: flex; align-items: center; gap: 1rem; width: fit-content; margin-top: 1rem; }
-	.soon img { position: static; width: 4.5rem; height: 4.5rem; border-radius: 0.4rem; filter: brightness(0.8); }
+	.releases { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+	.releases .picture { aspect-ratio: 1; border-radius: 0.5rem; }
+	.release:hover .picture { box-shadow: 0 0 0 1px color-mix(in srgb, var(--light) 60%, transparent), 0 1rem 5rem -0.5rem color-mix(in srgb, var(--light) 50%, transparent); }
+	.release:hover img { filter: none; }
+	.services { display: flex; flex-wrap: wrap; margin: 0.35rem 0 0 -0.45rem; }
+	.services a { display: grid; place-items: center; width: 2.5rem; height: 2.75rem; opacity: 0.75; transition: opacity 0.2s; }
+	.services a:hover, .services a:focus-visible { opacity: 1; }
+	.services img { position: static; width: 1.5rem; height: 1.5rem; }
+	.soon { margin: 0.6rem 0 0 0.15rem; color: var(--accent); }
 	.more { margin-top: clamp(3rem, 6vw, 5rem); }
 
+	@media (max-width: 800px) { .releases { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+	/* All five services fit on one line under a small cover. */
+	@media (max-width: 480px) { .services { flex-wrap: nowrap; margin-left: 0; } .services a { flex: 0 1 2.5rem; min-width: 0; } }
 	@media (max-width: 1000px) { .watch { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 	@media (max-width: 800px) {
 		.first button { grid-template-columns: minmax(0, 1fr); gap: 0; }

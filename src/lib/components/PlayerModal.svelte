@@ -7,12 +7,14 @@
 
 	export let piece: any;
 	export let light = '#f4f3f1';
+	/** Opens on the released album or single instead of the first video. */
+	export let album = false;
 
 	const options = sources(piece);
 	const title = splitTitle(baseTitle(piece)).latin;
 	// A film isn't written "for" anything.
 	const written = forces(piece) === 'Dance film' ? 'Dance film' : `for ${forces(piece)}`;
-	let current = options[0];
+	let current = (album && options.find((o) => o.kind === 'album')) || options[0];
 </script>
 
 <StageDialog {light} width="60rem, (100svh - 14rem) * 16 / 9" label={`${title}, recording`} on:close>

@@ -41,7 +41,7 @@
 	<meta name="description" content="Sina Karachiani is an Iranian-American composer, pianist, artist, and software engineer based in San Francisco. Read his story, and a bio for programs and press." />
 </svelte:head>
 
-<StagePage beams={['#b592ff', '#f5b83d']} accent={['#ffc08a', '#ff7f96']}>
+<StagePage lightSwitch beams={['#b592ff', '#f5b83d']} accent={['#ffc08a', '#ff7f96']}>
 	<section class="hero">
 		<div class="photo">
 			<img srcset="/assets/about/portrait-small.webp 900w, /assets/about/portrait.webp 1600w" sizes="(max-width: 800px) 130vw, 65vw" src="/assets/about/portrait.webp" alt="Sina at the piano, turning to look at the camera" />
@@ -127,7 +127,9 @@
 	.photo { position: absolute; top: calc(-1 * clamp(7rem, 11vw, 9.5rem)); right: calc(-1 * max(var(--gutter), (100vw - 82rem) / 2)); width: min(66vw, 62rem); height: calc(100% + clamp(7rem, 11vw, 9.5rem) + 5rem); --m: linear-gradient(to right, transparent, #0005 22%, #000 48%), linear-gradient(#0006, #000 22%, #000 66%, transparent); -webkit-mask-image: var(--m); mask-image: var(--m); -webkit-mask-composite: source-in; mask-composite: intersect; }
 	.photo img { width: 100%; height: 100%; object-fit: cover; object-position: 60% 30%; filter: brightness(0.86) contrast(1.05); }
 	/* The two stage lights reach into the photo: violet from the left, amber from the right. */
-	.photo i { position: absolute; inset: 0; background: radial-gradient(ellipse 60% 80% at 12% 10%, #8f63ff, transparent 75%), radial-gradient(ellipse 60% 90% at 100% 5%, #f5a93d, transparent 72%); mix-blend-mode: soft-light; opacity: 0.85; }
+	.photo i { position: absolute; inset: 0; background: radial-gradient(ellipse 60% 80% at 12% 10%, #8f63ff, transparent 75%), radial-gradient(ellipse 60% 90% at 100% 5%, #f5a93d, transparent 72%); mix-blend-mode: soft-light; opacity: 0.85; transition: opacity 0.6s; }
+	/* Without the lights, the photo is plain black and white. */
+	:global(.unlit) .photo i { opacity: 0; }
 	.hello { position: relative; max-width: 31rem; }
 	.lead { margin-top: 1.5rem; font-size: clamp(1.2rem, 1.7vw, 1.45rem); line-height: 1.55; text-wrap: pretty; }
 	.jump { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.75rem; margin-top: 2rem; }
@@ -162,8 +164,8 @@
 	.tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1rem; margin-top: 1.25rem; }
 	.lengths { display: flex; padding: 0.2rem; border-radius: 999px; box-shadow: inset 0 0 0 1px #ffffff33; }
 	.lengths button { min-height: 2.35rem; padding: 0 1rem; border-radius: 999px; font-weight: 400; color: #cfcdca; white-space: nowrap; cursor: pointer; transition: color 0.2s; }
-	.lengths button:hover { color: #fff; }
-	.lengths [aria-pressed='true'] { background: var(--fill); box-shadow: var(--edge); color: #fff; font-weight: 500; }
+	.lengths button:not([aria-pressed='true']):hover { color: #fff; }
+	.lengths [aria-pressed='true'] { background: #f4f3f1; color: #0b0b0d; font-weight: 500; }
 	.copy { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; color: var(--accent); cursor: pointer; }
 	.copy:hover { color: #fff; }
 	.copy svg { width: 1.6rem; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linejoin: round; }
