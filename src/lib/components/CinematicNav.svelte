@@ -19,6 +19,14 @@
 	// The home hero already shows the logo and name, so there the bar only takes them on once the hero has gone.
 	$: home = $page.url.pathname === '/';
 	$: past = !home || scrollY > innerHeight * 0.65;
+	// The bar turns to glass at that same point on the home page, and elsewhere once the page's heading reaches it.
+	// Until then it has no edge, only a gradual fade.
+	let header: HTMLElement;
+	$: glass = home ? past : scrollY > 0 && headingReached(scrollY);
+	function headingReached(_: number) {
+		const heading = document.querySelector('h1');
+		return !heading || !header || heading.getBoundingClientRect().top <= header.offsetHeight;
+	}
 	$: document.body.style.overflow = open ? 'hidden' : '';
 	onDestroy(() => (document.body.style.overflow = ''));
 
@@ -39,7 +47,7 @@
 
 <svelte:window bind:scrollY bind:innerHeight on:keydown={handleKey} on:resize={() => window.innerWidth > 760 && (open = false)} />
 
-<header class:past class:open>
+<header class:past class:glass class:open class:soft={!home && !glass} bind:this={header}>
 	<a class="brand" href="/" on:click={toTop} inert={!past && !open} aria-label={home ? 'Sina Karachiani, back to top' : 'Sina Karachiani, home'}>
 		<img src="/assets/home/logo.webp" alt="" width="290" height="600" />
 		<span>Sina Karachiani</span>
@@ -77,7 +85,9 @@
 <style>
 	header { position: fixed; inset: 0 0 auto; z-index: 70; display: flex; align-items: center; gap: 2rem; height: calc(4.5rem + env(safe-area-inset-top)); padding: env(safe-area-inset-top) clamp(1.25rem, 4.5vw, 4.5rem) 0; color: #f4f3f1; }
 	header::before { content: ''; position: absolute; inset: 0; z-index: -1; background: rgb(11 11 13 / 0.6); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); border-bottom: 1px solid #ffffff1f; opacity: 0; transition: opacity 0.35s; }
-	.past:not(.open)::before { opacity: 1; }
+	.glass:not(.open)::before { opacity: 1; }
+	header::after { content: ''; position: absolute; inset: 0 0 auto; z-index: -1; height: 170%; pointer-events: none; background: linear-gradient(rgb(11 11 13 / 0.9), rgb(11 11 13 / 0.62) 35%, rgb(11 11 13 / 0.25) 68%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); -webkit-mask-image: linear-gradient(#000 35%, transparent); mask-image: linear-gradient(#000 35%, transparent); opacity: 0; transition: opacity 0.35s; }
+	.soft:not(.open)::after { opacity: 1; }
 	a:focus-visible, button:focus-visible { outline: 2px solid #fff; outline-offset: 5px; }
 
 	.brand { display: flex; align-items: center; gap: 0.8rem; opacity: 0; transform: translateY(6px); transition: opacity 0.35s, transform 0.35s; }
@@ -114,6 +124,6 @@
 	@media (max-width: 980px) { .playing span { display: none; } }
 	@media (prefers-reduced-motion: reduce) {
 		.playing i, .full a { animation: none; }
-		.brand, .bar a::after, header::before { transition: none; }
+		.brand, .bar a::after, header::before, header::after { transition: none; }
 	}
 </style>
