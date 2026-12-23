@@ -9,7 +9,7 @@
  *   --no-watermark        for a PDF that already has one
  *   --watermark "TEXT"    different watermark text (default "PERUSAL SCORE")
  *   --darkness 25         how dark the watermark is, from 5 (faint) to 100 (black); default 25
- *   --out <folder>        default: "perusal-scores" in your home folder
+ *   --out <folder>        where to save; default: a "perusal-scores" folder next to the PDF
  *
  * A removed page is replaced by a notice, so the others keep their number and their side of the book.
  * The original page is never written anywhere. The images must stay out of this repository, which is public.
@@ -42,7 +42,7 @@ try {
 			watermark: { type: 'string' },
 			darkness: { type: 'string', default: '25' },
 			'no-watermark': { type: 'boolean' },
-			out: { type: 'string', default: path.join(os.homedir(), 'perusal-scores') }
+			out: { type: 'string' }
 		}
 	});
 } catch (e) {
@@ -68,9 +68,9 @@ const watermark = values['no-watermark'] ? '' : (values.watermark ?? 'PERUSAL SC
 const darkness = whole('darkness', values.darkness.replace(/%$/, ''));
 if (darkness < 5 || darkness > 100) stop('--darkness goes from 5 (faint) to 100 (black).');
 
-const root = path.resolve(values.out);
+const root = path.resolve(values.out ?? path.join(path.dirname(pdf), 'perusal-scores'));
 const isInside = (folder, parent) => !path.relative(parent, folder).startsWith('..');
-if (isInside(root, project)) stop('The images can\'t go inside this project: its repository is public. Choose another folder for --out.');
+if (isInside(root, project)) stop('The images can\'t go inside this project: its repository is public. Move the PDF out of the project, or choose another folder with --out.');
 
 // The PDF is drawn by macOS, one PNG per page.
 const drawPages = `
