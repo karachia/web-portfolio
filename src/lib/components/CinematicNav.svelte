@@ -61,7 +61,7 @@
 	{/if}
 
 	<nav class="bar" aria-label="Main">
-		{#each links as link}<a href={link.href} aria-current={$page.url.pathname === link.href ? 'page' : undefined}>{link.name}</a>{/each}
+		{#each links as link}<a href={link.href} aria-current={$page.url.pathname === link.href ? 'page' : $page.url.pathname.startsWith(`${link.href}/`) ? 'true' : undefined}>{link.name}</a>{/each}
 	</nav>
 
 	<button

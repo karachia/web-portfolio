@@ -2,7 +2,8 @@
 	import { createEventDispatcher, onMount } from 'svelte';
 	import Chevron from '$lib/components/Chevron.svelte';
 	import { baseTitle, forces, sources } from '$lib/catalog';
-	import { coverOf, splitTitle } from '$lib/homeData';
+	import RecordingPlayer from '$lib/components/RecordingPlayer.svelte';
+	import { splitTitle } from '$lib/homeData';
 
 	export let piece: any;
 	export let light = '#f4f3f1';
@@ -43,26 +44,7 @@
 		</header>
 
 		{#key current}
-			{#if current.kind === 'video'}
-				<iframe class="video" src={current.url} title={`${title}, video`} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
-			{:else if current.kind === 'file'}
-				<div class="file">
-					<img src={coverOf(piece)} alt="" />
-					<div>
-						<p>{current.recording.title}</p>
-						{#if current.recording.subtitle}<p class="dim">{current.recording.subtitle}</p>{/if}
-						<audio src={current.url} controls autoplay></audio>
-						{#if current.recording.legalNote}<p class="note">{@html current.recording.legalNote}</p>{/if}
-					</div>
-				</div>
-			{:else if current.kind === 'soundcloud'}
-				<div class="file">
-					{#if piece.cover ?? piece.image}<img src={coverOf(piece)} alt="" />{/if}
-					<iframe class="cloud" src={current.url} height={current.height ?? 180} title={`${title}, audio`} allow="autoplay"></iframe>
-				</div>
-			{:else}
-				<iframe class="album" src={current.url} height={current.height ?? 180} title={`${title}, audio`} allow="autoplay; encrypted-media; clipboard-write"></iframe>
-			{/if}
+			<RecordingPlayer {piece} {title} source={current} autoplay cover />
 		{/key}
 	</div>
 </dialog>
@@ -85,21 +67,10 @@
 	.details p { flex-basis: 100%; margin-bottom: 0.4rem; font-style: italic; line-height: 1.4; }
 	.details a { display: flex; align-items: center; min-height: 2.5rem; white-space: nowrap; }
 	.tabs { margin-left: auto; }
-	.dim, .note { color: #a5a3a8; }
+	.dim { color: #a5a3a8; }
 	.close { margin: -0.25rem -0.75rem 0 0; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; cursor: pointer; transition: background 0.2s; }
 	.close:hover { background: #ffffff1a; }
 	.close svg { width: 1.1rem; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
-	iframe { display: block; width: 100%; background: #000; }
-	/* SoundCloud's player only comes in white, so its colors are flipped: white turns black and hues stay put. */
-	.cloud { flex: 1; min-width: 0; background: #fff; filter: invert(0.955) hue-rotate(180deg); }
-	.video { aspect-ratio: 16 / 9; }
-	.file { display: flex; align-items: center; gap: 1.5rem; padding: 0.25rem 1.25rem 1.25rem; }
-	.album { width: calc(100% - 2.5rem); margin: 0.25rem 1.25rem 1.25rem; border-radius: 12px; background: none; }
-	.file img { flex: none; width: 10rem; aspect-ratio: 1; object-fit: cover; }
-	.file > div { flex: 1; min-width: 0; }
-	audio { width: 100%; margin-top: 1rem; color-scheme: dark; }
-	.note { margin-top: 0.75rem; font-size: 0.875rem; }
-	.note :global(a) { text-decoration: underline; }
 	.tabs { display: flex; padding: 0.2rem; border-radius: 999px; box-shadow: inset 0 0 0 1px #ffffff33; }
 	.tabs button { min-height: 2.1rem; padding: 0 0.95rem; border-radius: 999px; font-size: 0.95rem; font-weight: 400; color: #cfcdca; white-space: nowrap; cursor: pointer; transition: background 0.2s, color 0.2s; }
 	.tabs button:hover { color: #fff; }
@@ -109,6 +80,5 @@
 		.tabs button { padding: 0 0.65rem; }
 		.tabbed .rest { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 	}
-	@media (max-width: 600px) { .cloud { flex: none; } .file { flex-direction: column; align-items: stretch; } .file img { width: 7rem; } }
 	@media (prefers-reduced-motion: reduce) { dialog { animation: none; } }
 </style>

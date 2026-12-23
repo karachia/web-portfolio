@@ -1,391 +1,315 @@
 <script lang="ts">
-	import { page } from '$app/stores';
 	import { onMount } from 'svelte';
-	import { formatDuration, formatDate } from '$lib/utils/formatters';
-	import SoundCloudEmbed from '$lib/components/SoundCloudEmbed.svelte';
-	import StreamingEmbed from '$lib/components/StreamingEmbed.svelte';
-	import YouTubeEmbed from '$lib/components/YouTubeEmbed.svelte';
-	import CollapsibleText from '$lib/components/CollapsibleText.svelte';
-	import MediaFeatures from '$lib/components/MediaFeatures.svelte';
-	import OtherVersions from '$lib/components/OtherVersions.svelte';
-	import CategoryTags from '$lib/components/CategoryTags.svelte';
-	import { goto } from '$app/navigation';
-	import Footer from '$lib/components/Footer.svelte';
-	import ScoreModal from '$lib/components/ScoreModal.svelte';
-	import Movements from '$lib/components/Movements.svelte';
-	import CustomAudioPlayer from '$lib/components/CustomAudioPlayer.svelte';
-	import CustomSection from '$lib/components/CustomSection.svelte';
-	import { fade } from 'svelte/transition';
+	import { afterNavigate } from '$app/navigation';
+	import { page } from '$app/stores';
+	import Chevron from '$lib/components/Chevron.svelte';
+	import CinematicFooter from '$lib/components/CinematicFooter.svelte';
+	import DesignSwitch from '$lib/components/DesignSwitch.svelte';
+	import RecordingPlayer from '$lib/components/RecordingPlayer.svelte';
+	import { baseTitle, duration, forces, lights, pageSources, years, type Source } from '$lib/catalog';
+	import { coverOf, loadMusic, splitTitle } from '$lib/homeData';
 
-	let musicItem: any = null;
-	let loading = true;
-	let error = false;
-	let allMusic: any[] = [];
-	let mounted = false;
-	let scoreModalOpen = false;
+	const services = { spotify: 'Spotify', appleMusic: 'Apple Music', youtubeMusic: 'YouTube Music', amazonMusic: 'Amazon Music', soundcloud: 'SoundCloud' };
 
+	let music: any[] = [];
+	let state: 'loading' | 'ready' | 'failed' = 'loading';
 	onMount(async () => {
 		try {
-			const response = await fetch('/data/music.json');
-			allMusic = await response.json();
-			const id = $page.params.id;
-
-			musicItem = allMusic.find((item: any) => item.id === id);
-
-			if (!musicItem) {
-				error = true;
-			}
-		} catch (err) {
-			error = true;
-		} finally {
-			loading = false;
+			music = await loadMusic();
+			state = 'ready';
+		} catch {
+			state = 'failed';
 		}
 	});
 
-	// Set mounted to true after a brief delay to trigger fade-in
-	setTimeout(() => {
-		mounted = true;
-	}, 100);
+	// Everything follows the address, so going from one piece to another updates the page.
+	$: piece = music.find((p) => p.id === $page.params.id);
+	$: title = piece ? splitTitle(baseTitle(piece)) : { latin: '', persian: '' };
+	$: written = !piece ? '' : /^Dance Film:/i.test(piece.title) ? 'Dance film' : piece.for ? `for ${piece.for}` : '';
+	$: light = lights[piece?.category] ?? '#f4f3f1';
+	$: options = piece ? pageSources(piece) : [];
+	let current: Source | undefined;
+	$: current = options[0];
+	$: streaming = Object.entries(services).filter(([key]) => piece?.recordings?.[key]);
+	$: scores = piece?.score?.scoreOptions ?? [];
+	$: movements = (piece?.movements ?? []).map((m: any, i: number) => ({
+		name: m.numbered ? `${i + 1}. ${m.name}` : m.name.replace(/^[-\s]+/, ''),
+		length: m.duration ? duration({ default: m.duration }) : ''
+	}));
+	$: note = (piece?.description ?? '').replace(/(\s|<br\s*\/?>)+$/i, '');
+	// Left out when it only repeats the "for" line: "Viola, Piano" says no more than "Viola & Piano".
+	const words = (text = '') => text.toLowerCase().match(/[\p{L}\p{N}]+/gu)?.sort().join(' ') ?? '';
+	$: instruments = words(piece?.detailed_instrumentation) !== words(piece?.for) ? piece.detailed_instrumentation : '';
 
-	function goBack() {
-		if (window.history.length > 1) {
-			window.history.back();
-		} else {
-			goto('/music');
-		}
+	// music.json lists related pieces together; the ones sharing this title are versions of it.
+	$: linked = (piece?.otherVersions ?? []).map((id: string) => music.find((p) => p.id === id)).filter(Boolean);
+	$: groups = [
+		{ name: 'Other versions', versions: true, pieces: linked.filter((p: any) => baseTitle(p) === baseTitle(piece)) },
+		{ name: 'Related pieces', versions: false, pieces: linked.filter((p: any) => baseTitle(p) !== baseTitle(piece)) }
+	].filter((g) => g.pieces.length);
+
+	const price = (n: number) => `$${Number.isInteger(n) ? n : n.toFixed(2)}`;
+	const plain = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+
+	// Coming from the catalog, "All music" steps back to it, keeping the visitor's filters and place in the list.
+	let fromCatalog = false;
+	afterNavigate(({ from, type }) => (fromCatalog = type !== 'popstate' && from?.url?.pathname.replace(/\/$/, '') === '/music'));
+	function back(e: MouseEvent) {
+		if (!fromCatalog || e.metaKey || e.ctrlKey || e.shiftKey) return;
+		e.preventDefault();
+		history.back();
 	}
-
-	// Helper function to check if a value is truthy and not an empty string
-	function isValidString(value: any): boolean {
-		return value && typeof value === 'string' && value.trim() !== '';
-	}
-
-	// Helper function to check if an array has valid items
-	function hasValidItems(array: any[]): boolean {
-		return array && Array.isArray(array) && array.some((item) => isValidString(item));
-	}
-
-	// Get other versions that actually exist
-	$: otherVersions = musicItem?.otherVersions
-		? allMusic.filter(
-				(item: any) => musicItem.otherVersions.includes(item.id) && item.id !== musicItem.id
-			)
-		: [];
 </script>
 
 <svelte:head>
-	<title>{musicItem ? `${musicItem.title} - Sina Karachiani` : 'Sina Karachiani - Music'}</title>
-	<meta
-		name="description"
-		content={musicItem
-			? `Listen to ${musicItem.title} by Sina Karachiani${musicItem.for ? ` for ${musicItem.for}` : ''}${musicItem.date ? ` (${formatDate(musicItem.date)})` : ''}. ${musicItem.description ? musicItem.description.substring(0, 150) + '...' : 'Original composition by composer and pianist Sina Karachiani.'}`
-			: 'Music by Sina Karachiani'}
-	/>
-	{#if musicItem}
-		<!-- Open Graph Meta Tags -->
-		<meta property="og:title" content={`${musicItem.title} - Sina Karachiani`} />
-		<meta property="og:description" content={`Listen to ${musicItem.title} by Sina Karachiani${musicItem.for ? ` for ${musicItem.for}` : ''}${musicItem.date ? ` (${formatDate(musicItem.date)})` : ''}`} />
+	{#if piece}
+		<title>{piece.title} - Sina Karachiani</title>
+		<meta name="description" content={`${title.latin} ${written} by Sina Karachiani (${years(piece)}). ${plain(note).slice(0, 150)}`.trim()} />
+		<meta property="og:title" content={`${piece.title} - Sina Karachiani`} />
 		<meta property="og:type" content="music.song" />
-		<meta property="og:url" content={`https://sinakarachiani.com/music/${musicItem.id}`} />
-		{#if musicItem.image}
-			<meta property="og:image" content={`https://sinakarachiani.com${musicItem.image}`} />
-		{/if}
-		
-		<!-- Twitter Meta Tags -->
-		<meta name="twitter:card" content="summary_large_image" />
-		<meta name="twitter:title" content={`${musicItem.title} - Sina Karachiani`} />
-		<meta name="twitter:description" content={`Listen to ${musicItem.title} by Sina Karachiani${musicItem.for ? ` for ${musicItem.for}` : ''}`} />
-		{#if musicItem.image}
-			<meta name="twitter:image" content={`https://sinakarachiani.com${musicItem.image}`} />
-		{/if}
-		
-		<!-- Additional SEO Meta Tags -->
-		<meta name="keywords" content="Sina Karachiani, ${musicItem.title}, composer, pianist, ${musicItem.category || 'music'}, ${musicItem.subcategory || 'composition'}, new music, contemporary music${musicItem.for ? `, ${musicItem.for}` : ''}" />
-		
-		<!-- Music Structured Data -->
-		<!-- TODO: Add structured data -->
+		<meta property="og:url" content={`https://sinakarachiani.com/music/${piece.id}`} />
+		{#if piece.image}<meta property="og:image" content={`https://sinakarachiani.com${piece.image}`} />{/if}
+	{:else}
+		<title>Music - Sina Karachiani</title>
 	{/if}
 </svelte:head>
 
-{#if loading}
-	<div class="flex min-h-screen items-center justify-center relative z-[2]">
-		<div class="text-xl text-gray-600">Loading...</div>
-	</div>
-{:else if error || !musicItem}
-	<div class="flex min-h-screen items-center justify-center relative z-[2]">
-		<div class="text-center">
-			<h1 class="mb-4 text-2xl font-bold text-gray-800">Music piece not found</h1>
-			<p class="mb-6 text-gray-600">The music piece you're looking for doesn't exist.</p>
-			<button
-				on:click={goBack}
-				class="rounded bg-gray-900 px-6 py-2 text-white shadow transition-colors duration-200 hover:bg-gray-700"
-			>
-				Back
-			</button>
-		</div>
-	</div>
-{:else}
-	<div class="min-h-screen bg-gray-50 py-8">
-		{#if mounted}
-			<div class="mx-auto max-w-4xl px-4 relative z-[2]" in:fade={{ duration: 800 }}>
-				<!-- Breadcrumb Navigation -->
-				<nav class="mb-6 text-sm text-gray-600" aria-label="Breadcrumb">
-					<ol class="flex items-center space-x-2">
-						<li>
-							<a href="/" class="hover:text-gray-900 transition-colors">Home</a>
-						</li>
-						<li class="flex items-center">
-							<svg class="h-4 w-4 mx-2" fill="currentColor" viewBox="0 0 20 20">
-								<path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
-							</svg>
-							<a href="/music" class="hover:text-gray-900 transition-colors">Music</a>
-						</li>
-						<li class="flex items-center">
-							<svg class="h-4 w-4 mx-2" fill="currentColor" viewBox="0 0 20 20">
-								<path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
-							</svg>
-							<span class="text-gray-900 font-medium">{musicItem.title}</span>
-						</li>
-					</ol>
-				</nav>
+<div class="page" style={`--light:${light}`}>
+	{#if piece}
+		{#key piece.id}
+			<div class="lamp" aria-hidden="true"><i><b></b></i></div>
 
-				<!-- Back button -->
-				<button
-					on:click={goBack}
-					class="mb-6 flex items-center text-gray-600 transition-colors duration-200 hover:text-gray-900"
-				>
-					<svg class="mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"
-						></path>
-					</svg>
-					Back
-				</button>
+			<a class="back" href="/music" on:click={back}><svg viewBox="0 0 8 12" aria-hidden="true"><path d="M6.5 1.5 2 6l4.5 4.5" /></svg>All music</a>
 
-				<!-- Music content -->
-				<div class="rounded-4xl border border-zinc-200 bg-white p-8 text-zinc-800 shadow-2xl">
-					<div class="mb-4 flex flex-col sm:flex-row sm:items-start sm:justify-between">
-						<div class="flex-1 text-center sm:text-left">
-							<h1 class="text-3xl font-bold text-zinc-800" itemprop="name">{musicItem.title}</h1>
-							{#if isValidString(musicItem.for)}
-								<p class="mt-0 text-xl font-light text-zinc-600 italic">for {musicItem.for}</p>
-							{/if}
-							{#if isValidString(musicItem.dedication)}
-								<p class="text-sm text-zinc-500 italic">{musicItem.dedication}</p>
-							{/if}
+			<header class:pictured={piece.image}>
+				{#if piece.image}<img class="cover" src={coverOf(piece)} alt={`Cover of ${title.latin}`} />{/if}
+				<div class="intro">
+					<h1>{title.latin}{#if title.persian}<span class="persian" lang="fa" dir="rtl">{title.persian}</span>{/if}</h1>
+					{#if written}<p class="written">{written}</p>{/if}
+					{#if piece.dedication}<p class="dim">{piece.dedication}</p>{/if}
+					<p class="facts"><span>{years(piece)}</span><span>{duration(piece.length)}</span><a href={`/music?type=${encodeURIComponent(piece.category)}`}>{piece.category}</a></p>
 
-							<!-- Commissioned By -->
-							{#if isValidString(musicItem.commissionedBy)}
-								<div class="mt-2 text-sm text-zinc-600">
-									{musicItem.commissionedBy}
-								</div>
-							{/if}
-
-							<!-- Length and Date -->
-							<p class="text-md mt-2 text-zinc-600">
-								{formatDuration(musicItem.length)} &nbsp;//&nbsp; 
-								{#if musicItem.origional_date} 
-									{formatDate(musicItem.origional_date)} (Revised {formatDate(musicItem.date)})
-								{:else}
-									{formatDate(musicItem.date)}
-								{/if}
-							</p>
-
-							<!-- Instrumentation -->
-							{#if isValidString(musicItem.detailed_instrumentation)}
-								<div>
-									<div class="text-md text-bold mt-2 text-zinc-800">Instrumentation:</div>
-									<div class="text-sm text-zinc-600">
-										{musicItem.detailed_instrumentation}
-									</div>
-								</div>
-							{/if}
-
-							<!-- Get Score Button -->
-							{#if musicItem.score && musicItem.score.scoreOptions.length > 0}
-								<div class="mt-4">
-									<button
-										on:click={() => scoreModalOpen = true}
-										class="inline-flex items-center px-4 py-2 border border-transparent rounded-3xl shadow-sm text-sm font-medium text-white bg-zinc-800 hover:bg-zinc-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-zinc-500 transition-colors duration-200"
-									>
-										<img src="/assets/media-features/score.png" alt="Score" class="w-5 h-5 mr-1 -ml-2 invert scale-115" style="filter: invert(1);" />
-										Download Score
-									</button>
-								</div>
-							{/if}
-
-							<!-- Image (mobile: below commission text, desktop: to the right) -->
-							{#if isValidString(musicItem.image)}
-								<div class="mt-6 sm:hidden flex flex-col items-center">
-									<img
-										src={musicItem.image}
-										alt={`Cover art for ${musicItem.title}`}
-										class="h-80 w-80 sm:h-48 sm:w-48 rounded-2xl object-cover shadow-lg"
-									/>
-									<!-- Category Tags -->
-									<CategoryTags category={musicItem.category} subcategory={musicItem.subcategory} />
-									
-									<!-- Media Features -->
-									<div class="mt-3 flex justify-center">
-										<MediaFeatures item={musicItem} isInteractive={true} />
-									</div>
-								</div>
-							{:else}
-								<!-- Media Features (when no image) - mobile only -->
-								<div class="mt-6 sm:hidden flex flex-col items-center">
-									<!-- Category Tags (when no image) -->
-									<CategoryTags category={musicItem.category} subcategory={musicItem.subcategory} />
-									<div class="mt-2.5">
-										<MediaFeatures item={musicItem} isInteractive={true} />
-									</div>
-								</div>
-							{/if}
-
-							<!-- Other Versions -->
-							<OtherVersions {otherVersions} />
-						</div>
-
-						<!-- Image (desktop only: to the right) -->
-						{#if isValidString(musicItem.image)}
-							<div class="hidden sm:flex sm:ml-8 sm:flex-shrink-0 sm:flex-col sm:items-end">
-								<img
-									src={musicItem.image}
-									alt={`Cover art for ${musicItem.title}`}
-									class="h-80 w-80 sm:h-48 sm:w-48 rounded-2xl object-cover shadow-lg"
-								/>
-								<!-- Category Tags -->
-								<CategoryTags category={musicItem.category} subcategory={musicItem.subcategory} />
-								
-								<!-- Media Features -->
-								<div class="mt-3 flex justify-end">
-									<MediaFeatures item={musicItem} isInteractive={true} />
-								</div>
-							</div>
-						{:else}
-							<!-- Media Features (when no image) - desktop only -->
-							<div class="hidden sm:flex sm:ml-8 sm:flex-shrink-0 sm:flex-col sm:items-end sm:justify-end">
-								<!-- Category Tags (when no image) -->
-								<CategoryTags category={musicItem.category} subcategory={musicItem.subcategory} />
-								<div class="mt-2.5">
-									<MediaFeatures item={musicItem} isInteractive={true} />
-								</div>
-							</div>
-						{/if}
-					</div>
-
-					<!-- Description -->
-					<div class="-mr-4 flex-grow overflow-y-auto pr-4 text-center sm:text-left">
-
-						{#if (musicItem.movements && musicItem.movements.length > 0) || isValidString(musicItem.description)}
-							<div class="mt-6 pt-6 mb-6 border-t border-zinc-200">
-								<h3 class="mb-6 text-xl font-bold text-zinc-700">Description</h3>
-								<!-- Movements -->
-								<Movements movements={musicItem?.movements || []} />
-								
-								<!-- program notes -->
-								{#if isValidString(musicItem.description)}
-
-									{#if (musicItem.movements && musicItem.movements.length > 0)}
-										<h4 class="mb-4 text-lg font-semibold text-zinc-700">Program Notes</h4>
+					{#if scores.length}
+						<ul class="scores" aria-label="Scores">
+							{#each scores as s}
+								<li>
+									<span class="name">{s.name}{#if s.price}<b>{price(s.price)}</b>{/if}</span>
+									{#if s.preview}<a class="quiet" href={s.preview} target="_blank" rel="noopener">Preview</a>{/if}
+									{#if s.productId && s.price}
+										<a class="buy" href={`https://payhip.com/buy?link=${s.productId}`} target="_blank" rel="noopener">Buy</a>
+									{:else}
+										<a class="buy ask" href={`/contact?type=scorePurchase&piece=${piece.id}`}>Request</a>
 									{/if}
-									<CollapsibleText text={musicItem.description} maxLength={1000} />
-								{/if}
-							</div>
-						{/if}
-
-						<!-- Listen Section -->
-						{#if (musicItem.recordings && musicItem.recordings.preview) || (musicItem.soundcloud && musicItem.soundcloud.url) || (musicItem.customRecording && musicItem.customRecording.url)}
-							<div id="recording-section" class="mt-8 mb-6">
-								<div id="audio-section"></div>
-								<h3 class="mb-4 text-xl font-bold text-zinc-700">Listen</h3>
-
-								<!-- If there is official recordings , do not should soundcloud. -->
-								{#if musicItem.recordings && musicItem.recordings.preview}
-									<!-- Streaming Preview -->
-									<StreamingEmbed item={musicItem} />
-								{/if}
-
-								<!-- Custom Recording -->
-								{#if musicItem.customRecording && musicItem.customRecording.url}
-									<CustomAudioPlayer recording={musicItem.customRecording} />
-								{/if}
-
-								{#if musicItem.soundcloud && musicItem.soundcloud.url }
-									<!-- SoundCloud -->
-									<SoundCloudEmbed
-										trackUrl={musicItem.soundcloud.url}
-										width={musicItem.soundcloud.width || '70%'}
-										height={musicItem.soundcloud.height || 166}
-										trackTitle={musicItem.soundcloud.title || musicItem.title}
-									/>
-								{/if}
-							</div>
-						{/if}
-
-						<!-- Video Section -->
-						{#if musicItem.videos && musicItem.videos.length > 0}
-							<div id="video-section" class="mt-8 mb-6">
-								<h3 class="mb-4 text-xl font-bold text-zinc-700">Watch</h3>
-								{#each musicItem.videos as video, index}
-									<YouTubeEmbed videoUrl={video} />
-								{/each}
-							</div>
-						{/if}
-
-						<!-- Custom Sections -->
-						{#if musicItem.customSections && musicItem.customSections.length > 0}
-							{#each musicItem.customSections as section}
-								<CustomSection customSection={section} />
+								</li>
 							{/each}
-						{/if}
+						</ul>
+						<p class="small">Scores are PDF downloads, not printed copies.<br />Checkout opens in a new tab on Payhip.</p>
+					{/if}
+				</div>
+			</header>
 
-						<!-- If there is no content bsides a description, show a spacer -->
-						{#if isValidString(musicItem.description) && (!musicItem.videos || musicItem.videos.length === 0) && (!musicItem.recordings || !musicItem.recordings.preview) && (!musicItem.soundcloud || !musicItem.soundcloud.url) && (!musicItem.customSection)}
-							<div class="mt-16">   </div>
-						{/if}
-
-						<!-- Contact Section -->
-						 <!-- Show the contact section if there is any content such as description, videos, recordings, or soundcloud. -->
-						{#if isValidString(musicItem.description) || (musicItem.videos && musicItem.videos.length > 0) || (musicItem.recordings && musicItem.recordings.preview) || (musicItem.soundcloud && musicItem.soundcloud.url)}
-						<div class="mt-12 border-t border-zinc-200 pt-8">
-							<div class="text-center">
-								<h3 class="mb-3 text-lg font-bold text-zinc-700">
-									Get in Touch!
-								</h3>
-								<p class="mb-6 text-md text-zinc-600">
-									I'd love to hear from you about performances of this piece, questions, or collaborations!
-								</p>
-								<a
-									href={`/contact?piece=${musicItem.id}`}
-									class="inline-flex items-center rounded-3xl bg-zinc-800 px-6 py-3 text-sm font-medium text-white shadow-md transition-all duration-200 hover:bg-zinc-700 hover:shadow-lg"
-								>
-									Contact Me!
-								</a>
+			{#if current}
+				<section aria-labelledby="recordings">
+					<div class="heading">
+						<h2 id="recordings">{options.some((o) => o.kind === 'video') ? (options.some((o) => o.kind !== 'video') ? 'Watch and listen' : 'Watch') : 'Listen'}</h2>
+						{#if options.length > 1}
+							<div class="tabs" role="group" aria-label="Recording">
+								{#each options as o}<button type="button" aria-pressed={o === current} on:click={() => (current = o)}>{o.label}</button>{/each}
 							</div>
-						</div>
 						{/if}
 					</div>
-					<!-- <hr class="mt-10 border-zinc-200 mb-0 pb-0 -mx-8"/> -->
-				</div>
-			</div>
-		{:else}
-			<!-- Placeholder to maintain layout -->
-			<div class="mx-auto max-w-4xl px-4 relative z-[2]">
-				<div class="h-96"></div>
-			</div>
-		{/if}
-	</div>
+					<div class="player" class:framed={current.kind === 'video'}>
+						{#key current}<RecordingPlayer {piece} title={title.latin} source={current} />{/key}
+					</div>
+					{#if streaming.length}
+						<p class="streaming"><span class="dim">Also on</span>{#each streaming as [key, name]}<a href={piece.recordings[key]} target="_blank" rel="noopener">{name}</a>{/each}</p>
+					{/if}
+				</section>
+			{/if}
 
-	<!-- Footer -->
-	<Footer />
-{/if}
+			{#if note || movements.length || instruments}
+				<section class="about" class:both={note && (movements.length || instruments)}>
+					{#if note}
+						<div>
+							<h2>Program note</h2>
+							<div class="note">{@html note}</div>
+						</div>
+					{/if}
+					{#if movements.length || instruments}
+						<div class="details">
+							{#if movements.length}
+								<div>
+									<h2>Movements</h2>
+									<ol>{#each movements as m}<li><span>{m.name}</span><span class="dim">{m.length}</span></li>{/each}</ol>
+								</div>
+							{/if}
+							{#if instruments}
+								<div>
+									<h2>Instrumentation</h2>
+									<p>{instruments}</p>
+								</div>
+							{/if}
+						</div>
+					{/if}
+				</section>
+			{/if}
 
-<!-- Score Modal -->
-<ScoreModal 
-	pieceId={musicItem?.id || ''}
-	isOpen={scoreModalOpen}
-	scoreData={musicItem?.score || []}
-	pieceTitle={musicItem?.title || ''}
-	pieceFor={musicItem?.for || ''}
-	category={musicItem?.category || ''}
-	on:close={() => scoreModalOpen = false}
-/>
+			{#each piece.customSections ?? [] as s}
+				<section class="press">
+					{#if s.title}<h2>{s.title}</h2>{/if}
+					<div class="story">
+						{#if s.bannerImage}<img src={s.bannerImage} alt="" loading="lazy" />{/if}
+						<div>
+							{@html (s.description ?? '').replace(/&nbsp;?/g, ' ')}
+							{#if s.link}<a class="more" href={s.link} target="_blank" rel="noopener">{s.linkText || 'Read the article'}<Chevron /></a>{/if}
+						</div>
+					</div>
+					{#if s.images?.length}<div class="photos">{#each s.images as src}<img {src} alt="" loading="lazy" />{/each}</div>{/if}
+				</section>
+			{/each}
+
+			{#each groups as g}
+				<section>
+					<h2>{g.name}</h2>
+					<ul class="linked">
+						{#each g.pieces as p}
+							<li style={`--light:${lights[p.category]}`}>
+								<a href={`/music/${p.id}`}>
+									{#if p.thumb ?? p.image}<img src={p.thumb ?? coverOf(p)} alt="" loading="lazy" />{:else}<i class="blank"></i>{/if}
+									<span class="what">
+										{#if g.versions}<b>{forces(p)}</b>{:else}<b>{splitTitle(baseTitle(p)).latin}</b><span class="dim">{forces(p)}</span>{/if}
+									</span>
+									<span class="dim">{years(p)}</span>
+								</a>
+							</li>
+						{/each}
+					</ul>
+				</section>
+			{/each}
+
+			<section class="touch">
+				<h2>Performing this piece?</h2>
+				<p class="dim">I'd love to hear about it. Questions and collaborations are welcome, too.</p>
+				<a class="pill" href={`/contact?piece=${piece.id}`}>Get in touch</a>
+			</section>
+		{/key}
+	{:else if state !== 'loading'}
+		<div class="missing">
+			<h1>{state === 'failed' ? "This page didn't load" : 'Piece not found'}</h1>
+			<p class="dim">{state === 'failed' ? 'Check your connection and reload the page.' : 'It may have moved. Every piece is listed in the catalog.'}</p>
+			<a class="pill" href="/music">All music</a>
+		</div>
+	{/if}
+</div>
+<div class="foot"><CinematicFooter /></div>
+<DesignSwitch />
+
+<style>
+	.page, .foot { --gutter: clamp(1.25rem, 4.5vw, 4.5rem); --footer: calc(5.5rem + env(safe-area-inset-bottom)); --dim: #a5a3a8; --line: #ffffff1f; position: relative; z-index: 2; background: #0b0b0d; color: #f4f3f1; font-weight: 300; }
+	.page { overflow-x: clip; min-height: 100svh; margin-top: -5rem; padding: clamp(6.5rem, 9vw, 8rem) max(var(--gutter), (100% - 82rem) / 2) calc(var(--footer) + clamp(4rem, 8vw, 7rem)); }
+	.page > :global(*) { position: relative; }
+	a:focus-visible, button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 4px; }
+	h1 { font-size: clamp(2.5rem, 6.2vw, 5rem); font-weight: 200; line-height: 1.05; letter-spacing: -0.03em; text-wrap: balance; }
+	h2 { font-size: clamp(1.5rem, 2.6vw, 2rem); font-weight: 300; letter-spacing: -0.02em; line-height: 1.2; }
+	.dim, .small { color: var(--dim); }
+	.persian { display: inline-block; margin-left: 0.4em; font-size: 0.6em; color: var(--dim); letter-spacing: 0; }
+
+	/* The piece's own stage light, falling from above onto its cover and title. */
+	.page > .lamp { position: absolute; inset: 0 0 auto; height: 58rem; overflow: hidden; pointer-events: none; -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
+	.lamp i { position: absolute; top: -8rem; left: 50%; width: 74rem; height: 62rem; margin-left: -30rem; filter: blur(56px); opacity: 0.55; animation: arrive 1.4s ease-out; }
+	.lamp b { position: absolute; inset: 0; background: linear-gradient(var(--light), color-mix(in srgb, var(--light) 38%, transparent) 42%, transparent 90%); clip-path: polygon(44% 0, 56% 0, 98% 100%, 2% 100%); transform-origin: 50% 0; animation: sway 16s ease-in-out infinite alternate; }
+	@keyframes arrive { from { opacity: 0; } }
+	@keyframes sway { from { transform: rotate(2.5deg); } to { transform: rotate(-2.5deg); } }
+
+	.back { display: inline-flex; align-items: center; gap: 0.6rem; margin-bottom: clamp(1.25rem, 3vw, 2.25rem); padding: 0.5rem 0; color: #cfcdca; transition: color 0.2s; }
+	.back:hover { color: #fff; }
+	.back svg { width: 0.45em; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.2s ease-out; }
+	.back:hover svg { transform: translateX(-0.25em); }
+
+	header { display: grid; gap: clamp(2rem, 5vw, 5rem); align-items: center; }
+	.pictured { grid-template-columns: minmax(0, 1fr) minmax(0, 25rem); }
+	.cover { grid-column: 2; grid-row: 1; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 0.5rem; box-shadow: 0 1.5rem 5rem -1rem color-mix(in srgb, var(--light) 38%, transparent), 0 1rem 2.5rem #0008; }
+	.intro { min-width: 0; }
+	.written { margin-top: 0.6rem; font-size: clamp(1.2rem, 2vw, 1.5rem); font-style: italic; color: #dddbd8; }
+	.written + .dim { margin-top: 0.4rem; }
+	.facts { display: flex; flex-wrap: wrap; margin-top: 1.4rem; }
+	.facts > :not(:last-child)::after { content: '·'; margin: 0 0.7em; color: var(--dim); }
+	.facts a { text-decoration: underline; text-decoration-color: #ffffff4d; text-underline-offset: 0.3em; transition: text-decoration-color 0.2s; }
+	.facts a:hover, .streaming a:hover { text-decoration-color: var(--light); }
+
+	.scores { max-width: 32rem; margin-top: 2rem; border-top: 1px solid #ffffff2e; }
+	.scores li { display: flex; align-items: center; gap: 1.25rem; min-height: 4rem; border-bottom: 1px solid #ffffff2e; }
+	.name { flex: 1; min-width: 0; }
+	.name b { margin-left: 0.75rem; font-weight: 500; }
+	.quiet { padding: 0.6rem 0; text-decoration: underline; text-decoration-color: #ffffff4d; text-underline-offset: 0.3em; }
+	.quiet:hover { text-decoration-color: var(--light); }
+	.buy, .pill { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: 0 1.4rem; border-radius: 999px; background: var(--light); color: #0b0b0d; font-weight: 500; white-space: nowrap; transition: filter 0.2s; }
+	.buy:hover, .pill:hover { filter: brightness(1.12); }
+	.ask { background: none; box-shadow: inset 0 0 0 1px var(--light); color: #f4f3f1; }
+	.small { margin-top: 0.9rem; font-size: 0.9rem; line-height: 1.5; }
+
+	section { margin-top: clamp(4rem, 8vw, 6.5rem); }
+	.heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.9rem 1.5rem; margin-bottom: 1.25rem; }
+	.tabs { display: flex; padding: 0.2rem; border-radius: 999px; background: rgb(20 20 23 / 0.7); box-shadow: inset 0 0 0 1px #ffffff33; }
+	.tabs button { min-height: 2.35rem; padding: 0 1.05rem; border-radius: 999px; color: #cfcdca; font-weight: 400; white-space: nowrap; cursor: pointer; transition: background 0.2s, color 0.2s; }
+	.tabs button:hover { color: #fff; }
+	.tabs [aria-pressed='true'], .tabs [aria-pressed='true']:hover { background: var(--light); color: #0b0b0d; font-weight: 500; }
+	.player { --player-pad: 0; --album-width: 100%; }
+	.framed { overflow: hidden; border-radius: 0.75rem; box-shadow: 0 0 0 1px #ffffff1c, 0 -1rem 6rem -2rem color-mix(in srgb, var(--light) 28%, transparent); }
+	.streaming { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 1.4rem; margin-top: 1.1rem; }
+	.streaming a { padding: 0.3rem 0; text-decoration: underline; text-decoration-color: #ffffff4d; text-underline-offset: 0.3em; }
+
+	.both { display: grid; grid-template-columns: minmax(0, 40rem) minmax(0, 1fr); gap: 3rem clamp(3rem, 8vw, 7rem); }
+	.note { max-width: 40rem; margin-top: 1.25rem; font-size: 1.1rem; line-height: 1.75; color: #dddbd8; white-space: pre-line; overflow-wrap: break-word; }
+	.note :global(b), .note :global(strong) { font-weight: 600; color: #f4f3f1; }
+	.note :global([dir='rtl']) { line-height: 2; }
+	.note :global(a) { text-decoration: underline; }
+	.details { display: grid; align-content: start; gap: 2.5rem; max-width: 40rem; }
+	.details h2 { font-size: 1.25rem; font-weight: 400; letter-spacing: -0.01em; }
+	.details p { margin-top: 0.75rem; line-height: 1.65; color: #dddbd8; }
+	ol { margin-top: 0.5rem; }
+	ol li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.6rem 0; border-bottom: 1px solid var(--line); }
+
+	.story { display: grid; grid-template-columns: minmax(0, 13rem) minmax(0, 40rem); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: start; }
+	h2 + .story { margin-top: 1.5rem; }
+	.press:not(:has(> h2)) { margin-top: clamp(3rem, 6vw, 4.5rem); }
+	.story img { width: 100%; border-radius: 0.5rem; }
+	.story > div { line-height: 1.7; color: #dddbd8; }
+	.story :global(h2) { margin-bottom: 0.5rem; font-size: 1.25rem; font-weight: 400; color: #f4f3f1; }
+	.story :global(strong) { font-weight: 500; }
+	.story :global(i) { font-style: normal; }
+	.more { display: table; margin-top: 1rem; padding: 0.4rem 0; color: #f4f3f1; }
+	.photos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem; margin-top: 1.75rem; }
+	.photos img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 0.375rem; }
+
+	.linked { margin-top: 1.1rem; border-top: 1px solid var(--line); }
+	.linked li { border-bottom: 1px solid var(--line); }
+	.linked a { display: flex; align-items: center; gap: 1.25rem; padding: 0.7rem 0; transition: background 0.2s; }
+	.linked a:hover b { color: var(--light); }
+	.linked img, .blank { flex: none; width: 3.25rem; height: 3.25rem; border-radius: 4px; object-fit: cover; }
+	.blank { background: repeating-linear-gradient(transparent 0 6px, color-mix(in srgb, var(--light) 45%, transparent) 6px 7px) #17171a; }
+	.what { flex: 1; min-width: 0; display: grid; }
+	.what b { font-size: 1.15rem; font-weight: 400; transition: color 0.2s; }
+
+	.touch { padding-top: clamp(3rem, 6vw, 4.5rem); border-top: 1px solid var(--line); }
+	.touch p { margin: 0.6rem 0 1.5rem; }
+	.missing { padding-top: 12vh; }
+	.missing p { margin: 1rem 0 2rem; }
+
+	@media (max-width: 800px) {
+		.page, .foot { --footer: calc(8.5rem + env(safe-area-inset-bottom)); }
+		.lamp i { width: 40rem; margin-left: -20rem; height: 46rem; filter: blur(36px); }
+		.pictured { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+		.cover { grid-column: 1; width: 10rem; }
+		.both, .story { grid-template-columns: minmax(0, 1fr); }
+		.story img { max-width: 10rem; }
+		.photos { grid-template-columns: 1fr 1fr; }
+		.note { font-size: 1.05rem; }
+	}
+	@media (max-width: 480px) {
+		.scores li { gap: 0.9rem; }
+		.tabs { width: 100%; }
+		.tabs button { flex: 1; padding: 0 0.5rem; }
+	}
+	@media (prefers-reduced-motion: reduce) { .lamp i, .lamp b { animation: none; } }
+</style>

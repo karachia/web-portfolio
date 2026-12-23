@@ -89,7 +89,7 @@
 			<div class="flex-1 overflow-y-auto">
 				<div class="p-6">
 					<p class="text-sm text-gray-600 mb-6">
-						Access the {scoreLabel} in PDF format. Print and shipping is <b>NOT</b> available. Checkout opens in a new tab on Payhip.
+						Access the {scoreLabel} in PDF format. Print and shipping is <b>NOT</b> available.<br />Checkout opens in a new tab on Payhip.
 					</p>
 					
 					{#if scores.length > 0}

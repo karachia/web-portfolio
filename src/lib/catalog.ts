@@ -54,7 +54,7 @@ export const matches = (text: string, query: string) =>
 export type Source = { label: string; kind: 'video' | 'soundcloud' | 'album' | 'file'; url: string; height?: number; recording?: any };
 
 /** Everything playable for a piece, videos first. */
-export function sources(piece: any): Source[] {
+export function sources(piece: any, autoplay = true): Source[] {
 	const withParams = (url: string, params: Record<string, string>) => {
 		const u = new URL(url);
 		for (const key in params) u.searchParams.set(key, params[key]);
@@ -62,11 +62,18 @@ export function sources(piece: any): Source[] {
 	};
 	// "player": "audio" in music.json keeps a piece's videos out of this player, for a video that isn't of the piece itself.
 	const videos = piece.player === 'audio' ? [] : list(piece.videos);
-	const found: Source[] = videos.map((url, i) => ({ label: videos.length > 1 ? `Video ${i + 1}` : 'Video', kind: 'video', url: withParams(url, { autoplay: '1' }) }));
+	const found: Source[] = videos.map((url, i) => ({ label: videos.length > 1 ? `Video ${i + 1}` : 'Video', kind: 'video', url: autoplay ? withParams(url, { autoplay: '1' }) : url }));
 	if (piece.recordings?.preview) found.push({ label: 'Audio', kind: 'album', url: withParams(piece.recordings.preview, { theme: '0' }), height: piece.recordings.preview.includes('/track/') ? 152 : 380 });
 	else if (piece.customRecording?.url) found.push({ label: 'Audio', kind: 'file', url: piece.customRecording.url, recording: piece.customRecording });
-	else if (piece.soundcloud?.url) found.push({ label: 'Audio', kind: 'soundcloud', url: withParams(piece.soundcloud.url, { auto_play: 'true', show_artwork: 'false', color: lights[piece.category] ?? '#ff5500' }), height: piece.soundcloud.height });
+	else if (piece.soundcloud?.url) found.push({ label: 'Audio', kind: 'soundcloud', url: withParams(piece.soundcloud.url, { auto_play: String(autoplay), show_artwork: 'false', color: lights[piece.category] ?? '#ff5500' }), height: piece.soundcloud.height });
 	return found;
+}
+
+/** For a piece's own page: nothing starts by itself, and a video kept out of the catalog player comes last. */
+export function pageSources(piece: any): Source[] {
+	const own = sources(piece, false);
+	if (piece.player !== 'audio') return own;
+	return [...own, ...list(piece.videos).map((url): Source => ({ label: 'Film', kind: 'video', url }))];
 }
 
 /** Each category's stage light. */
