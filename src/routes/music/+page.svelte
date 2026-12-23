@@ -4,7 +4,6 @@
 	import { page } from '$app/stores';
 	import CinematicFooter from '$lib/components/CinematicFooter.svelte';
 	import Tabs from '$lib/components/Tabs.svelte';
-	import DesignSwitch from '$lib/components/DesignSwitch.svelte';
 	import PlayerModal from '$lib/components/PlayerModal.svelte';
 	import { baseTitle, duration, forces, hasScore, lights, matches, searchText, shortest, sources, years } from '$lib/catalog';
 	import { coverOf, loadMusic, splitTitle } from '$lib/homeData';
@@ -155,15 +154,7 @@
 	let timer: ReturnType<typeof setTimeout>;
 	onDestroy(() => clearTimeout(timer));
 
-	// PREVIEW ONLY: whether the lights follow at all, or only the rows glow.
-	let following = localStorage.getItem('preview-music-lights') !== 'still';
-	function flip() {
-		following = !following;
-		localStorage.setItem('preview-music-lights', following ? 'follow' : 'still');
-		target = null;
-	}
-	const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-	$: moving = following && !reduced;
+	const moving = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 	$: lit = moving ? target?.category || category : '';
 	$: shown, byCategory, clearSpot();
 
@@ -339,8 +330,6 @@
 
 {#if playing}<PlayerModal piece={playing.piece} light={playing.light} on:close={() => (playing = null)} />{/if}
 
-<DesignSwitch compare={false}><button type="button" on:click={flip}>Spotlights: {following ? 'follow, after a pause' : 'still, rows glow'}</button></DesignSwitch>
-
 <style>
 	.page, .foot { --gutter: clamp(1.25rem, 4.5vw, 4.5rem); --footer: calc(5.5rem + env(safe-area-inset-bottom)); --dim: #a5a3a8; --line: #ffffff1f; position: relative; z-index: 2; background: #0b0b0d; color: #f4f3f1; font-weight: 300; }
 	.page { overflow-x: clip; min-height: 100svh; margin-top: -5rem; padding: clamp(7rem, 11vw, 9.5rem) var(--gutter) calc(var(--footer) + clamp(4rem, 8vw, 7rem)); }
@@ -350,8 +339,8 @@
 
 	/* Stage lights, one per category, fixed above the screen. The one in use swings to its piece. */
 	.lights { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
-	.lights i { position: absolute; top: -5rem; left: calc(24% + var(--i) * 18%); width: 38rem; height: 44rem; margin-left: -19rem; filter: blur(48px); opacity: 0.36; transform-origin: 50% 0; transform: rotate(calc(24deg - var(--i) * 13deg)); transition: opacity 1.4s, transform 1.5s cubic-bezier(0.4, 0, 0.2, 1); will-change: transform, opacity; animation: arrive 1.4s ease-out; }
-	.lights b { position: absolute; inset: 0; background: linear-gradient(var(--light), color-mix(in srgb, var(--light) 40%, transparent) 45%, transparent 92%); clip-path: polygon(43% 0, 57% 0, 96% 100%, 4% 100%); transform-origin: 50% 0; animation: sway 14s calc(var(--i) * -4.3s) ease-in-out infinite alternate; }
+	.lights i { position: absolute; top: -5rem; left: calc(24% + var(--i) * 18%); width: 46rem; height: 46rem; margin-left: -23rem; filter: blur(66px); opacity: 0.35; transform-origin: 50% 0; transform: rotate(calc(24deg - var(--i) * 13deg)); transition: opacity 1.4s, transform 1.5s cubic-bezier(0.4, 0, 0.2, 1); will-change: transform, opacity; animation: arrive 1.4s ease-out; }
+	.lights b { position: absolute; inset: 0; background: linear-gradient(var(--light), color-mix(in srgb, var(--light) 40%, transparent) 45%, transparent 92%); clip-path: polygon(39% 0, 61% 0, 98% 100%, 2% 100%); transform-origin: 50% 0; animation: sway 14s calc(var(--i) * -4.3s) ease-in-out infinite alternate; }
 	.lights.away i { opacity: 0.13; }
 	.lights.any i { opacity: 0.16; }
 	.lights.any .lit { opacity: 0.48; }
@@ -475,7 +464,7 @@
 	}
 	@media (max-width: 800px) {
 		.page, .foot { --footer: calc(8.5rem + env(safe-area-inset-bottom)); }
-		.lights i { width: 20rem; margin-left: -10rem; height: 34rem; left: calc(14% + var(--i) * 24%); filter: blur(30px); }
+		.lights i { width: 24rem; margin-left: -12rem; height: 35rem; left: calc(14% + var(--i) * 24%); filter: blur(44px); }
 		.controls { grid-template: 'title title title' auto 'search search search' auto 'views sort sort' auto 'kinds kinds filter' auto 'status status status' auto / auto 1fr auto; gap: 0.6rem; }
 		.views { grid-area: views; margin: 0; }
 		select { width: 100%; min-width: 0; padding: 0 2rem 0 1rem; }
