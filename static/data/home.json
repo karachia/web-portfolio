@@ -1,0 +1,29 @@
+{
+	"music": {
+		"always": [
+			"ihateandiloveforstringquartet",
+			"saharnazforviolaandpiano",
+			"transients",
+			"orisonForStringQuartet"
+		],
+		"alwaysCount": 4,
+		"random": [
+			"coolAndGoodEnsemble",
+			"whirlingOnward",
+			"carolyn",
+			"persistenceOfMemory",
+			"aulosInWonderland",
+			"StrangerOfKinForOrchestra",
+			"ForAva"
+		],
+		"randomCount": 4
+	},
+	"recordings": [
+		"saharnazforviolaandpiano",
+		"StrangerOfKinForOrchestra",
+		"ihateandiloveforstringquartet",
+		"carolyn",
+		"whirlingOnward",
+		"orisonForStringQuartet"
+	]
+}

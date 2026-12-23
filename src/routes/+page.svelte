@@ -12,7 +12,7 @@
 	import PhotoToneSwitch from '$lib/components/PhotoToneSwitch.svelte';
 	import { nowPlaying } from '$lib/nowPlaying';
 	import { createShot, createTone, showHeroSocial, showReveal, showStrings, titleScale } from '$lib/photoTone';
-	import { loadHomeData, musicRow, splitTitle, year } from '$lib/homeData';
+	import { coverOf, loadHomeData, splitTitle, year } from '$lib/homeData';
 
 	const tone = createTone('bw');
 	const shot = createShot(1);
@@ -30,14 +30,15 @@
 		{ name: 'LinkedIn', icon: linkedin, href: 'https://www.linkedin.com/in/sina-karachiani-5b9b8593/' }
 	];
 
-	// Pieces on the strings. string: 0 is the top line, 4 the bottom. x: percent across.
-	const onStrings = [
-		{ id: 'saharnazforviolaandpiano', image: 'saharnaz_small.png', string: 3, x: 8, mobileString: 1, mobileX: 17 },
-		{ id: 'StrangerOfKinForOrchestra', image: 'stranger_of_kin_small.png', string: 1, x: 24, mobileString: 0, mobileX: 50, stemDown: true },
-		{ id: 'ihateandiloveforstringquartet', image: 'I_hate_and_I_love_medium.png', string: 4, x: 39, mobileString: 3, mobileX: 20 },
-		{ id: 'carolyn', image: 'carolyn_small.png', string: 2, x: 56, mobileString: 1, mobileX: 83 },
-		{ id: 'whirlingOnward', image: 'whirlingonward_small.png', string: 0, x: 72, mobileString: 4, mobileX: 52, stemDown: true },
-		{ id: 'orisonForStringQuartet', image: 'orison_small.png', string: 3, x: 83, mobileString: 3, mobileX: 82 }
+	// Places on the strings, filled in order from "recordings" in home.json.
+	// string: 0 is the top line, 4 the bottom. x: percent across.
+	const places = [
+		{ string: 3, x: 8, mobileString: 1, mobileX: 17 },
+		{ string: 1, x: 24, mobileString: 0, mobileX: 50, stemDown: true },
+		{ string: 4, x: 39, mobileString: 3, mobileX: 20 },
+		{ string: 2, x: 56, mobileString: 1, mobileX: 83 },
+		{ string: 0, x: 72, mobileString: 4, mobileX: 52, stemDown: true },
+		{ string: 3, x: 83, mobileString: 3, mobileX: 82 }
 	];
 	let recordings: StringNote[] = [];
 
@@ -61,16 +62,6 @@
 	onDestroy(() => nowPlaying.set(null));
 	$: progress = duration ? time / duration : 0;
 
-	// Light copies of covers whose originals are large files.
-	const small: Record<string, string> = {
-		whirlingOnward: '/assets/home/whirling.webp',
-		aulosInWonderland: '/assets/home/cover-aulos.webp',
-		carolyn: '/assets/home/cover-carolyn.webp',
-		persistenceOfMemory: '/assets/home/cover-persistence.webp',
-		coolAndGoodEnsemble: '/assets/home/cover-coolandgood.webp',
-		StrangerOfKinForOrchestra: '/assets/home/cover-stranger.webp'
-	};
-
 	// Going back here returns to the same spot. The page is short until its data arrives, so the
 	// browser's own attempt lands at the bottom; we scroll again once everything is in place.
 	let filled = false;
@@ -92,14 +83,16 @@
 
 	onMount(async () => {
 		const data = await loadHomeData();
-		recordings = onStrings.flatMap(({ id, image, ...spot }) => {
-			const piece = data.music.find((p) => p.id === id);
-			if (!piece) return [];
-			return [{ ...spot, title: splitTitle(piece.title).latin, forces: piece.for, image: `/assets/music/${image}`, href: `/music/${id}` }];
-		});
+		recordings = data.recordings.slice(0, places.length).map((piece, i) => ({
+			...places[i],
+			title: splitTitle(piece.title).latin,
+			forces: piece.for,
+			image: piece.coverRound ?? coverOf(piece),
+			href: `/music/${piece.id}`
+		}));
 		excerpt = data.music.find((p) => p.customRecording) ?? null;
 		film = data.music.find((p) => p.id === 'whirlingOnwardDanceFilm') ?? null;
-		reel = musicRow(data.music);
+		reel = data.musicRow;
 		await tick();
 		filled = true;
 		returnToPlace();
@@ -204,7 +197,7 @@
 				{#each reel as piece (piece.id)}
 					{@const title = splitTitle(piece.title)}
 					<a href={`/music/${piece.id}`}>
-						<img src={small[piece.id] ?? piece.image} alt="" loading="lazy" />
+						<img src={coverOf(piece)} alt="" loading="lazy" />
 						<strong>{title.latin}</strong>
 						<span>for {piece.for}, {year(piece)}</span>
 						{#if piece.score}<span class="score">Score available</span>{/if}

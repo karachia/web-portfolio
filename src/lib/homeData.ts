@@ -1,58 +1,22 @@
-export type HomeItem = {
-	title: string;
-	description: string;
-	image: string;
-	href: string;
-	external: boolean;
-	piece: any | null;
+type HomeFile = {
+	music: { always: string[]; alwaysCount: number; random: string[]; randomCount: number };
+	recordings: string[];
 };
 
-/** Latest releases (featured_items.json order), each joined to its piece in music.json. */
-async function fetchHomeData(): Promise<{ latest: HomeItem[]; music: any[] }> {
-	const [featured, music] = await Promise.all(
-		['/data/featured_items.json', '/data/music.json'].map((url) => fetch(url).then((r) => r.json()))
-	);
-	const latest = featured.map((item: any) => {
-		const external = item.link.startsWith('http');
-		return {
-			...item,
-			external,
-			href: external ? item.link : `/${item.link}`,
-			piece: music.find((m: any) => item.link === `music/${m.id}`) ?? null
-		};
-	});
-	return { latest, music };
+/** What the home page shows, chosen in static/data/home.json and looked up in music.json. */
+async function fetchHomeData() {
+	const [home, music]: [HomeFile, any[]] = await Promise.all([
+		fetch('/data/home.json').then((r) => r.json()),
+		fetch('/data/music.json').then((r) => r.json())
+	]);
+	const pieces = (ids: string[]) => ids.map((id) => music.find((p) => p.id === id)).filter(Boolean);
+	const { always, alwaysCount, random, randomCount } = home.music;
+	return {
+		music,
+		musicRow: pieces([...always.slice(0, alwaysCount), ...shuffled(random).slice(0, randomCount)]),
+		recordings: pieces(home.recordings)
+	};
 }
-
-/** Kept for the visit, so coming back to the home page fills it in at once. */
-let cached: ReturnType<typeof fetchHomeData> | null = null;
-export function loadHomeData() {
-	cached ??= fetchHomeData().catch((err) => {
-		cached = null;
-		throw err;
-	});
-	return cached;
-}
-
-export const year = (piece: any) => piece.date.slice(0, 4);
-
-/** "Saharnaz (سحرناز)" -> { latin: "Saharnaz", persian: "سحرناز" } */
-export function splitTitle(title: string) {
-	const match = title.match(/^(.*?)\s*\(([\u0600-\u06FF\s\u200c]+)\)\s*$/);
-	return match ? { latin: match[1], persian: match[2] } : { latin: title, persian: '' };
-}
-
-// The Music row on the home page: these four always, then four picked at random from the rest.
-const ALWAYS = ['ihateandiloveforstringquartet', 'saharnazforviolaandpiano', 'transients', 'orisonForStringQuartet'];
-const ROTATING = [
-	'coolAndGoodEnsemble',
-	'whirlingOnward',
-	'carolyn',
-	'persistenceOfMemory',
-	'aulosInWonderland',
-	'StrangerOfKinForOrchestra',
-	'ForAva'
-];
 
 function shuffled<T>(items: T[]) {
 	const deck = [...items];
@@ -63,6 +27,23 @@ function shuffled<T>(items: T[]) {
 	return deck;
 }
 
-// Drawn once per visit, so going back to the home page shows the same row.
-const drawn = [...ALWAYS, ...shuffled(ROTATING).slice(0, 4)];
-export const musicRow = (music: any[]) => drawn.map((id) => music.find((p) => p.id === id)).filter(Boolean);
+/** Kept for the visit, so coming back to the home page fills it in at once, with the same random picks. */
+let cached: ReturnType<typeof fetchHomeData> | null = null;
+export function loadHomeData() {
+	cached ??= fetchHomeData().catch((err) => {
+		cached = null;
+		throw err;
+	});
+	return cached;
+}
+
+/** A piece's light cover if it has one, otherwise its full image. */
+export const coverOf = (piece: any): string => piece.cover ?? piece.image;
+
+export const year = (piece: any) => piece.date.slice(0, 4);
+
+/** "Saharnaz (سحرناز)" -> { latin: "Saharnaz", persian: "سحرناز" } */
+export function splitTitle(title: string) {
+	const match = title.match(/^(.*?)\s*\(([\u0600-\u06FF\s\u200c]+)\)\s*$/);
+	return match ? { latin: match[1], persian: match[2] } : { latin: title, persian: '' };
+}

@@ -2,6 +2,9 @@ import adapter from '@sveltejs/adapter-static';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import { readFileSync } from 'fs';
 import { join } from 'path';
+import { checkHomeData } from './scripts/check-home-data.js';
+
+checkHomeData();
 
 // Function to get all music composition entries from music.json
 function getMusicCompositionEntries() {

@@ -44,6 +44,7 @@
 		"subcategory": "Duo",
 		"tags": ["Viola", "Piano", "Duo"],
 		"image": "/assets/music/saharnaz_medium.png",
+		"coverRound": "/assets/music/saharnaz_small.png",
 		"videos": ["https://www.youtube.com/embed/rPqLWNCM4f8?si=6WE_wVR31GzTmuvD"],
 		"length": {
 			"min": 9,
@@ -219,6 +220,7 @@
 		},
 		"date": "2025-03-20",
 		"image": "/assets/music/stranger_of_kin_medium.png",
+		"cover": "/assets/home/cover-stranger.webp",
 		"otherVersions": [
 			"StrangerOfKinForChamberOrchestra",
 			"StrangerOfKinForMixedEnsemble",
@@ -401,6 +403,7 @@
 		"date": "2024-05-11",
 		"detailed_instrumentation": "",
 		"image": "/assets/music/aulosinwonderland_sq.png",
+		"cover": "/assets/home/cover-aulos.webp",
 		"soundcloud": {
 			"url": "https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/2162691318&color=%23252525",
 			"width": "100%",
@@ -470,6 +473,7 @@
 		"date": "2020-05-11",
 		"detailed_instrumentation": "",
 		"image": "/assets/music/coolandgood.png",
+		"cover": "/assets/home/cover-coolandgood.webp",
 		"soundcloud": "",
 		"videos": [],
 		"recordings": [],
@@ -525,6 +529,7 @@
 		"date": "2019-01-11",
 		"detailed_instrumentation": "",
 		"image": "/assets/music/whirlingonward_large.png",
+		"cover": "/assets/home/whirling.webp",
 		"soundcloud": "",
 		"videos": ["https://www.youtube.com/embed/zbDhZ-TRa4A?si=H6nahyWuZ7YQCtdp"],
 		"recordings": {
@@ -574,6 +579,7 @@
 		"date": "2018-10-11",
 		"detailed_instrumentation": "",
 		"image": "/assets/music/carolyn.png",
+		"cover": "/assets/home/cover-carolyn.webp",
 		"soundcloud": "",
 		"videos": ["https://www.youtube.com/embed/j8Gl8GBnBWI?si=jMhezp8BxJLLg0K-", "https://www.youtube.com/embed/_nDSGgHhAjY?si=nMPSyhvSJ957PaGi"],
 		"recordings": {
@@ -722,6 +728,7 @@
 		"soundcloud": "",
 		"videos": ["https://www.youtube.com/embed/xsoLlCgB1rk?si=vmc1JqRktdy0x986"],
 		"image": "/assets/music/persistence_medium.png",
+		"cover": "/assets/home/cover-persistence.webp",
 		"recordings": [],
 		"movements": [
 			{
