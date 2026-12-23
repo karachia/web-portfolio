@@ -76,7 +76,7 @@
 
 <style>
 	header { position: fixed; inset: 0 0 auto; z-index: 70; display: flex; align-items: center; gap: 2rem; height: calc(4.5rem + env(safe-area-inset-top)); padding: env(safe-area-inset-top) clamp(1.25rem, 4.5vw, 4.5rem) 0; color: #f4f3f1; }
-	header::before { content: ''; position: absolute; inset: 0; z-index: -1; background: rgb(11 11 13 / 0.86); backdrop-filter: blur(14px); border-bottom: 1px solid #ffffff1f; opacity: 0; transition: opacity 0.35s; }
+	header::before { content: ''; position: absolute; inset: 0; z-index: -1; background: rgb(11 11 13 / 0.6); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); border-bottom: 1px solid #ffffff1f; opacity: 0; transition: opacity 0.35s; }
 	.past:not(.open)::before { opacity: 1; }
 	a:focus-visible, button:focus-visible { outline: 2px solid #fff; outline-offset: 5px; }
 

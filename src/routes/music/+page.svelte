@@ -15,11 +15,11 @@
 		'15-up': { label: '15 min or more', from: 15, to: Infinity }
 	};
 	const sorts = {
-		newest: { label: 'Newest first', by: (a: any, b: any) => b.piece.date.localeCompare(a.piece.date) },
-		oldest: { label: 'Oldest first', by: (a: any, b: any) => a.piece.date.localeCompare(b.piece.date) },
-		title: { label: 'Title, A to Z', by: (a: any, b: any) => sortTitle(a).localeCompare(sortTitle(b)) },
-		shortest: { label: 'Shortest first', by: (a: any, b: any) => middle(a) - middle(b) },
-		longest: { label: 'Longest first', by: (a: any, b: any) => middle(b) - middle(a) }
+		newest: { label: 'Newest', by: (a: any, b: any) => b.piece.date.localeCompare(a.piece.date) },
+		oldest: { label: 'Oldest', by: (a: any, b: any) => a.piece.date.localeCompare(b.piece.date) },
+		title: { label: 'Title A–Z', by: (a: any, b: any) => sortTitle(a).localeCompare(sortTitle(b)) },
+		shortest: { label: 'Shortest', by: (a: any, b: any) => middle(a) - middle(b) },
+		longest: { label: 'Longest', by: (a: any, b: any) => middle(b) - middle(a) }
 	};
 	type Sort = keyof typeof sorts;
 	const sortTitle = (row: any) => row.title.latin.replace(/^(the|a|an)\s+/i, '');
@@ -62,6 +62,7 @@
 		}
 		ready = true;
 		await tick();
+		document.querySelector('.kinds [aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
 		returnToPlace();
 	});
 
@@ -199,22 +200,24 @@
 		{#each categories as c, i}<i class:lit={lit === c.name} data-kind={c.name} style={`--light:${lights[c.name]};--i:${i};${target?.category === c.name ? `transform:${aim}` : ''}`}><b></b></i>{/each}
 	</div>
 
-	<div class="top">
+	<div class="controls" role="search">
 		<h1>Music</h1>
-		<div class="views" class:second={byCategory} role="group" aria-label="View">
-			<button type="button" aria-pressed={!byCategory} on:click={() => (byCategory = false)}>Full list</button>
-			<button type="button" aria-pressed={byCategory} on:click={() => (byCategory = true)}>By category</button>
-		</div>
-	</div>
-
-	<div class="tools" role="search">
 		<label class="search">
 			<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" /><path d="m13 13 4.5 4.5" /></svg>
 			<input type="search" bind:value={query} placeholder="Title, instrument, or year" aria-label="Search by title, instrument, or year" autocomplete="off" spellcheck="false" />
 		</label>
+		<div class="views" class:second={byCategory} role="group" aria-label="View">
+			<button type="button" aria-pressed={!byCategory} on:click={() => (byCategory = false)}>Full list</button>
+			<button type="button" aria-pressed={byCategory} on:click={() => (byCategory = true)}>By category</button>
+		</div>
 		<select bind:value={sort} aria-label="Sort">
 			{#each Object.entries(sorts) as [value, s]}<option {value}>{s.label}</option>{/each}
 		</select>
+		<div class="kinds" role="group" aria-label="Category">
+			{#each categories as c}
+				<button type="button" class:none={!c.count} aria-pressed={category === c.name} style={`--light:${lights[c.name]}`} on:click={() => (category = category === c.name ? '' : c.name)}>{c.name}<small>{c.count}</small></button>
+			{/each}
+		</div>
 		<div class="filters" bind:this={filterBox}>
 			<button type="button" class="round" class:used={used.length} bind:this={filterButton} aria-expanded={open} aria-controls="filters" aria-label={used.length ? `Filters, ${used.length} in use` : 'Filters'} title="Filters" on:click={() => (open = !open)}>
 				<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 6h7M14.5 6h3M2.5 14h3M10.5 14h7" /><circle cx="12" cy="6" r="2.25" /><circle cx="8" cy="14" r="2.25" /></svg>
@@ -236,19 +239,13 @@
 				</div>
 			{/if}
 		</div>
-	</div>
-
-	<div class="status">
-		<div class="kinds" role="group" aria-label="Category">
-			{#each categories as c}
-				<button type="button" class:none={!c.count} aria-pressed={category === c.name} style={`--light:${lights[c.name]}`} on:click={() => (category = category === c.name ? '' : c.name)}>{c.name}<small>{c.count}</small></button>
+		<div class="status">
+			<p aria-live="polite">{#if filtered && ready && shown.length}{shown.length} of {rows.length} pieces{/if}</p>
+			{#each used as u}
+				<button type="button" class="tag" aria-label={`Remove filter: ${u.label}`} on:click={u.off}>{u.label}<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" /></svg></button>
 			{/each}
+			{#if filtered && shown.length}<button type="button" class="clear" on:click={clear}>Clear</button>{/if}
 		</div>
-		<p aria-live="polite">{#if filtered && ready && shown.length}{shown.length} of {rows.length} pieces{/if}</p>
-		{#each used as u}
-			<button type="button" class="tag" aria-label={`Remove filter: ${u.label}`} on:click={u.off}>{u.label}<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" /></svg></button>
-		{/each}
-		{#if filtered && shown.length}<button type="button" class="clear" on:click={clear}>Clear</button>{/if}
 	</div>
 
 	{#if failed}
@@ -276,7 +273,8 @@
 					{#each section.groups as versions (versions[0].title.latin)}
 						<li>
 							{#if thumbs}
-								<span class="thumb" style={`--light:${versions[0].light}`}>{#if versions[0].thumb}<img src={versions[0].thumb} alt="" width="48" height="48" loading="lazy" />{/if}</span>
+								{@const face = versions.find((r) => r.forces !== 'Dance film') ?? versions[0]}
+								<span class="thumb" style={`--light:${face.light}`}>{#if face.thumb}<img src={face.thumb} alt="" width="48" height="48" loading="lazy" />{/if}</span>
 							{/if}
 							{#each versions as r, i (r.piece.id)}
 								<div class="row" class:again={i > 0} class:spot={target?.id === r.piece.id} data-id={r.piece.id} data-kind={r.piece.category} style={`--light:${r.light}`} on:pointerenter={(e) => e.pointerType === 'mouse' && point(e.currentTarget, r.piece.id, r.piece.category)} on:focusin={(e) => point(e.currentTarget, r.piece.id, r.piece.category)}>
@@ -327,20 +325,20 @@
 	.lights.any i { opacity: 0.12; }
 	.lights.any .lit { opacity: 0.62; }
 	@keyframes sway { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }
-	.top, .tools, .status, .columns, .lists, .empty { position: relative; }
-	.tools { z-index: 3; }
+	.controls, .columns, .lists, .empty { position: relative; }
 
-	.top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1.25rem 2rem; }
+	.controls { z-index: 3; display: grid; grid-template: 'title title title' auto 'search sort filter' auto 'kinds kinds kinds' auto 'status status status' auto / 1fr auto auto; align-items: center; gap: 1rem 0.75rem; margin-bottom: 1.25rem; }
+	h1 { grid-area: title; margin-bottom: clamp(0.5rem, 1.5vw, 1.25rem); }
+	select { grid-area: sort; }
 	/* The original design's sliding pill. */
-	.views { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 0.3rem; border-radius: 999px; background: rgb(20 20 23 / 0.7); box-shadow: inset 0 0 0 1px #ffffff33; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+	.views { grid-area: title; justify-self: end; align-self: end; margin-bottom: clamp(0.5rem, 1.5vw, 1.25rem); position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 0.3rem; border-radius: 999px; background: rgb(20 20 23 / 0.7); box-shadow: inset 0 0 0 1px #ffffff33; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
 	.views::before { content: ''; position: absolute; inset: 0.3rem 50% 0.3rem 0.3rem; border-radius: 999px; background: #f4f3f1; transition: transform 0.3s cubic-bezier(0.3, 0.9, 0.3, 1); }
 	.views.second::before { transform: translateX(100%); }
 	.views button { position: relative; min-width: 8rem; height: 2.4rem; padding: 0 1.1rem; border-radius: 999px; font-weight: 500; color: #cfcdca; transition: color 0.3s; }
 	.views button:hover { color: #fff; }
 	.views [aria-pressed='true'], .views [aria-pressed='true']:hover { color: #0b0b0d; }
 
-	.tools { display: flex; gap: 0.75rem; margin-top: clamp(1.5rem, 3vw, 2.25rem); }
-	.search { position: relative; flex: 1; min-width: 0; }
+	.search { grid-area: search; position: relative; min-width: 0; }
 	.search svg { position: absolute; z-index: 1; left: 1.1rem; top: 50%; width: 1.1rem; transform: translateY(-50%); stroke: var(--dim); pointer-events: none; }
 	.search svg, .round svg, .tag svg { fill: none; stroke-width: 1.5; stroke-linecap: round; }
 	input, select, .round { height: 2.75rem; border: 1px solid #ffffff40; border-radius: 999px; background-color: rgb(15 15 18 / 0.7); color: #f4f3f1; font-size: 1rem; font-weight: 400; transition: border-color 0.2s; }
@@ -352,7 +350,7 @@
 	option { background: #1a1a1d; color: #f4f3f1; }
 	input:hover, select:hover, .round:hover { border-color: #ffffff99; }
 
-	.filters { position: relative; }
+	.filters { grid-area: filter; position: relative; z-index: 1; }
 	.round { position: relative; display: grid; place-items: center; width: 2.75rem; }
 	.round svg { width: 1.25rem; stroke: currentColor; }
 	.round.used, .round[aria-expanded='true'] { border-color: #f4f3f1; }
@@ -367,8 +365,12 @@
 	.panel [aria-pressed='true'] { background: var(--light); color: #0b0b0d; font-weight: 500; }
 	small { margin-left: 0.4em; font-size: 0.8em; opacity: 0.75; }
 
-	.status { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; min-height: 2.75rem; margin: 1rem 0 1.25rem; color: var(--dim); }
-	.kinds { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-right: auto; }
+	.status { grid-area: status; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; color: var(--dim); }
+	.status:not(:has(button)) { display: none; }
+	.clear { margin: -0.25rem 0; }
+	/* Wide enough for the results to share the categories' row, so filtering doesn't move the list. */
+	@media (min-width: 1200px) { .status { grid-area: kinds; justify-self: end; } }
+	.kinds { grid-area: kinds; justify-self: start; display: flex; flex-wrap: wrap; gap: 0.5rem; max-width: 100%; }
 	.kinds button { min-height: 2.25rem; padding: 0 0.95rem; border-radius: 999px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--light) 65%, transparent); color: #f4f3f1; font-size: 0.95rem; font-weight: 400; transition: background 0.2s, color 0.2s, box-shadow 0.2s; }
 	.kinds button:hover { box-shadow: inset 0 0 0 1.5px var(--light); }
 	.kinds [aria-pressed='true'] { background: var(--light); color: #0b0b0d; font-weight: 500; }
@@ -429,10 +431,14 @@
 	@media (max-width: 800px) {
 		.page, .foot { --footer: calc(8.5rem + env(safe-area-inset-bottom)); }
 		.lights i { width: 20rem; margin-left: -10rem; height: 34rem; left: calc(14% + var(--i) * 24%); filter: blur(30px); }
-		.views { width: 100%; }
-		.tools { flex-wrap: wrap; gap: 0.6rem; }
-		.search { flex: 1 0 100%; }
-		select { flex: 1; }
+		.controls { grid-template: 'title title title' auto 'search search search' auto 'views sort sort' auto 'kinds kinds filter' auto 'status status status' auto / auto 1fr auto; gap: 0.6rem; }
+		.views { grid-area: views; margin: 0; padding: 0.2rem; }
+		.views::before { inset: 0.2rem 50% 0.2rem 0.2rem; }
+		.views button { min-width: 0; height: 2.35rem; padding: 0 0.75rem; font-size: 0.9rem; white-space: nowrap; }
+		select { width: 100%; min-width: 0; padding: 0 2rem 0 1rem; }
+		/* One line that scrolls sideways, fading where there's more. */
+		.kinds { justify-self: stretch; min-width: 0; flex-wrap: nowrap; margin-left: calc(-1 * var(--gutter)); padding: 0.2rem 1.5rem 0.2rem var(--gutter); max-width: none; overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(to right, transparent, #000 1.25rem, #000 calc(100% - 2rem), transparent); mask-image: linear-gradient(to right, transparent, #000 1.25rem, #000 calc(100% - 2rem), transparent); }
+		.kinds button { flex: none; min-height: 2.4rem; padding: 0 0.85rem; }
 		.columns { display: none; }
 		.list { border-top: 1px solid var(--line); }
 		h2 + .list { border-top: 0; }
@@ -446,6 +452,10 @@
 		.for { grid-area: for; color: #cfcdca; }
 		.year { grid-area: year; justify-self: end; font-size: 0.9rem; }
 		.length { grid-area: length; font-size: 0.9rem; }
+	}
+	@media (max-width: 380px) {
+		.views button { padding: 0 0.55rem; font-size: 0.85rem; }
+		select { padding: 0 1.75rem 0 0.8rem; background-position: right 0.35rem center; }
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.lights b, .panel { animation: none; }
