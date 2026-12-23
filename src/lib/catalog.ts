@@ -4,6 +4,10 @@ const list = (value: any): any[] => (Array.isArray(value) ? value.filter(Boolean
 
 export const hasScore = (piece: any) => list(piece.score?.scoreOptions).length > 0;
 
+/** Where the pages of perusal scores are kept, outside this public repository. While it is empty, "Preview" opens the PDF link.
+ * PREVIEW ONLY: the local address stands in for storage that isn't set up yet. */
+export const perusalHost = import.meta.env.DEV ? 'http://localhost:5190' : '';
+
 export const cost = (price: number) => (price ? `$${Number.isInteger(price) ? price : price.toFixed(2)}` : 'Free');
 /** Payhip checkout, or the contact form for a score that isn't sold there. A variant is named the way Payhip's own buttons do it. */
 export const scoreLink = (piece: any, { productId: id, variantId }: any) =>

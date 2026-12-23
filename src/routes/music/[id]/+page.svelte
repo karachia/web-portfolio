@@ -5,11 +5,12 @@
 	import Chevron from '$lib/components/Chevron.svelte';
 	import CinematicFooter from '$lib/components/CinematicFooter.svelte';
 	import DesignSwitch from '$lib/components/DesignSwitch.svelte';
+	import PerusalViewer from '$lib/components/PerusalViewer.svelte';
 	import PhotoWall from '$lib/components/PhotoWall.svelte';
 	import RecordingList from '$lib/components/RecordingList.svelte';
 	import RecordingPlayer from '$lib/components/RecordingPlayer.svelte';
 	import ScoreDialog from '$lib/components/ScoreDialog.svelte';
-	import { accents, baseTitle, cost, duration, forces, lights, pageSources, scoreLink, years, type Source } from '$lib/catalog';
+	import { accents, baseTitle, cost, duration, forces, lights, pageSources, perusalHost, scoreLink, years, type Source } from '$lib/catalog';
 	import { coverOf, loadMusic, splitTitle } from '$lib/homeData';
 
 	const services = { spotify: ['Spotify', 'spotify'], appleMusic: ['Apple Music', 'apple-music'], youtubeMusic: ['YouTube Music', 'youtube-music'], amazonMusic: ['Amazon Music', 'amazon-music'], soundcloud: ['SoundCloud', 'soundcloud'] };
@@ -45,6 +46,7 @@
 	$: scores = piece?.score?.scoreOptions ?? [];
 	$: preview = scores.find((s: any) => s.preview)?.preview;
 	let choosing = false;
+	let perusing = false;
 	$: movements = (piece?.movements ?? []).map((m: any, i: number) => ({
 		name: m.numbered ? `${i + 1}. ${m.name}` : m.name.replace(/^[-\s]+/, ''),
 		length: m.duration ? duration({ default: m.duration }) : ''
@@ -90,6 +92,7 @@
 	afterNavigate(({ from, type }) => {
 		fromCatalog = type !== 'popstate' && from?.url?.pathname.replace(/\/$/, '') === '/music';
 		choosing = false;
+		perusing = false;
 		copied = '';
 	});
 	function back(e: MouseEvent) {
@@ -138,7 +141,7 @@
 							{:else}
 								<a class="pill" href={scoreLink(piece, scores[0])}><i class="clef"></i>Request the score{#if scores[0].price}<span class="price">{cost(scores[0].price)}</span>{/if}</a>
 							{/if}
-							{#if preview}<a class="quiet" href={preview} target="_blank" rel="noopener">Preview</a>{/if}
+							{#if perusalHost && piece.score.perusalPages}<button type="button" class="quiet" aria-haspopup="dialog" on:click={() => (perusing = true)}>Preview</button>{:else if preview}<a class="quiet" href={preview} target="_blank" rel="noopener">Preview</a>{/if}
 						</div>
 						{#if scores.length === 1}<p class="small">{scores[0].name}, not a printed copy.{#if scores[0].productId}<br />Checkout opens in a new tab on Payhip.{/if}</p>{/if}
 					{/if}
@@ -240,6 +243,7 @@
 				<p class="dim">I'd love to hear about it. Questions and collaborations are welcome, too.</p>
 				<a class="pill" href={`/contact?piece=${piece.id}`}>Get in touch</a>
 			</section>
+			{#if perusing}<PerusalViewer title={title.latin} {written} {light} folder={`${perusalHost}/${piece.id}`} pages={piece.score.perusalPages} buy={scores.length === 1 && scores[0].productId ? scoreLink(piece, scores[0]) : ''} on:close={() => (perusing = false)} />{/if}
 			{#if choosing}<ScoreDialog {piece} title={title.latin} {written} {light} on:close={() => (choosing = false)} />{/if}
 		{/key}
 	{:else if state !== 'loading'}
@@ -292,7 +296,7 @@
 	.score { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; margin-top: 2rem; }
 	.clef { width: 1.5rem; height: 1.5rem; margin: 0 0.5rem 0 -0.35rem; background: currentColor; -webkit-mask: url(/assets/media-features/score.png) center / contain no-repeat; mask: url(/assets/media-features/score.png) center / contain no-repeat; }
 	.price { margin-left: 0.75rem; padding-left: 0.75rem; border-left: 1px solid #ffffff40; }
-	.quiet { padding: 0.6rem 0; text-decoration: underline; text-decoration-color: #ffffff4d; text-underline-offset: 0.3em; }
+	.quiet { padding: 0.6rem 0; cursor: pointer; text-decoration: underline; text-decoration-color: #ffffff4d; text-underline-offset: 0.3em; }
 	.quiet:hover { text-decoration-color: var(--light); }
 	.pill { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: 0 1.4rem; border-radius: 999px; background: var(--fill); box-shadow: var(--edge), 0 0.5rem 1.5rem #0006; color: #fff; font-weight: 500; white-space: nowrap; cursor: pointer; transition: background-position 0.6s ease-out; }
 	.small { margin-top: 0.9rem; font-size: 0.9rem; line-height: 1.5; }
