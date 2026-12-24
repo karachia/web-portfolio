@@ -32,6 +32,15 @@
 	let madeWith = '';
 	let saved = null;
 	let online = '';
+	/** What the check found: its color and its words. */
+	const results = {
+		same: ['good', 'Online, and the same as the pages on this computer.'],
+		alone: ['warn', 'Online, but the pages are not in the folder on this computer, so they could not be compared.'],
+		older: ['warn', 'Online, but an earlier version. Upload the folder to update it.'],
+		missing: ['problem', 'Not online yet, or not every page. Upload the folder.'],
+		off: ['care', 'This piece has no flip book.'],
+		unknown: ['problem', 'The address could not be reached. Try again in a moment.']
+	};
 	let large = 0;
 	let viewer;
 
@@ -109,8 +118,8 @@
 	}
 	$: gone = !made ? [] : stale ? (mode === 'Exact' ? chosen : mode === 'None' ? [] : made.removed) : made.removed;
 	const check = () => attempt('check', async () => {
-		const words = { same: 'Online, and the same as the pages on this computer.', older: 'Online, but an earlier version. Upload the folder to update it.', missing: 'Not online yet, or not every page. Upload the folder.', off: 'This piece has no flip book.', unknown: 'The address could not be reached. Try again in a moment.' };
-		online = words[(await api(`online?id=${id}`)).status];
+		online = '';
+		online = (await api(`online?id=${id}`)).status;
 	});
 	function enlarge(n) {
 		large = n;
@@ -220,7 +229,7 @@
 							<a class="button" href="https://dash.cloudflare.com" target="_blank" rel="noopener">Open Cloudflare</a>
 							<button type="button" class="button" disabled={!!busy} on:click={check}>{busy === 'check' ? 'Checking…' : 'Check if it is online'}</button>
 						</div>
-						{#if online}<p class="care" role="status">{online}</p>{/if}
+						{#if online}<p class={results[online][0]} role="status">{results[online][1]}</p>{/if}
 					</section>
 				{/if}
 				{#if known}<p class="hint">Last made on {new Date(known.made).toLocaleDateString('en-US', { dateStyle: 'long' })} from {short(known.pdf)}.</p>{/if}

@@ -32,6 +32,8 @@ input[type='range'] { width: 100%; accent-color: #f4f3f1; }
 .text:hover { color: #fff; }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
 .problem { padding: 0.8rem 1rem; border-radius: 0.6rem; background: #ff6b6b1c; color: #ffc9c9; white-space: pre-line; overflow-wrap: anywhere; }
+.good { padding: 0.8rem 1rem; border-radius: 0.6rem; background: #5fd08a1c; color: #b9f0cd; }
+.warn { padding: 0.8rem 1rem; border-radius: 0.6rem; background: #f0b64a1c; color: #f8dca6; }
 .care { padding: 0.8rem 1rem; border-radius: 0.6rem; background: #ffffff0f; color: #e2e0dc; }
 
 dialog { width: min(34rem, calc(100vw - 2rem)); max-height: calc(100vh - 3rem); margin: auto; padding: 1.6rem; border: 1px solid var(--line); border-radius: 1rem; background: #17171a; color: inherit; overflow: auto; }

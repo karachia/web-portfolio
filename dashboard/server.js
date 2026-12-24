@@ -231,7 +231,9 @@ async function online(id) {
 				const file = folder && path.join(folder, id, `${n}.webp`);
 				if (!answer) status = 'unknown';
 				else if (!there) status = 'missing';
-				else if (file && fs.existsSync(file) && !there.equals(fs.readFileSync(file)) && status === 'same') status = 'older';
+				else if (status !== 'same') return;
+				else if (!file || !fs.existsSync(file)) status = 'alone';
+				else if (!there.equals(fs.readFileSync(file))) status = 'older';
 			})
 		);
 	}
