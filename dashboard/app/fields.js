@@ -27,7 +27,7 @@ export const sections = [
 	] },
 	{ name: 'Program note', fields: [{ key: 'description', label: 'Program note', type: 'rich', bare: true }] },
 	{ name: 'Instrumentation and credits', fields: [
-		{ key: 'shorthand_instrumentation', label: 'Instrumentation in shorthand', hint: 'For orchestras and other large ensembles: 2222 - 4231 - timp.perc(4) - hp.pno - str. Shown as written, and not searched.' },
+		{ key: 'shorthand_instrumentation', label: 'Instrumentation in shorthand', type: 'area', hint: 'For orchestras and other large ensembles: 2222 - 4231 - timp.perc(4) - hp.pno - str. Shown as written, with its line breaks, and not searched.' },
 		{ key: 'detailed_instrumentation', label: 'Detailed instrumentation', type: 'area', hint: 'The instruments by name, which the search finds. Line breaks are kept.' },
 		{ key: 'commissionedBy', label: 'Commission', hint: 'Shown as written: Commissioned by …', half: true },
 		{ key: 'dedication', label: 'Dedication', hint: 'Shown as written: Dedicated to …', half: true }

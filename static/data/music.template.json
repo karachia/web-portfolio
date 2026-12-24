@@ -6,7 +6,7 @@
 			"title": "A Farsi title goes in parentheses at the end: \"Saharnaz (سحرناز)\". Versions of one piece share the same title and are grouped by it.",
 			"for": "Shown after the word \"for\". Example: \"Viola & Piano\".",
 			"format": "Shown in place of \"for ...\", when the piece is something else. Example: \"Dance film\".",
-			"shorthand_instrumentation": "The usual notation for orchestras and other large ensembles. Shown as written beside the program note, above detailed_instrumentation when a piece has both. The search leaves it out.",
+			"shorthand_instrumentation": "The usual notation for orchestras and other large ensembles. Shown as written beside the program note, above detailed_instrumentation when a piece has both. Line breaks (\\n) are kept. The search leaves it out.",
 			"detailed_instrumentation": "The instruments by name, shown beside the program note. The search finds them. Line breaks (\\n) are kept.",
 			"commissionedBy, dedication": "Lines under the title, shown as written.",
 			"summary, tags": "Not shown. They help people find the piece in the search.",
