@@ -46,8 +46,8 @@
 		if (!box || !selection.anchorNode || !box.contains(selection.anchorNode)) return;
 		const is = (name) => document.queryCommandState(name);
 		const start = selection.anchorNode.nodeType === 1 ? selection.anchorNode : selection.anchorNode.parentElement;
-		on = { bold: is('bold'), italic: is('italic'), insertUnorderedList: is('insertUnorderedList'), insertOrderedList: is('insertOrderedList'), justifyCenter: is('justifyCenter'), justifyRight: is('justifyRight'), heading: !!start.closest('h2'), rtl: !!start.closest('[dir="rtl"]'), link: !!start.closest('a') };
-		on.justifyLeft = !on.justifyCenter && !on.justifyRight;
+		on = { bold: is('bold'), italic: is('italic'), insertUnorderedList: is('insertUnorderedList'), insertOrderedList: is('insertOrderedList'), justifyCenter: is('justifyCenter'), justifyRight: is('justifyRight'), justifyFull: is('justifyFull'), heading: !!start.closest('h2'), rtl: !!start.closest('[dir="rtl"]'), link: !!start.closest('a') };
+		on.justifyLeft = !on.justifyCenter && !on.justifyRight && !on.justifyFull;
 	}
 	function run(name, extra) {
 		box.focus();
@@ -103,8 +103,8 @@
 		if (/^<p>(?:(?!<\/?p\b).)*<\/p>$/s.test(result)) result = result.slice(3, -4);
 		run('insertHTML', result);
 	}
-	const lines = { justifyLeft: 'M3 4.5h14M3 8.5h8M3 12.5h14M3 16.5h8', justifyCenter: 'M3 4.5h14M6 8.5h8M3 12.5h14M6 16.5h8', justifyRight: 'M3 4.5h14M9 8.5h8M3 12.5h14M9 16.5h8' };
-	const names = { justifyLeft: 'Align left', justifyCenter: 'Center', justifyRight: 'Align right' };
+	const lines = { justifyLeft: 'M3 4.5h14M3 8.5h8M3 12.5h14M3 16.5h8', justifyCenter: 'M3 4.5h14M6 8.5h8M3 12.5h14M6 16.5h8', justifyRight: 'M3 4.5h14M9 8.5h8M3 12.5h14M9 16.5h8', justifyFull: 'M3 4.5h14M3 8.5h14M3 12.5h14M3 16.5h14' };
+	const names = { justifyLeft: 'Align left', justifyCenter: 'Center', justifyRight: 'Align right', justifyFull: 'Justify: both edges straight' };
 </script>
 
 <svelte:document on:selectionchange={look} />
