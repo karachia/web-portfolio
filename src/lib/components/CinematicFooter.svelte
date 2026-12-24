@@ -13,7 +13,8 @@
 	];
 </script>
 
-<!-- The menu bar's frosted glass, laid over the end of the page. Its height, --footer, is in app.css. -->
+<!-- The menu bar's frosted glass, laid over the end of the page. Safari paints the space around its own bar in the page's color and
+     lets nothing else in, so the glass ends in that color: on an iPhone, no edge shows. Its height, --footer, is in app.css. -->
 <footer>
 	<a class="contact-link" href="/#contact">Contact</a>
 	<div class="copy">
@@ -28,7 +29,7 @@
 </footer>
 
 <style>
-	footer { position: relative; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 0 1.5rem; height: var(--footer); margin-top: calc(-1 * var(--footer)); padding: 0 var(--gutter) env(safe-area-inset-bottom); color: #f4f3f1; background: linear-gradient(rgb(11 11 13 / 0.62), rgb(11 11 13 / 0.94)); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-top: 1px solid #ffffff1f; }
+	footer { position: relative; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 0 1.5rem; height: var(--footer); margin-top: calc(-1 * var(--footer)); padding: 0 var(--gutter) env(safe-area-inset-bottom); color: #f4f3f1; background: linear-gradient(rgb(11 11 13 / 0.62), rgb(11 11 13 / 0.94) 70%, #0b0b0d); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-top: 1px solid #ffffff1f; }
 	a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 	.contact-link { position: relative; justify-self: start; padding: 0.6rem 0; }
 	.contact-link::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0.4rem; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform 0.3s ease-out; }
@@ -39,8 +40,9 @@
 	li a:hover { color: #fff; }
 
 	@media (max-width: 800px) {
-		footer { grid-template-columns: 1fr auto; align-content: center; gap: 0.35rem 1rem; }
-		.copy { grid-row: 2; grid-column: 1 / -1; }
+		footer { grid-template-columns: 1fr; justify-items: center; align-content: center; gap: 0.15rem; }
+		.copy { order: -1; }
+		.contact-link, ul { justify-self: center; margin: 0; }
 	}
 	@media (prefers-reduced-motion: reduce) { .contact-link::after { transition: none; } }
 </style>

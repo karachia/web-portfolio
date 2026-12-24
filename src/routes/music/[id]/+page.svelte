@@ -252,7 +252,7 @@
 <div class="foot"><CinematicFooter /></div>
 
 <style>
-	.page, .foot { --gutter: clamp(1.25rem, 4.5vw, 4.5rem); --dim: #a5a3a8; --line: #ffffff1f; position: relative; z-index: 2; background: #0b0b0d; color: #f4f3f1; font-weight: 300; }
+	.page, .foot { --dim: #a5a3a8; --line: #ffffff1f; position: relative; z-index: 2; background: #0b0b0d; color: #f4f3f1; font-weight: 300; }
 	.page { overflow-x: clip; min-height: 100svh; margin-top: -5rem; padding: clamp(6.5rem, 9vw, 8rem) max(var(--gutter), (100% - 82rem) / 2) calc(var(--footer) + clamp(4rem, 8vw, 7rem)); }
 	/* Keeps the footer below the screen, so it doesn't jump when the piece arrives. */
 	.loading { min-height: calc(100svh + var(--footer)); }

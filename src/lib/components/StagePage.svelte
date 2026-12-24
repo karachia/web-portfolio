@@ -25,7 +25,7 @@
 <div class="foot"><CinematicFooter /></div>
 
 <style>
-	.stage-page, .foot { --gutter: clamp(1.25rem, 4.5vw, 4.5rem); --dim: #a5a3a8; --line: #ffffff1f; position: relative; z-index: 2; background: #0b0b0d; color: #f4f3f1; font-weight: 300; }
+	.stage-page, .foot { --dim: #a5a3a8; --line: #ffffff1f; position: relative; z-index: 2; background: #0b0b0d; color: #f4f3f1; font-weight: 300; }
 	.stage-page { overflow-x: clip; min-height: 100svh; margin-top: -5rem; padding: clamp(7rem, 11vw, 9.5rem) max(var(--gutter), (100% - 82rem) / 2) calc(var(--footer) + clamp(4rem, 8vw, 7rem)); }
 	.loading { min-height: calc(100svh + var(--footer)); }
 	.stage-page > :global(*) { position: relative; }

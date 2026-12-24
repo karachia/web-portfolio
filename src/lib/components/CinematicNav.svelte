@@ -83,11 +83,17 @@
 {/if}
 
 <style>
-	header { position: fixed; inset: 0 0 auto; z-index: 70; display: flex; align-items: center; gap: 2rem; height: calc(4.5rem + env(safe-area-inset-top)); padding: env(safe-area-inset-top) clamp(1.25rem, 4.5vw, 4.5rem) 0; color: #f4f3f1; }
+	header { position: fixed; inset: 0 0 auto; z-index: 70; display: flex; align-items: center; gap: 2rem; height: calc(4.5rem + env(safe-area-inset-top)); padding: env(safe-area-inset-top) var(--gutter) 0; color: #f4f3f1; }
 	header::before { content: ''; position: absolute; inset: 0; z-index: -1; background: rgb(11 11 13 / 0.6); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); border-bottom: 1px solid #ffffff1f; opacity: 0; transition: opacity 0.35s; }
 	.glass:not(.open)::before { opacity: 1; }
 	header::after { content: ''; position: absolute; inset: 0 0 auto; z-index: -1; height: 170%; pointer-events: none; background: linear-gradient(rgb(11 11 13 / 0.9), rgb(11 11 13 / 0.62) 35%, rgb(11 11 13 / 0.25) 68%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); -webkit-mask-image: linear-gradient(#000 35%, transparent); mask-image: linear-gradient(#000 35%, transparent); opacity: 0; transition: opacity 0.35s; }
 	.soft:not(.open)::after { opacity: 1; }
+	/* Phones and tablets: Safari paints the space around the clock in the page's color and lets nothing else in, so the glass
+	   starts in that color and clears up below. No edge shows between the two. */
+	@media (hover: none) {
+		header::before { background-image: linear-gradient(#0b0b0d, rgb(11 11 13 / 0.75) 35%, transparent); }
+		header::after { background: linear-gradient(#0b0b0d, rgb(11 11 13 / 0.62) 35%, rgb(11 11 13 / 0.25) 68%, transparent); }
+	}
 	a:focus-visible, button:focus-visible { outline: 2px solid #fff; outline-offset: 5px; }
 
 	.brand { display: flex; align-items: center; gap: 0.8rem; opacity: 0; transform: translateY(6px); transition: opacity 0.35s, transform 0.35s; }
@@ -109,7 +115,7 @@
 	@keyframes level { from { transform: scaleY(0.25); } }
 
 	.menu { display: none; margin-left: auto; height: 2.75rem; cursor: pointer; }
-	.full { position: fixed; inset: 0; z-index: 65; display: flex; flex-direction: column; justify-content: center; gap: 0.35rem; padding: 5rem clamp(1.25rem, 4.5vw, 4.5rem) 2rem; background: #0b0b0d; color: #f4f3f1; overflow-y: auto; }
+	.full { position: fixed; inset: 0; z-index: 65; display: flex; flex-direction: column; justify-content: center; gap: 0.35rem; padding: calc(5rem + env(safe-area-inset-top)) var(--gutter) calc(2rem + env(safe-area-inset-bottom)); background: #0b0b0d; color: #f4f3f1; overflow-y: auto; }
 	.full a { width: fit-content; padding: 0.3rem 0; font-size: clamp(2.6rem, 13vw, 4rem); font-weight: 200; line-height: 1.15; letter-spacing: -0.03em; animation: arrive 0.45s calc(var(--i) * 45ms) cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
 	@keyframes arrive { from { opacity: 0; transform: translateY(16px); } }
 

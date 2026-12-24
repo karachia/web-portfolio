@@ -59,7 +59,7 @@ The long and short bios are in `src/lib/bios.ts`.
 
 ### Fonts, footer and page fade
 
-Manrope and Zen Kurenaido are in `static/fonts` and declared in `app.css` (nothing loads from Google). The footer's height is `--footer` in `app.css`. `+layout.svelte` fades between pages with opacity only: a transform or filter there would break the pages' fixed elements.
+Manrope and Zen Kurenaido are in `static/fonts` and declared in `app.css` (nothing loads from Google). The footer's height (`--footer`) and the space at the sides (`--gutter`) are in `app.css`. Safari on iPhone paints the space around the clock and its own bar in the page's background color, and pages can't draw there, so the menu and the footer fade into that color. `+layout.svelte` fades between pages with opacity only: a transform or filter there would break the pages' fixed elements.
 
 ### Pictures
 

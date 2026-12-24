@@ -23,12 +23,9 @@ html {
 
 /* The height of the footer, which the pages leave room for. */
 :root { --footer: calc(4rem + env(safe-area-inset-bottom)); }
-@media (max-width: 800px) { :root { --footer: calc(6.75rem + env(safe-area-inset-bottom)); } }
-
-/* Apply safe area padding to main content to prevent overlap with system UI */
-body {
-  padding-bottom: env(safe-area-inset-bottom);
-}
+@media (max-width: 800px) { :root { --footer: calc(11rem + env(safe-area-inset-bottom)); } }
+/* The space at the sides of every page. On a phone held sideways, it clears the camera. */
+:root { --gutter: max(clamp(1.25rem, 4.5vw, 4.5rem), env(safe-area-inset-left), env(safe-area-inset-right)); }
 
 /* Write your global styles here, in PostCSS syntax */
 @tailwind base;
