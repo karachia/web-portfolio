@@ -25,6 +25,17 @@
 			"DanceforOrchestra"
 		],
 		"score": {
+			"payhipPage": "https://payhip.com/b/Q0j3X",
+			"scoreOptions": [
+				{
+					"name": "Score (PDF)",
+					"productId": "Q0j3X",
+					"price": 70
+				},
+				{
+					"name": "Score and Parts (PDF)"
+				}
+			],
 			"perusalPages": 34
 		}
 	},
@@ -410,6 +421,17 @@
 			}
 		],
 		"score": {
+			"payhipPage": "https://payhip.com/b/h9X4F",
+			"scoreOptions": [
+				{
+					"name": "Score (PDF)",
+					"productId": "h9X4F",
+					"price": 80
+				},
+				{
+					"name": "Score and Parts (PDF)"
+				}
+			],
 			"perusalPages": 43
 		}
 	},
@@ -1025,6 +1047,17 @@
 		"videos": [],
 		"recordings": [],
 		"score": {
+			"payhipPage": "https://payhip.com/b/KH59m",
+			"scoreOptions": [
+				{
+					"name": "Score (PDF)",
+					"productId": "KH59m",
+					"price": 75
+				},
+				{
+					"name": "Score and Parts (PDF)"
+				}
+			],
 			"perusalPages": 15
 		}
 	},
