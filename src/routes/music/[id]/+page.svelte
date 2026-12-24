@@ -44,6 +44,7 @@
 	}
 	$: streaming = streamingLinks(piece);
 	$: scores = piece?.score?.scoreOptions ?? [];
+	$: flipBook = !!perusalHost && !!piece?.score?.perusalPages;
 	$: preview = scores.find((s: any) => s.preview)?.preview;
 	let choosing = false;
 	let perusing = false;
@@ -120,17 +121,17 @@
 					{#if piece.commissionedBy}<p class="dim">{piece.commissionedBy}</p>{/if}
 					<p class="facts"><span>{years(piece)}</span><span>{duration(piece.length)}</span><a href={`/music?type=${encodeURIComponent(piece.category)}`}>{piece.category}</a></p>
 
-					{#if scores.length}
-						<!-- One score goes straight to checkout. Several are chosen in a pop-up. -->
+					{#if scores.length || flipBook}
+						<!-- One score goes straight to checkout. Several are chosen in a pop-up. With none for sale, there's only the preview. -->
 						<div class="score">
 							{#if scores.length > 1}
 								<button type="button" class="pill" aria-haspopup="dialog" on:click={() => (choosing = true)}><i class="clef"></i>Get the score</button>
-							{:else if scores[0].productId}
+							{:else if scores[0]?.productId}
 								<a class="pill" href={scoreLink(piece, scores[0])} target="_blank" rel="noopener"><i class="clef"></i>{scores[0].price === 0 ? 'Download the score' : 'Buy the score'}{#if scores[0].price}<span class="price">{cost(scores[0].price)}</span>{/if}</a>
-							{:else}
+							{:else if scores.length}
 								<a class="pill" href={scoreLink(piece, scores[0])}><i class="clef"></i>Request the score{#if scores[0].price}<span class="price">{cost(scores[0].price)}</span>{/if}</a>
 							{/if}
-							{#if perusalHost && piece.score.perusalPages}<button type="button" class="quiet" aria-haspopup="dialog" on:click={() => (perusing = true)}>Preview</button>{:else if preview}<a class="quiet" href={preview} target="_blank" rel="noopener">Preview</a>{/if}
+							{#if flipBook}<button type="button" class="quiet" aria-haspopup="dialog" on:click={() => (perusing = true)}>{scores.length ? 'Preview' : 'Preview the score'}</button>{:else if preview}<a class="quiet" href={preview} target="_blank" rel="noopener">Preview</a>{/if}
 						</div>
 						{#if scores.length === 1}<p class="small">{scores[0].name}, not a printed copy.{#if scores[0].productId}<br />Checkout opens in a new tab on Payhip.{/if}</p>{/if}
 					{/if}
