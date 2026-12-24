@@ -104,12 +104,42 @@
 	// A sideways swipe turns the page. Two fingers are for zooming, and a zoomed page is for moving around.
 	let start: { x: number; y: number } | null = null;
 	const touchstart = (e: TouchEvent) => (start = e.touches.length === 1 && !zoomed && (visualViewport?.scale ?? 1) < 1.05 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null);
-	function touchend(e: TouchEvent) {
+	/** The page turns as soon as the finger has gone far enough, once per swipe. */
+	function touchmove(e: TouchEvent) {
 		if (!start) return;
 		const dx = e.changedTouches[0].clientX - start.x;
 		const dy = e.changedTouches[0].clientY - start.y;
+		if (Math.abs(dx) < 36 || Math.abs(dx) < 1.5 * Math.abs(dy)) return;
 		start = null;
-		if (Math.abs(dx) > 45 && Math.abs(dx) > 1.5 * Math.abs(dy)) step(dx < 0 ? 1 : -1);
+		step(dx < 0 ? 1 : -1);
+	}
+
+	// Two fingers sideways on a trackpad do the same. The browser keeps sending movement after the fingers have left,
+	// so the next turn waits for a pause, or for the movement to speed up again, which is a new swipe.
+	let travel = 0;
+	let spent = false;
+	let turnedAt = 0;
+	let wheelAt = 0;
+	let slowest = Infinity;
+	function wheel(e: WheelEvent) {
+		const size = Math.abs(e.deltaX);
+		if (zoomed || e.ctrlKey || (visualViewport?.scale ?? 1) > 1.05 || size <= Math.abs(e.deltaY)) return;
+		e.preventDefault(); // or the browser would go back a page
+		if (e.timeStamp - wheelAt > 140 || (spent && size > slowest * 2 + 15)) {
+			spent = false;
+			travel = 0;
+		}
+		wheelAt = e.timeStamp;
+		if (spent) {
+			if (wheelAt - turnedAt > 350) slowest = Math.min(slowest, size);
+			return;
+		}
+		travel += e.deltaX;
+		if (Math.abs(travel) < 30) return;
+		spent = true;
+		slowest = Infinity;
+		turnedAt = wheelAt;
+		step(travel > 0 ? 1 : -1);
 	}
 
 	onMount(() => {
@@ -127,7 +157,8 @@
 <svelte:document on:fullscreenchange={() => (full = !!document.fullscreenElement)} />
 
 <StageDialog {light} filling label={`${title}, perusal score`} on:close>
-	<div class="viewer" class:full bind:this={viewer}>
+	<!-- svelte-ignore a11y_no_static_element_interactions -->
+	<div class="viewer" class:full bind:this={viewer} on:wheel|nonpassive={wheel}>
 		<header>
 			<div>
 				<h2>{title}</h2>
@@ -139,7 +170,7 @@
 		</header>
 
 		<!-- svelte-ignore a11y_no_static_element_interactions -->
-		<div class="stage" class:zoomed class:low bind:this={stage} bind:clientWidth={stageWidth} bind:clientHeight={stageHeight} on:contextmenu|preventDefault on:dragstart|preventDefault on:touchstart|passive={touchstart} on:touchend={touchend}>
+		<div class="stage" class:zoomed class:low bind:this={stage} bind:clientWidth={stageWidth} bind:clientHeight={stageHeight} on:contextmenu|preventDefault on:dragstart|preventDefault on:touchstart|passive={touchstart} on:touchmove|passive={touchmove} on:touchend={() => (start = null)}>
 			{#if stageWidth}
 				<div class="book" class:two style={`--w:${width}px;--h:${Math.floor(width / ratio)}px;--shift:${shift}px`} role="img" aria-label={`Score, page ${shown.join(' and ')} of ${pages}`}>
 					{#each flat as p, i (i)}
