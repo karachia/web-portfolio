@@ -23,7 +23,10 @@
 			"whirlingOnward",
 			"orchestralOverture",
 			"DanceforOrchestra"
-		]
+		],
+		"score": {
+			"perusalPages": 34
+		}
 	},
 	{
 		"id": "ihateandiloveforstringquartet",
@@ -66,7 +69,8 @@
 					"productId": "CkMWi",
 					"price": 25
 				}
-			]
+			],
+			"perusalPages": 24
 		},
 		"otherVersions": [
 			"ihateandiloveforchamberorchestra",
@@ -159,7 +163,8 @@
 					"preview": "https://drive.google.com/file/d/1ufiupPvf5GhWsCSdtNEyL5Xpja-TooPh/view?usp=sharing",
 					"price": 20
 				}
-			]
+			],
+			"perusalPages": 16
 		}
 	},
 	{
@@ -188,7 +193,8 @@
 					"preview": "https://drive.google.com/file/d/1HU5kFmmGwl1Rk1PJDhICa9zK9JLqpp1l/view?usp=share_link",
 					"price": 20
 				}
-			]
+			],
+			"perusalPages": 19
 		},
 		"movements": [
 			{
@@ -274,7 +280,8 @@
 					"preview": "https://drive.google.com/file/d/1kcv8T4X8Un0v9LnhaOcM-pofGlF7K1wx/view?usp=share_link",
 					"price": 50
 				}
-			]
+			],
+			"perusalPages": 27
 		},
 		"otherVersions": [
 			"saharnazforviolaandpiano",
@@ -401,7 +408,10 @@
 					"memphis-composers-8"
 				]
 			}
-		]
+		],
+		"score": {
+			"perusalPages": 43
+		}
 	},
 	{
 		"id": "StrangerOfKinForMixedEnsemble",
@@ -738,7 +748,8 @@
 					"preview": "https://drive.google.com/file/d/1F-N05tMXCofWmrtp7CtHjdn7FtrzUpKS/view?usp=sharing",
 					"price": 15
 				}
-			]
+			],
+			"perusalPages": 14
 		},
 		"otherVersions": [
 			"transients",
@@ -917,7 +928,8 @@
 					"preview": "https://drive.google.com/file/d/1JBQ5LMzIZO_ugYhemaaItZU9RKDJNmX2/view?usp=sharing",
 					"price": 25
 				}
-			]
+			],
+			"perusalPages": 17
 		},
 		"otherVersions": [
 			"transients",
@@ -962,7 +974,8 @@
 					"name": "Score and Parts (PDF)",
 					"price": 210
 				}
-			]
+			],
+			"perusalPages": 21
 		}
 	},
 	{
@@ -1009,7 +1022,10 @@
 			"title": "Breathing of Night"
 		},
 		"videos": [],
-		"recordings": []
+		"recordings": [],
+		"score": {
+			"perusalPages": 15
+		}
 	},
 	{
 		"id": "brassQuintet",
