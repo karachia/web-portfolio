@@ -39,6 +39,10 @@ function checkMusic(music, ids) {
 			if (typeof url === 'string' && url && !/^https:\/\/[^\s/]+\.[^\s]+$/.test(url)) problems.push(`${name} has ${what} with the address "${url}", which should be a link starting with https://`);
 		for (const image of [piece.image, piece.smallImage]) if (image) problems.push(...checkImage('music', image, name));
 		for (const s of piece.customSections ?? []) for (const image of [s.bannerImage, ...(s.images ?? [])]) if (image) problems.push(...checkImage('articles', image, name));
+		for (const show of piece.performances ?? []) {
+			if (show.date && !/^\d{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?)?$/.test(show.date)) problems.push(`${name} has a performance with the date "${show.date}", which should be like 2025-02-09, 2025-02 or 2025`);
+			if (!show.performers && !show.event && !show.venue) problems.push(`${name} has a performance${show.date ? ` on ${show.date}` : ''} without performers, event or venue: fill in at least one`);
+		}
 		for (const list of ['otherVersions', 'relatedPieces'])
 			for (const other of piece[list] ?? []) {
 				if (!ids.has(other)) problems.push(`${name} lists "${other}" in "${list}", which is not a piece id`);

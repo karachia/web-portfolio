@@ -89,6 +89,15 @@
 		"relatedPieces": [
 			"orisonForStringQuartet",
 			"saharnazforviolaandpiano"
+		],
+		"performances": [
+			{
+				"date": "2026-07",
+				"event": "Banff Centre Chamber Music Festival",
+				"venue": "Banff Centre for Arts and Creativity",
+				"location": "Banff, Canada",
+				"note": "Premiere"
+			}
 		]
 	},
 	{
@@ -134,6 +143,14 @@
 			"orisonForStringQuartet",
 			"ihateandiloveforstringquartet",
 			"coolAndGoodDuo"
+		],
+		"performances": [
+			{
+				"date": "2026-08",
+				"performers": "Salastina resident artists",
+				"event": "Salastina Composer Collective Concert",
+				"note": "Premiere"
+			}
 		]
 	},
 	{
@@ -178,7 +195,15 @@
 				}
 			],
 			"perusalPages": 16
-		}
+		},
+		"performances": [
+			{
+				"date": "2026-04",
+				"performers": "Ella Sharp",
+				"venue": "Rice University",
+				"location": "Houston, TX"
+			}
+		]
 	},
 	{
 		"id": "transients",
@@ -236,6 +261,51 @@
 		"relatedPieces": [
 			"persistenceOfMemory",
 			"carolyn"
+		],
+		"performances": [
+			{
+				"date": "2026-10",
+				"venue": "Irvine Valley College",
+				"location": "Irvine, CA"
+			},
+			{
+				"date": "2025-10",
+				"venue": "Unicorn Bar",
+				"location": "Hudson Valley, NY"
+			},
+			{
+				"date": "2025",
+				"performers": "Sina Karachiani",
+				"event": "Flower Piano Festival",
+				"location": "San Francisco, CA"
+			},
+			{
+				"date": "2025-06",
+				"performers": "Sina Karachiani",
+				"event": "New Music on the Point",
+				"note": "Premiere"
+			}
+		]
+	},
+	{
+		"id": "desolate",
+		"title": "Desolate",
+		"for": "Open Instrumentation",
+		"category": "Open Instrumentation",
+		"subcategory": "Graphical Score",
+		"length": {
+			"default": 10
+		},
+		"date": "2025-09-20",
+		"tags": [
+			"Graphical Score",
+			"Open Instrumentation"
+		],
+		"performances": [
+			{
+				"performers": "Moon Unit Trio",
+				"note": "Reading"
+			}
 		]
 	},
 	{
@@ -300,6 +370,27 @@
 		"relatedPieces": [
 			"saharnazforviolaandpiano",
 			"ihateandiloveforstringquartet"
+		],
+		"performances": [
+			{
+				"date": "2026-07",
+				"event": "Banff Centre Chamber Music Festival",
+				"venue": "Banff Centre for Arts and Creativity",
+				"location": "Banff, Canada"
+			},
+			{
+				"date": "2026-04",
+				"performers": "I/O Quartet",
+				"event": "Spring Fest",
+				"venue": "University of California San Diego",
+				"location": "San Diego, CA"
+			},
+			{
+				"date": "2025-06-07",
+				"performers": "Bergamot Quartet",
+				"event": "New Music on the Point",
+				"note": "Premiere"
+			}
 		]
 	},
 	{
@@ -382,7 +473,7 @@
 			"min": 9.5,
 			"max": 11
 		},
-		"date": "2024-11-20",
+		"date": "2024-09-20",
 		"image": "stranger-of-kin",
 		"otherVersions": [
 			"StrangerOfKinForOrchestra",
@@ -438,7 +529,16 @@
 				}
 			],
 			"perusalPages": 43
-		}
+		},
+		"performances": [
+			{
+				"date": "2025-02-09",
+				"performers": "Memphis Symphony Orchestra, conducted by Kyle Dickson",
+				"event": "Memphis Composers Institute",
+				"location": "Memphis, TN",
+				"note": "Premiere"
+			}
+		]
 	},
 	{
 		"id": "StrangerOfKinForMixedEnsemble",
@@ -511,7 +611,21 @@
 				}
 			],
 			"perusalPages": 18
-		}
+		},
+		"performances": [
+			{
+				"date": "2026-10",
+				"venue": "Australian National Academy of Music",
+				"location": "Australia"
+			},
+			{
+				"date": "2024-06",
+				"performers": "David Friend and members of the International Contemporary Ensemble",
+				"event": "Creative Musicians Retreat",
+				"venue": "The Walden School",
+				"note": "Premiere"
+			}
+		]
 	},
 	{
 		"id": "aulosInWonderland",
@@ -589,6 +703,38 @@
 				"duration": 8,
 				"numbered": false
 			}
+		],
+		"performances": [
+			{
+				"date": "2022-10",
+				"performers": "Josh Tan and Francis Cisneros",
+				"venue": "Pasadena Conservatory of Music",
+				"location": "Pasadena, CA"
+			},
+			{
+				"date": "2022-09",
+				"performers": "Josh Tan and Francis Cisneros",
+				"venue": "Irvine Valley College",
+				"location": "Irvine, CA"
+			},
+			{
+				"date": "2022-05",
+				"performers": "Josh Tan and Francis Cisneros",
+				"venue": "University of Southern California",
+				"location": "Los Angeles, CA"
+			},
+			{
+				"date": "2022-04",
+				"performers": "Josh Tan and Francis Cisneros",
+				"venue": "Fullerton College",
+				"location": "Fullerton, CA"
+			},
+			{
+				"date": "2022",
+				"performers": "Josh Tan and Francis Cisneros",
+				"event": "Los Angeles Festival of Books",
+				"location": "Los Angeles, CA"
+			}
 		]
 	},
 	{
@@ -627,6 +773,14 @@
 				"name": "II. Good",
 				"duration": 8,
 				"numbered": false
+			}
+		],
+		"performances": [
+			{
+				"date": "2022-04",
+				"performers": "USC Student Symphony Orchestra",
+				"venue": "University of Southern California",
+				"location": "Los Angeles, CA"
 			}
 		]
 	},
@@ -722,6 +876,15 @@
 				"duration": 5.5,
 				"numbered": true
 			}
+		],
+		"performances": [
+			{
+				"date": "2019-02-20",
+				"performers": "USC Thornton Symphony",
+				"venue": "University of Southern California",
+				"location": "Los Angeles, CA",
+				"note": "Premiere"
+			}
 		]
 	},
 	{
@@ -784,6 +947,22 @@
 		"relatedPieces": [
 			"transients",
 			"persistenceOfMemory"
+		],
+		"performances": [
+			{
+				"date": "2018-11",
+				"performers": "Milaena Martinez",
+				"event": "USC Composition Showcase",
+				"venue": "University of Southern California",
+				"location": "Los Angeles, CA"
+			},
+			{
+				"date": "2018",
+				"performers": "Seonghyang Kim",
+				"event": "Midnight Blue Concert",
+				"venue": "Irvine Valley College",
+				"location": "Irvine, CA"
+			}
 		]
 	},
 	{
@@ -803,7 +982,15 @@
 		"detailed_instrumentation": "",
 		"soundcloud": "",
 		"videos": [],
-		"recordings": []
+		"recordings": [],
+		"performances": [
+			{
+				"performers": "USC University Chorus",
+				"venue": "University of Southern California",
+				"location": "Los Angeles, CA",
+				"note": "Reading"
+			}
+		]
 	},
 	{
 		"id": "iYou",
@@ -823,7 +1010,13 @@
 		"detailed_instrumentation": "",
 		"soundcloud": "",
 		"videos": [],
-		"recordings": []
+		"recordings": [],
+		"performances": [
+			{
+				"performers": "Lina Bahn and Mak Grgić",
+				"note": "Reading and recording"
+			}
+		]
 	},
 	{
 		"id": "miniatureSuite",
@@ -863,6 +1056,15 @@
 				"duration": 3,
 				"numbered": true
 			}
+		],
+		"performances": [
+			{
+				"date": "2017-11",
+				"performers": "USC Woodwind Quartet",
+				"event": "USC Composition Showcase",
+				"venue": "University of Southern California",
+				"location": "Los Angeles, CA"
+			}
 		]
 	},
 	{
@@ -882,7 +1084,13 @@
 		"commissionedBy": "Commissioned by Newgate Orchestra",
 		"soundcloud": "",
 		"videos": [],
-		"recordings": []
+		"recordings": [],
+		"performances": [
+			{
+				"date": "2017-10",
+				"performers": "Newgate Orchestra"
+			}
+		]
 	},
 	{
 		"id": "wandererLonelyCityStreets",
@@ -901,7 +1109,23 @@
 		"image": "wanderer-of-lonely-city-streets",
 		"soundcloud": "",
 		"videos": [],
-		"recordings": []
+		"recordings": [],
+		"performances": [
+			{
+				"date": "2019-04",
+				"performers": "USC Wind Ensemble",
+				"venue": "University of Southern California",
+				"location": "Los Angeles, CA",
+				"note": "Reading of the revised version"
+			},
+			{
+				"date": "2015",
+				"event": "Composition Showcase",
+				"venue": "Irvine Valley College",
+				"location": "Irvine, CA",
+				"note": "First version"
+			}
+		]
 	},
 	{
 		"id": "persistenceOfMemory",
@@ -965,6 +1189,26 @@
 		"relatedPieces": [
 			"transients",
 			"carolyn"
+		],
+		"performances": [
+			{
+				"date": "2026",
+				"event": "Alumni Concert",
+				"venue": "Irvine Valley College",
+				"location": "Irvine, CA"
+			},
+			{
+				"date": "2019",
+				"event": "Alumni Concert",
+				"venue": "Irvine Valley College",
+				"location": "Irvine, CA"
+			},
+			{
+				"date": "2018-11",
+				"event": "USC Composition Showcase",
+				"venue": "University of Southern California",
+				"location": "Los Angeles, CA"
+			}
 		]
 	},
 	{
@@ -1007,7 +1251,14 @@
 				}
 			],
 			"perusalPages": 21
-		}
+		},
+		"performances": [
+			{
+				"date": "2019-04",
+				"event": "Jake Marsh's conducting recital",
+				"location": "Laguna Niguel, CA"
+			}
+		]
 	},
 	{
 		"id": "groveRunner",
@@ -1028,7 +1279,30 @@
 		"detailed_instrumentation": "Clarinet in A, 2 Bb Trumpets, Trombone, Piano",
 		"soundcloud": "",
 		"videos": [],
-		"recordings": []
+		"recordings": [],
+		"performances": [
+			{
+				"event": "Composition Showcase",
+				"venue": "Irvine Valley College",
+				"location": "Irvine, CA"
+			},
+			{
+				"event": "Scholarship Concert",
+				"venue": "Irvine Valley College",
+				"location": "Irvine, CA"
+			},
+			{
+				"event": "Chamber Music Concert",
+				"venue": "Irvine Valley College",
+				"location": "Irvine, CA"
+			},
+			{
+				"performers": "USC student chamber group",
+				"venue": "University of Southern California",
+				"location": "Los Angeles, CA",
+				"note": "Recording"
+			}
+		]
 	},
 	{
 		"id": "breathingOfNight",
@@ -1067,7 +1341,15 @@
 				}
 			],
 			"perusalPages": 15
-		}
+		},
+		"performances": [
+			{
+				"date": "2015-05",
+				"performers": "Irvine Valley College Wind Symphony",
+				"venue": "Irvine Valley College",
+				"location": "Irvine, CA"
+			}
+		]
 	},
 	{
 		"id": "brassQuintet",
@@ -1110,7 +1392,15 @@
 		"detailed_instrumentation": "",
 		"soundcloud": "",
 		"videos": [],
-		"recordings": []
+		"recordings": [],
+		"performances": [
+			{
+				"performers": "Irvine Valley College Chorus",
+				"venue": "Irvine Valley College",
+				"location": "Irvine, CA",
+				"note": "Reading"
+			}
+		]
 	},
 	{
 		"id": "dreamersReveries",
@@ -1128,7 +1418,16 @@
 		"detailed_instrumentation": "",
 		"soundcloud": "",
 		"videos": [],
-		"recordings": []
+		"recordings": [],
+		"performances": [
+			{
+				"date": "2016-04",
+				"performers": "USC Wind Ensemble",
+				"venue": "University of Southern California",
+				"location": "Los Angeles, CA",
+				"note": "Reading"
+			}
+		]
 	},
 	{
 		"id": "sonataContrabassPiano",
@@ -1175,7 +1474,44 @@
 			"height": 340,
 			"link": "https://soundcloud.com/sinakarachiani/sets/sonata-for-double-bass-and-piano",
 			"title": "Sonata for Double Bass and Piano"
-		}
+		},
+		"performances": [
+			{
+				"performers": "Ella Sharp",
+				"event": "Master's recital",
+				"venue": "Rice University",
+				"location": "Houston, TX"
+			},
+			{
+				"date": "2017",
+				"event": "Alumni Concert",
+				"venue": "Irvine Valley College",
+				"location": "Irvine, CA"
+			},
+			{
+				"date": "2015",
+				"event": "Composition Showcase",
+				"venue": "Irvine Valley College",
+				"location": "Irvine, CA"
+			},
+			{
+				"date": "2014-05",
+				"event": "Orchestra Concert",
+				"venue": "Irvine Valley College",
+				"location": "Irvine, CA"
+			},
+			{
+				"date": "2014",
+				"event": "MACCC Conference Final Concert",
+				"location": "San Diego, CA"
+			},
+			{
+				"performers": "Tim Jensen",
+				"event": "Senior recital",
+				"venue": "California State University, Long Beach",
+				"location": "Long Beach, CA"
+			}
+		]
 	},
 	{
 		"id": "trashcanLives",
@@ -1194,7 +1530,15 @@
 		"detailed_instrumentation": "",
 		"soundcloud": "",
 		"videos": [],
-		"recordings": []
+		"recordings": [],
+		"performances": [
+			{
+				"performers": "Irvine Valley College Chorus",
+				"venue": "Irvine Valley College",
+				"location": "Irvine, CA",
+				"note": "Reading"
+			}
+		]
 	},
 	{
 		"id": "orchestralOverture",

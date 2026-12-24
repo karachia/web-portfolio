@@ -79,6 +79,7 @@
 		const next = copy(data.music.find((p) => p.id === was));
 		const from = was;
 		delete next.heroOnRecordingsPage;
+		delete next.performances;
 		if (next.score) delete next.score.perusalPages;
 		// Versions of a piece belong together.
 		next.otherVersions = [from, ...(next.otherVersions ?? [])];

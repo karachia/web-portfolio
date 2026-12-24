@@ -24,6 +24,7 @@
 			"showOnRecordingsPage": "false keeps the piece off the Recordings page, for example when another version has the same recording. Its recordings still play everywhere else. Without it, the piece is there.",
 			"heroOnRecordingsPage": "true gives this piece's video the large spot at the top of \"Watch\" on the Recordings page. Only one piece can have it, so take it off the earlier one. With none, the newest piece with a video goes there.",
 			"score": "\"perusalPages\" turns on the flip book (see scripts/README.md); without it, \"preview\" is a link to a PDF. An option without a \"productId\" leads to the contact form, and shows \"Upon request\" when it has no \"price\" either. \"variantId\" is for Payhip products with variants.",
+			"performances": "Not shown on the website, but this file is public. For résumés and work lists, newest first. \"date\" can be 2025-02-09, 2025-02 or 2025, and anything unknown is left out. \"note\" is Premiere, Reading, Recording and so on.",
 			"otherVersions": "Ids of the same piece for other instruments or in another form. List them on both pieces. The Music page puts pieces with exactly the same title in one group.",
 			"relatedPieces": "Ids of other pieces to suggest at the end of the page.",
 			"movements": "\"duration\" is in decimal minutes, and can be left out. \"numbered\": true puts 1., 2., 3. before the names.",
@@ -114,6 +115,16 @@
 				}
 			]
 		},
+		"performances": [
+			{
+				"date": "2025-02-09",
+				"performers": "Example Quartet",
+				"event": "Example Festival",
+				"venue": "Example Hall",
+				"location": "Los Angeles, CA",
+				"note": "Premiere"
+			}
+		],
 		"otherVersions": [
 			"exampleDanceFilm"
 		],

@@ -103,6 +103,16 @@ export const sections = [
 			{ key: 'images', label: 'Photos', type: 'images', section: 'articles' }
 		] }
 	] },
+	{ name: 'Performances', fields: [
+		{ key: 'performances', type: 'list', one: 'performance', title: (x) => [x.date, x.performers, x.event || x.venue].filter(Boolean).join(' · '), fields: [
+			{ key: 'date', label: 'Date', half: true, hint: 'As much as you know: 2025-02-09, 2025-02 or 2025.' },
+			{ key: 'performers', label: 'Performed by', half: true },
+			{ key: 'event', label: 'Concert, festival or series', half: true },
+			{ key: 'venue', label: 'Venue', half: true },
+			{ key: 'location', label: 'City', half: true, hint: 'Memphis, TN' },
+			{ key: 'note', label: 'Note', half: true, hint: 'Premiere, Reading, Recording, …' }
+		] }
+	] },
 	{ name: 'Other versions and related pieces', fields: [
 		{ key: 'otherVersions', type: 'pieces', label: 'Other versions', hint: 'The same piece for other instruments, or in another form. Saving also adds this piece to theirs, or removes it.' },
 		{ key: 'relatedPieces', type: 'pieces', label: 'Related pieces', hint: 'Other pieces to suggest at the end of the page. Saving also adds this piece to theirs, or removes it.' }
