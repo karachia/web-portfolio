@@ -60,7 +60,8 @@
 	$: versions = linked.filter((p: any) => latin(p) === latin(piece));
 	$: related = linked.filter((p: any) => latin(p) !== latin(piece));
 
-	$: alone = !movements.length && !instruments;
+	/** Nothing goes beside the program note. */
+	$: alone = !movements.length && !instruments && !versions.length;
 	// Real paragraphs, so that a column never ends with the first line of one.
 	$: paragraphs = alone && !/<(div|p|ul|ol)\b/i.test(note) ? note.split(/\n\s*\n/).map((p: string) => `<p>${p.trim()}</p>`).join('') : note;
 	$: long = plain(note).split(/\s+/).length > 50;
@@ -162,8 +163,8 @@
 				</section>
 			{/if}
 
-			{#if note || movements.length || instruments}
-				<section class="about" class:both={note && (movements.length || instruments)} class:alone class:long>
+			{#if note || !alone}
+				<section class="about" class:both={note && !alone} class:alone class:long>
 					{#if movements.length || instruments}
 						<div class="details">
 							{#if instruments}
@@ -192,6 +193,17 @@
 							<div class="note" bind:this={noteBox}>{@html paragraphs}</div>
 						</div>
 					{/if}
+					{#if versions.length}
+						<!-- Under the details on large screens, and after the note on small ones. -->
+						<div class="others">
+							<h2>Other versions</h2>
+							<ul class="versions">
+								{#each versions as p}
+									<li style={`--light:${lights[p.category]}`}><a href={`/music/${p.id}`}><b>{forces(p)}</b><span class="dim">{years(p)}{#if p.length}<span class="dot">·</span>{duration(p.length)}{/if}</span></a></li>
+								{/each}
+							</ul>
+						</div>
+					{/if}
 				</section>
 			{/if}
 
@@ -208,17 +220,6 @@
 					{#if s.images?.length}<PhotoWall images={s.images} />{/if}
 				</section>
 			{/each}
-
-			{#if versions.length}
-				<section>
-					<h2>Other versions</h2>
-					<ul class="versions">
-						{#each versions as p}
-							<li style={`--light:${lights[p.category]}`}><a href={`/music/${p.id}`}><b>{forces(p)}</b><span class="dim">{years(p)}{#if p.length}<span class="dot">·</span>{duration(p.length)}{/if}</span></a></li>
-						{/each}
-					</ul>
-				</section>
-			{/if}
 
 			<section class="touch">
 				<h2>Performing this piece?</h2>
@@ -323,7 +324,9 @@
 	.streaming img { width: 1.75rem; height: 1.75rem; transition: transform 0.2s ease-out; }
 	.streaming a:hover img { transform: scale(1.1); }
 
-	.both { display: grid; grid-template-columns: minmax(0, 40rem) minmax(15rem, 1fr); gap: 3rem clamp(3rem, 8vw, 7rem); }
+	.about { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem clamp(3rem, 8vw, 7rem); }
+	/* The note on the left. The details and the other versions share the column on its right. */
+	.both { grid-template-columns: minmax(0, 40rem) minmax(15rem, 1fr); grid-template-rows: auto 1fr; row-gap: 2.5rem; }
 	.title { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; max-width: 40rem; }
 	.title h2 { white-space: nowrap; }
 	.copy { flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin: -0.4rem -0.75rem -0.4rem 0; border-radius: 50%; color: var(--accent-2); cursor: pointer; transition: background 0.2s, color 0.2s; }
@@ -331,7 +334,8 @@
 	.copy svg { width: 1.875rem; fill: none; stroke: currentColor; stroke-width: 1.15; stroke-linecap: round; stroke-linejoin: round; }
 	.copied { flex: 1; font-size: 0.95rem; line-height: 1.3; text-align: right; color: #dddbd8; }
 	.both .details { grid-column: 2; grid-row: 1; }
-	.both .program { grid-column: 1; grid-row: 1; }
+	.both .program { grid-column: 1; grid-row: 1 / span 2; }
+	.both .others { grid-column: 2; }
 	.note { max-width: 40rem; margin-top: 1.25rem; font-size: 1.1rem; line-height: 1.75; color: #dddbd8; white-space: pre-line; overflow-wrap: break-word; }
 	/* With nothing beside it, the note fills the page in two columns, like a printed program. One column that wide would be hard to read. */
 	@media (min-width: 1000px) { .alone.long .note { max-width: none; columns: 2; column-gap: clamp(3rem, 6vw, 5.5rem); orphans: 3; widows: 3; } }
@@ -343,8 +347,8 @@
 	.note :global([dir='rtl']) { line-height: 2; }
 	.note :global(a) { text-decoration: underline; }
 	.details { display: grid; align-content: start; gap: 2.5rem; max-width: 40rem; }
-	.both .details { padding-top: 0.45rem; }
-	.details h2 { font-size: 1.25rem; font-weight: 400; letter-spacing: -0.01em; }
+	.both .details, .both .others:nth-child(2) { padding-top: 0.45rem; }
+	.details h2, .both .others h2 { font-size: 1.25rem; font-weight: 400; letter-spacing: -0.01em; }
 	.details p { margin-top: 0.75rem; line-height: 1.65; color: #dddbd8; }
 	ol { margin-top: 0.5rem; }
 	ol li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.6rem 0; border-bottom: 1px solid var(--line); }
@@ -409,7 +413,9 @@
 	@media (max-width: 800px) {
 		.lamp i { width: 40rem; margin-left: -20rem; height: 46rem; filter: blur(36px); }
 		.both, .story { grid-template-columns: minmax(0, 1fr); }
-		.both .details, .both .program { grid-column: 1; grid-row: auto; }
+		.both { grid-template-rows: none; row-gap: 3rem; }
+		.both .details, .both .program, .both .others { grid-column: 1; grid-row: auto; }
+		.both .others h2 { font-size: clamp(1.5rem, 2.6vw, 2rem); font-weight: 300; letter-spacing: -0.02em; }
 		.story img { max-width: 10rem; }
 		.note { font-size: 1.05rem; }
 	}
