@@ -19,7 +19,7 @@
 		<ul>
 			{#each options as s}
 				<li>
-					<span class="name">{s.name}{#if s.price !== undefined}<b>{cost(s.price)}</b>{/if}</span>
+					<span class="name">{s.name}{#if s.price !== undefined}<b>{cost(s.price)}</b>{:else if !s.productId}<b>Upon request</b>{/if}</span>
 					{#if previews && s.preview}<a class="quiet" href={s.preview} target="_blank" rel="noopener">Preview</a>{/if}
 					{#if s.productId}
 						<a class="buy" href={scoreLink(piece, s)} target="_blank" rel="noopener">{s.price === 0 ? 'Download' : 'Buy'}</a>

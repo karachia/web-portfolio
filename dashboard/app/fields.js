@@ -84,7 +84,7 @@ export const sections = [
 			{ key: 'perusalPages', type: 'flipbook' },
 			{ key: 'scoreOptions', type: 'list', one: 'score', title: (x) => x.name, fields: [
 				{ key: 'name', label: 'Name', hint: 'Score (PDF), Score & Parts (PDF), …', half: true },
-				{ key: 'price', label: 'Price in dollars', type: 'number', half: true, hint: '0 shows as a free download.' },
+				{ key: 'price', label: 'Price in dollars', type: 'number', half: true, hint: '0 shows as a free download. Empty, and without a Payhip product, shows as "Upon request".' },
 				{ key: 'productId', label: 'Payhip product', half: true, hint: 'The letters at the end of its Payhip link. Without it, people are sent to the contact form.' },
 				{ key: 'variantId', label: 'Payhip variant', half: true, hint: 'Only for products with variants.' },
 				{ key: 'preview', label: 'Preview PDF link', hint: 'Used when there is no flip book.' }
