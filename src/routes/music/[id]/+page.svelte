@@ -9,7 +9,7 @@
 	import RecordingList from '$lib/components/RecordingList.svelte';
 	import RecordingPlayer from '$lib/components/RecordingPlayer.svelte';
 	import ScoreDialog from '$lib/components/ScoreDialog.svelte';
-	import { accents, cost, duration, forces, lights, pageSources, perusalHost, scoreLink, streamingLinks, years, type Source } from '$lib/catalog';
+	import { accents, cost, duration, forces, lights, pageSources, scoreLink, scorePreview, streamingLinks, years, type Source } from '$lib/catalog';
 	import { dimBright } from '$lib/dimBright';
 	import { loadMusic, splitTitle } from '$lib/homeData';
 	import { coverOf, picture, pictures } from '$lib/images';
@@ -44,8 +44,7 @@
 	}
 	$: streaming = streamingLinks(piece);
 	$: scores = piece?.score?.scoreOptions ?? [];
-	$: flipBook = !!perusalHost && !!piece?.score?.perusalPages;
-	$: preview = scores.find((s: any) => s.preview)?.preview;
+	$: preview = scorePreview(piece);
 	let choosing = false;
 	let perusing = false;
 	$: movements = (piece?.movements ?? []).map((m: any, i: number) => ({
@@ -121,7 +120,7 @@
 					{#if piece.commissionedBy}<p class="dim">{piece.commissionedBy}</p>{/if}
 					<p class="facts"><span>{years(piece)}</span><span>{duration(piece.length)}</span><a href={`/music?type=${encodeURIComponent(piece.category)}`}>{piece.category}</a></p>
 
-					{#if scores.length || flipBook}
+					{#if scores.length || preview?.book}
 						<!-- One score goes straight to checkout. Several are chosen in a pop-up. With none for sale, there's only the preview. -->
 						<div class="score">
 							{#if scores.length > 1}
@@ -131,7 +130,7 @@
 							{:else if scores.length}
 								<a class="pill" href={scoreLink(piece, scores[0])}><i class="clef"></i>Request the score{#if scores[0].price}<span class="price">{cost(scores[0].price)}</span>{/if}</a>
 							{/if}
-							{#if flipBook}<button type="button" class="quiet" aria-haspopup="dialog" on:click={() => (perusing = true)}>{scores.length ? 'Preview' : 'Preview the score'}</button>{:else if preview}<a class="quiet" href={preview} target="_blank" rel="noopener">Preview</a>{/if}
+							{#if preview?.book}<button type="button" class="quiet" aria-haspopup="dialog" on:click={() => (perusing = true)}>{scores.length ? 'Preview' : 'Preview the score'}</button>{:else if preview?.link}<a class="quiet" href={preview.link} target="_blank" rel="noopener">Preview</a>{/if}
 						</div>
 						{#if scores.length === 1}<p class="small">{scores[0].name}, not a printed copy.{#if scores[0].productId}<br />Checkout opens in a new tab on Payhip.{/if}</p>{/if}
 					{/if}
@@ -238,7 +237,7 @@
 				<p class="dim">I'd love to hear about it. Questions and collaborations are welcome, too.</p>
 				<a class="outlined" href={`/contact?piece=${piece.id}`}>Get in touch</a>
 			</section>
-			{#if perusing}<PerusalViewer title={title.latin} {written} {light} folder={`${perusalHost}/${piece.id}`} pages={piece.score.perusalPages} buy={scores.length === 1 && scores[0].productId ? scoreLink(piece, scores[0]) : ''} on:close={() => (perusing = false)} />{/if}
+			{#if perusing && preview?.book}<PerusalViewer title={title.latin} {written} {light} {...preview.book} on:close={() => (perusing = false)} />{/if}
 			{#if choosing}<ScoreDialog {piece} title={title.latin} {written} {light} on:close={() => (choosing = false)} />{/if}
 		{/key}
 	{:else if state !== 'loading'}

@@ -4,8 +4,9 @@
 	import { page } from '$app/stores';
 	import CinematicFooter from '$lib/components/CinematicFooter.svelte';
 	import Tabs from '$lib/components/Tabs.svelte';
+	import PerusalViewer from '$lib/components/PerusalViewer.svelte';
 	import PlayerModal from '$lib/components/PlayerModal.svelte';
-	import { duration, forces, hasScore, lights, matches, searchText, shortest, sources, years } from '$lib/catalog';
+	import { duration, forces, hasScore, lights, matches, scorePreview, searchText, shortest, sources, written, years } from '$lib/catalog';
 	import { loadMusic, splitTitle } from '$lib/homeData';
 	import { coverOf } from '$lib/images';
 
@@ -65,6 +66,7 @@
 				duration: duration({ default: shortest(piece.length) }),
 				plays: sources(piece)[0]?.kind,
 				score: hasScore(piece),
+				preview: scorePreview(piece),
 				thumb: coverOf(piece, 240),
 				light: lights[piece.category],
 				text: searchText(piece)
@@ -157,6 +159,8 @@
 	}
 
 	let playing: any = null;
+	/** The piece whose flip book is open. */
+	let perusing: any = null;
 	// The piece in question is the one under the mouse or keyboard focus or, until a mouse is used, the one
 	// nearest mid-screen. Its row glows at once. The lights hang above the screen, and the one for its
 	// category swings round only after things have been still for a moment, so quick movements don't stir them.
@@ -304,7 +308,7 @@
 		<div class="columns">
 			<button type="button" class="c-title" class:on={sort === 'title'} on:click={press('title')}>Title</button>
 			<span class="c-for">Instrumentation</span>
-			<span class="c-listen">Recording</span>
+			<span class="c-listen">Recording / Score</span>
 			<button type="button" class:on={sort === 'newest' || sort === 'oldest'} class:up={sort === 'oldest'} on:click={press('newest', 'oldest')}>Year</button>
 			<button type="button" class:on={sort === 'shortest' || sort === 'longest'} class:up={sort === 'shortest'} on:click={press('shortest', 'longest')}>Length</button>
 		</div>
@@ -329,6 +333,8 @@
 									</span>
 									<span class="listen">
 										{#if r.plays}<button type="button" class="play" aria-label={`Play ${r.title.latin}, ${r.forces}`} on:click={() => (playing = r)}><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 2v8l6.5-4z" /></svg></button>{/if}
+										{#if r.preview?.book}<button type="button" class="play score" aria-haspopup="dialog" aria-label={`Look through the score of ${r.title.latin}, ${r.forces}`} title="Look through the score" on:click={() => (perusing = r)}><i></i></button>
+										{:else if r.preview?.link}<a class="play score" href={r.preview.link} target="_blank" rel="noopener" aria-label={`Look through the score of ${r.title.latin}, ${r.forces}, in a new tab`} title="Look through the score"><i></i></a>{/if}
 									</span>
 									<span class="year">{r.years}</span>
 									<span class="length">{r.duration}</span>
@@ -343,6 +349,7 @@
 </div>
 <div class="foot"><CinematicFooter /></div>
 
+{#if perusing}<PerusalViewer title={perusing.title.latin} written={written(perusing.piece)} light={perusing.light} {...perusing.preview.book} on:close={() => (perusing = null)} />{/if}
 {#if playing}<PlayerModal piece={playing.piece} light={playing.light} on:close={() => (playing = null)} />{/if}
 
 <style>
@@ -415,7 +422,7 @@
 	.tag svg { width: 0.9rem; stroke: currentColor; }
 	.clear { height: 2.75rem; padding: 0 0.6rem; color: #f4f3f1; text-decoration: underline; text-decoration-color: #ffffff66; text-underline-offset: 0.35em; }
 
-	.columns, .row { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) 5.5rem 8.5rem 5.5rem; column-gap: 1.5rem; align-items: center; }
+	.columns, .row { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) 8rem 8.5rem 5.5rem; column-gap: 1.5rem; align-items: center; }
 	.columns, li { padding-left: 4.5rem; }
 	.columns { border-bottom: 1px solid #ffffff40; font-size: 0.875rem; color: var(--dim); }
 	.columns button { justify-self: start; min-height: 2.5rem; font-weight: 400; transition: color 0.2s; }
@@ -432,7 +439,7 @@
 	/* The whole row opens the piece: its link is stretched over it, and the play button sits on top. */
 	.row { position: relative; min-height: 3rem; transition: opacity 0.25s; }
 	.row.again { min-height: 2.5rem; }
-	.row a::after { content: ''; position: absolute; inset: 0; }
+	.title a::after, .for a::after { content: ''; position: absolute; inset: 0; }
 	.title, .for { display: flex; align-items: center; gap: 0.75rem; min-width: 0; }
 	.title { font-size: 1.25rem; font-weight: 400; line-height: 1.3; }
 	.title a, .for a { transition: color 0.25s; }
@@ -442,6 +449,10 @@
 	.play::before { content: ''; position: absolute; inset: -0.5rem; }
 	.play svg { width: 0.8rem; fill: currentColor; }
 	.play:hover { transform: scale(1.12); }
+	/* Two fixed places, so each kind of button lines up from row to row. */
+	.listen { display: grid; grid-template-columns: 1.75rem 1.75rem; gap: 1rem; }
+	.score { grid-column: 2; }
+	.score i { width: 1.15rem; height: 1.15rem; background: currentColor; -webkit-mask: url(/assets/media-features/score.webp) center / contain no-repeat; mask: url(/assets/media-features/score.webp) center / contain no-repeat; }
 	.year, .length { font-variant-numeric: tabular-nums; color: #cfcdca; white-space: nowrap; }
 	/* Pointing at a line lets the others step back, and its own takes on its light. */
 	@media (hover: hover) {
@@ -461,11 +472,11 @@
 
 	/* As the window narrows, year and length close up to leave room for the words... */
 	@media (max-width: 1300px) {
-		.columns, .row { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) 5rem clamp(7.4rem, 10.5vw, 8.5rem) 4.5rem; column-gap: clamp(1rem, 1.85vw, 1.5rem); }
+		.columns, .row { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) 8rem clamp(7.4rem, 10.5vw, 8.5rem) 4.5rem; column-gap: clamp(1rem, 1.85vw, 1.5rem); }
 	}
 	/* ...and then "for" moves under the title. */
 	@media (min-width: 801px) and (max-width: 1130px) {
-		.columns, .row { grid-template-columns: minmax(0, 1fr) 5rem 7.4rem 4.5rem; column-gap: 1.5rem; }
+		.columns, .row { grid-template-columns: minmax(0, 1fr) 8rem 7.4rem 4.5rem; column-gap: 1.5rem; }
 		.c-for { display: none; }
 		.row { grid-template-areas: 'title listen year length' 'for listen year length'; row-gap: 0.1rem; padding: 0.15rem 0; }
 		/* With several versions, each year and length sits beside its own instrumentation. */
@@ -492,16 +503,18 @@
 		h2 + .list { border-top: 0; }
 		.thumb { top: 0.85rem; }
 		li { padding: 0.75rem 0 0.75rem 4rem; }
-		.row { grid-template: 'title year listen' 'for length listen' / minmax(0, 1fr) auto 1.75rem; gap: 0.1rem 1rem; min-height: 0; }
-		.row.first { grid-template: 'title title title' 'for year listen' 'for length listen' / minmax(0, 1fr) auto 1.75rem; }
-		.row.first, .row.again { align-items: baseline; }
-		.row.again { grid-template: 'for year listen' 'for length listen' / minmax(0, 1fr) auto 1.75rem; min-height: 0; margin-top: 0.75rem; }
+		/* Year and length share the last line, so the words get the width beside the buttons. */
+		.row { grid-template: 'title title listen' 'for for listen' 'year length listen' / auto minmax(0, 1fr) auto; gap: 0.1rem 0; min-height: 0; }
+		.row.first { grid-template: 'title title title' 'for for listen' 'year length listen' / auto minmax(0, 1fr) auto; }
+		.row.again { grid-template: 'for for listen' 'year length listen' / auto minmax(0, 1fr) auto; min-height: 0; margin-top: 0.75rem; }
 		.title { grid-area: title; font-size: 1.15rem; }
 		.again .title { display: none; }
 		.for { grid-area: for; color: #cfcdca; }
-		.listen { grid-area: listen; align-self: center; }
-		.year { grid-area: year; justify-self: end; font-size: 0.9rem; }
-		.length { grid-area: length; font-size: 0.9rem; }
+		.listen { grid-area: listen; align-self: center; gap: 0.75rem; margin-left: 1rem; }
+		.year, .length { font-size: 0.9rem; color: var(--dim); }
+		.year { grid-area: year; }
+		.length { grid-area: length; justify-self: start; }
+		.length:not(:empty)::before { content: '·'; margin: 0 0.45em; }
 	}
 	@media (max-width: 380px) {
 		.persian { display: inline-block; }

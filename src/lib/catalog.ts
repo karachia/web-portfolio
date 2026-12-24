@@ -13,6 +13,15 @@ export const cost = (price: number) => (price ? `$${Number.isInteger(price) ? pr
 export const scoreLink = (piece: any, { productId: id, variantId }: any) =>
 	id ? `https://payhip.com/buy?link=${id}${variantId ? `&variant_combination[${id}]=${variantId}` : ''}` : `/contact?type=scorePurchase&piece=${piece.id}`;
 
+/** How a score can be looked through: the flip book, or else the first preview link. */
+export function scorePreview(piece: any): { book?: { folder: string; pages: number; buy: string }; link?: string } | null {
+	const scores = list(piece?.score?.scoreOptions);
+	const pages = piece?.score?.perusalPages;
+	if (perusalHost && pages) return { book: { folder: `${perusalHost}/${piece.id}`, pages, buy: scores.length === 1 && scores[0].productId ? scoreLink(piece, scores[0]) : '' } };
+	const link = scores.find((s: any) => s.preview)?.preview;
+	return link ? { link } : null;
+}
+
 export const forces = (piece: any): string =>
 	piece.format || piece.for || piece.detailed_instrumentation || piece.subcategory;
 /** The line under a title: "for String Quartet", or the "format" of something else, such as "Dance film". */
