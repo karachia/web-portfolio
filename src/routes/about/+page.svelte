@@ -197,6 +197,6 @@
 		.milestones a { grid-template-columns: minmax(0, 1fr); padding: 0.9rem 0; }
 		.milestones em { justify-self: start; }
 		.press { grid-template-columns: minmax(0, 1fr); }
-		.press > img { max-width: 16rem; }
+		.press > img { max-height: 110vw; object-fit: cover; object-position: 50% 30%; }
 	}
 </style>
