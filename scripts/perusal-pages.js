@@ -10,8 +10,8 @@
  *   --note "TEXT"         different red text at the top of each page when pages are left out
  *   --no-note             no red text
  *   --no-watermark        for a PDF that already has one
- *   --watermark "TEXT"    different watermark text (default "PERUSAL SCORE")
- *   --darkness 25         how dark the watermark is, from 5 (faint) to 100 (black); default 25
+ *   --watermark "TEXT"    different watermark text (default "FOR PERUSAL ONLY")
+ *   --darkness 30         how dark the watermark is, from 5 (faint) to 100 (black); default 30
  *   --out <folder>        where to save; default: a "perusal-scores" folder next to the PDF
  *
  * A removed page is replaced by a notice, so the others keep their number and their side of the book.
@@ -29,7 +29,7 @@ import sharp from 'sharp';
 const WIDTH = 1500; // sharp on screens, soft in print
 const project = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-export const defaults = { keepFirst: 5, watermark: 'PERUSAL SCORE', darkness: 25, note: 'Preview score. Some pages have been removed.' };
+export const defaults = { keepFirst: 5, watermark: 'FOR PERUSAL ONLY', darkness: 30, note: 'Preview score. Some pages have been removed.' };
 
 // The PDF is drawn by macOS, one PNG per page.
 const drawPages = `

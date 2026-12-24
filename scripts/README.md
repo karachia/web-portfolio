@@ -44,8 +44,8 @@ Keep all your score PDFs in one folder, or always use the same `--out` folder. T
 | `--note "TEXT"` | Uses this red text at the top of each page instead of "Preview score. Some pages have been removed." It only appears when pages are left out |
 | `--no-note` | Leaves out the red text |
 | `--no-watermark` | Adds no watermark, for a PDF that already has one |
-| `--watermark "TEXT"` | Uses this text instead of "PERUSAL SCORE" |
-| `--darkness 35` | Makes the watermark darker or lighter, from 5 (faint) to 100 (black). Normally 25 |
+| `--watermark "TEXT"` | Uses this text instead of "FOR PERUSAL ONLY" |
+| `--darkness 35` | Makes the watermark darker or lighter, from 5 (faint) to 100 (black). Normally 30 |
 | `--out <folder>` | Saves in this folder instead of `perusal-scores` next to the PDF (not inside this project) |
 
 Pages are counted from the cover, not by the number printed on them.

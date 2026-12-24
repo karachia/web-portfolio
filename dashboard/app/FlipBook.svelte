@@ -20,7 +20,7 @@
 	let keepFirst = 5;
 	let mark = true;
 	let watermark = '';
-	let darkness = 25;
+	let darkness = 30;
 	let red = true;
 	let note = '';
 	let out = '';
