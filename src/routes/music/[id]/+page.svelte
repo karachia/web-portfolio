@@ -52,7 +52,7 @@
 		length: m.duration ? duration({ default: m.duration }) : ''
 	}));
 	$: note = (piece?.description ?? '').replace(/(\s|<br\s*\/?>)+$/i, '');
-	$: instruments = piece?.detailed_instrumentation ?? '';
+	$: instruments = [piece?.shorthand_instrumentation, piece?.detailed_instrumentation].filter(Boolean);
 
 	const latin = (p: any) => splitTitle(p.title).latin;
 	const listed = (ids: string[] = [], all: any[]) => ids.map((id) => all.find((p) => p.id === id)).filter(Boolean);
@@ -60,7 +60,7 @@
 	$: related = listed(piece?.relatedPieces, music);
 
 	/** Nothing goes beside the program note. */
-	$: alone = !movements.length && !instruments && !versions.length;
+	$: alone = !movements.length && !instruments.length && !versions.length;
 	// Real paragraphs, so that a column never ends with the first line of one.
 	$: paragraphs = alone && !/<(div|p|ul|ol)\b/i.test(note) ? note.split(/\n\s*\n/).map((p: string) => `<p>${p.trim()}</p>`).join('') : note;
 	$: long = plain(note).split(/\s+/).length > 50;
@@ -164,12 +164,12 @@
 
 			{#if note || !alone}
 				<section class="about" class:both={note && !alone} class:alone class:long>
-					{#if movements.length || instruments}
+					{#if movements.length || instruments.length}
 						<div class="details">
-							{#if instruments}
+							{#if instruments.length}
 								<div>
 									<h2>Instrumentation</h2>
-									<p>{instruments}</p>
+									{#each instruments as text}<p>{text}</p>{/each}
 								</div>
 							{/if}
 							{#if movements.length}
@@ -345,7 +345,7 @@
 	.details { display: grid; align-content: start; gap: 2.5rem; max-width: 40rem; }
 	.both .details, .both .others:nth-child(2) { padding-top: 0.45rem; }
 	.details h2, .both .others h2 { font-size: 1.25rem; font-weight: 400; letter-spacing: -0.01em; }
-	.details p { margin-top: 0.75rem; line-height: 1.65; color: #dddbd8; }
+	.details p { margin-top: 0.75rem; line-height: 1.65; color: #dddbd8; white-space: pre-line; overflow-wrap: break-word; }
 	ol { margin-top: 0.5rem; }
 	ol li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.6rem 0; border-bottom: 1px solid var(--line); }
 

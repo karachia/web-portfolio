@@ -12,6 +12,7 @@ function plainPage(path: string, title: string, music: any[]) {
 	if (piece) {
 		parts.push(`<p>${written(piece)}, by Sina Karachiani. ${years(piece)}${piece.length ? `, ${duration(piece.length)}` : ''}</p>`);
 		if (piece.dedication) parts.push(`<p>${piece.dedication}</p>`);
+		if (piece.shorthand_instrumentation) parts.push(`<p>${piece.shorthand_instrumentation}</p>`);
 		if (piece.detailed_instrumentation) parts.push(`<p>${piece.detailed_instrumentation}</p>`);
 		if (piece.description) parts.push(`<div>${piece.description}</div>`);
 		const others = [...(piece.otherVersions ?? []), ...(piece.relatedPieces ?? [])].map((id: string) => music.find((p) => p.id === id)).filter(Boolean);
