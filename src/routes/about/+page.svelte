@@ -114,7 +114,6 @@
 			<div class="bio" bind:this={bioBox}>
 				{#each bio.paragraphs as p}<p>{@html p}</p>{/each}
 			</div>
-			<p class="ask">Need a photo, or something else? <a class="quiet" href="/contact?type=general">Write to me</a></p>
 		</div>
 	</section>
 
@@ -182,8 +181,6 @@
 	select:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 	option { background: #1a1a1d; color: #f4f3f1; }
 	.bio p { margin-top: 1.25rem; font-size: 1.1rem; line-height: 1.75; color: #dddbd8; }
-	.ask { margin-top: 2rem; color: var(--dim); }
-	.ask a { color: #f4f3f1; }
 
 	.end { margin-top: clamp(5rem, 11vw, 10rem); text-align: center; }
 	.end p { font-size: clamp(2rem, 4.6vw, 3.6rem); font-weight: 200; line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; }
