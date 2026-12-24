@@ -52,7 +52,7 @@
 			{#if recording.link}<a href={recording.link} target="_blank" rel="noopener">{recording.linkText || 'Read the article'}<Chevron /></a>{/if}
 		</div>
 	{/if}
-	{#if recording.legalNote}<p class="legal">{@html recording.legalNote.replace(/<a /g, '<a target="_blank" rel="noopener" ')}</p>{/if}
+	{#if recording.legalNote}<p class="legal linked">{@html recording.legalNote.replace(/<a /g, '<a target="_blank" rel="noopener" ')}</p>{/if}
 </div>
 
 <style>
@@ -79,7 +79,6 @@
 	.short { display: none; }
 	a { display: inline-flex; align-items: center; min-height: 2.5rem; padding: 0 1.15rem; border-radius: 999px; background: var(--fill); box-shadow: var(--edge); color: #fff; font-weight: 500; white-space: nowrap; outline: none; transition: background-position 0.6s ease-out; }
 	.player > .legal { grid-column: 1 / -1; font-size: 0.9rem; line-height: 1.5; color: #b9b7bb; }
-	.legal :global(a) { color: #f4f3f1; text-decoration: underline; text-underline-offset: 0.2em; }
 	.legal :global(b) { font-weight: 500; }
 	@media (max-width: 640px) {
 		.player { gap: 0.9rem 1rem; padding: 1.1rem; }

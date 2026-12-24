@@ -146,7 +146,7 @@
 						</div>
 						{#if piece.recordings?.credit || streaming.length}
 							<div class="under">
-								{#if piece.recordings?.credit}<p class="credit">{@html piece.recordings.credit}</p>{/if}
+								{#if piece.recordings?.credit}<p class="credit linked">{@html piece.recordings.credit}</p>{/if}
 								{#if streaming.length}
 									<p class="streaming">{#each streaming as { name, icon, href }}<a {href} target="_blank" rel="noopener"><img src={`/assets/mono/${icon}.svg`} alt="" /><span>{name}</span></a>{/each}</p>
 								{/if}
@@ -189,7 +189,7 @@
 									<svg viewBox="0 0 20 20" aria-hidden="true">{#if copied === 'Copied'}<path d="m4 10.5 4 4 8-9" />{:else}<rect x="7" y="7" width="9.5" height="9.5" rx="2" /><path d="M13 7V5.5a2 2 0 0 0-2-2H5.5a2 2 0 0 0-2 2V11a2 2 0 0 0 2 2H7" />{/if}</svg>
 								</button>
 							</div>
-							<div class="note" bind:this={noteBox}>{@html paragraphs}</div>
+							<div class="note linked" bind:this={noteBox}>{@html paragraphs}</div>
 						</div>
 					{/if}
 					{#if versions.length}
@@ -209,7 +209,7 @@
 			{#each piece.customSections ?? [] as s}
 				<section class="press">
 					{#if s.title}<h2>{s.title}</h2>{/if}
-					<div class="story">
+					<div class="story linked">
 						{#if s.bannerImage}<img src={picture('articles', s.bannerImage, 600)} alt="" loading="lazy" />{/if}
 						<div>
 							{@html (s.description ?? '').replace(/&nbsp;?/g, ' ')}
@@ -342,7 +342,6 @@
 	.note :global(p + p) { margin-top: 1.75em; }
 	.note :global(b), .note :global(strong) { font-weight: 600; color: #f4f3f1; }
 	.note :global([dir='rtl']) { line-height: 2; }
-	.note :global(a) { text-decoration: underline; }
 	.details { display: grid; align-content: start; gap: 2.5rem; max-width: 40rem; }
 	.both .details, .both .others:nth-child(2) { padding-top: 0.45rem; }
 	.details h2, .both .others h2 { font-size: 1.25rem; font-weight: 400; letter-spacing: -0.01em; }

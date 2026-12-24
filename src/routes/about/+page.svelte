@@ -57,7 +57,7 @@
 		</div>
 	</section>
 
-	<div class="story" id="story">
+	<div class="story linked" id="story">
 		<section>
 			<a class="picture" href="/art?piece=artwork-3"><img src="/images/art/artwork-3-1200.webp" alt="My drawing of a woman dancing in front of a stained-glass window" loading="lazy" width="1499" height="2000" /></a>
 			<div>
@@ -111,7 +111,7 @@
 			<select bind:value={bio} aria-label="Length of the bio">
 				{#each bios as b}<option value={b}>{b.name}</option>{/each}
 			</select>
-			<div class="bio" bind:this={bioBox}>
+			<div class="bio linked" bind:this={bioBox}>
 				{#each bio.paragraphs as p}<p>{@html p}</p>{/each}
 			</div>
 		</div>
@@ -151,8 +151,6 @@
 	.picture:hover img { filter: brightness(1); }
 	.story h2 { font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 200; }
 	.story p { margin-top: 1.1rem; font-size: 1.15rem; line-height: 1.75; color: #dddbd8; }
-	.story p a { color: #fff; text-decoration: underline; text-decoration-color: #ffffff4d; text-underline-offset: 0.25em; }
-	.story p a:hover { text-decoration-color: var(--accent); }
 
 	/* The drawing is on light gray paper, so it is fades into the dark on every side. */
 	.plane { margin: clamp(5rem, 10vw, 9rem) auto 0; max-width: 64rem; }

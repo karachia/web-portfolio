@@ -43,3 +43,21 @@ a, button {
   --edge: inset 0 1px 0 #ffffff52, inset 0 0 0 1px color-mix(in srgb, var(--light, #a5a3a8) 50%, #ffffff1a);
 }
 a:hover, button:hover { --streak: 0%; }
+
+/* Links inside a text: blue, so they stand out from the words around them. Put the class on the element with the text.
+   The fill is transparent rather than the color, so that copied text stays visible elsewhere. */
+.linked a:not(.outlined, .picture) {
+  color: #8dbbff;
+  -webkit-text-fill-color: transparent;
+  background: linear-gradient(95deg, #a5ccff, #6c9dff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  text-decoration: underline;
+  text-decoration-color: #8dbbff66;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  transition: text-decoration-color 0.2s;
+}
+.linked a:not(.outlined, .picture):hover, .linked a:not(.outlined, .picture):focus-visible { text-decoration-color: #a5ccff; }
