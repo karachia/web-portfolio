@@ -91,7 +91,7 @@
 	/* Phones and tablets: Safari paints the space around the clock in the page's color and lets nothing else in, so the glass
 	   starts in that color and clears up below. No edge shows between the two. */
 	@media (hover: none) {
-		header::before { background-image: linear-gradient(#0b0b0d, rgb(11 11 13 / 0.75) 35%, transparent); }
+		header::before { background-image: linear-gradient(#0b0b0d, rgb(11 11 13 / 0.6) 25%, transparent 60%); }
 		header::after { background: linear-gradient(#0b0b0d, rgb(11 11 13 / 0.62) 35%, rgb(11 11 13 / 0.25) 68%, transparent); }
 	}
 	a:focus-visible, button:focus-visible { outline: 2px solid #fff; outline-offset: 5px; }
@@ -122,7 +122,8 @@
 	@media (max-width: 760px) {
 		.bar { display: none; }
 		.menu { display: block; }
-		header { gap: 1rem; }
+		header { gap: 1rem; height: calc(3.5rem + env(safe-area-inset-top)); }
+		.brand img { height: 2.2rem; }
 		.brand span, .playing span { display: none; }
 		.open .brand span { display: inline; }
 		.playing { padding: 0 0.75rem; }
