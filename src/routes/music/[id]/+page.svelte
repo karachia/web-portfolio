@@ -237,7 +237,7 @@
 				<p class="dim">I'd love to hear about it. Questions and collaborations are welcome, too.</p>
 				<a class="outlined" href={`/contact?piece=${piece.id}`}>Get in touch</a>
 			</section>
-			{#if perusing && preview?.book}<PerusalViewer title={title.latin} {written} {light} {...preview.book} on:close={() => (perusing = false)} />{/if}
+			{#if perusing && preview?.book}<PerusalViewer {piece} title={title.latin} {written} {light} on:close={() => (perusing = false)} />{/if}
 			{#if choosing}<ScoreDialog {piece} title={title.latin} {written} {light} on:close={() => (choosing = false)} />{/if}
 		{/key}
 	{:else if state !== 'loading'}

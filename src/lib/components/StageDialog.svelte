@@ -16,8 +16,10 @@
 	onMount(() => {
 		dialog.showModal();
 		dialog.focus({ preventScroll: true }); // otherwise the browser highlights the first button
+		// A pop-up can open over another one, which still needs the page to stay put afterwards.
+		const before = document.body.style.overflow;
 		document.body.style.overflow = 'hidden';
-		return () => (document.body.style.overflow = '');
+		return () => (document.body.style.overflow = before);
 	});
 </script>
 

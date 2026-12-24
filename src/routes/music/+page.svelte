@@ -349,7 +349,7 @@
 </div>
 <div class="foot"><CinematicFooter /></div>
 
-{#if perusing}<PerusalViewer title={perusing.title.latin} written={written(perusing.piece)} light={perusing.light} {...perusing.preview.book} on:close={() => (perusing = null)} />{/if}
+{#if perusing}<PerusalViewer piece={perusing.piece} title={perusing.title.latin} written={written(perusing.piece)} light={perusing.light} on:close={() => (perusing = null)} />{/if}
 {#if playing}<PlayerModal piece={playing.piece} light={playing.light} on:close={() => (playing = null)} />{/if}
 
 <style>

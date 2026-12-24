@@ -2,16 +2,21 @@
      loaded a few at a time, so the visitor never receives a PDF. -->
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import ScoreDialog from '$lib/components/ScoreDialog.svelte';
 	import StageDialog from '$lib/components/StageDialog.svelte';
+	import { perusalHost, scoreLink } from '$lib/catalog';
 
+	export let piece: any;
 	export let title: string;
 	export let written = '';
 	export let light = '#f4f3f1';
-	/** Address of the folder holding 1.webp, 2.webp and so on. */
-	export let folder: string;
-	export let pages: number;
-	/** Checkout address, when the score is for sale. */
-	export let buy = '';
+
+	/** The folder holding 1.webp, 2.webp and so on. */
+	const folder = `${perusalHost}/${piece.id}`;
+	const pages: number = piece.score.perusalPages;
+	// One score has its own link. Several are chosen in the same pop-up as on the piece's page.
+	const scores: any[] = piece.score.scoreOptions ?? [];
+	let choosing = false;
 
 	let viewer: HTMLElement;
 	let stage: HTMLElement;
@@ -90,7 +95,7 @@
 		else viewer.requestFullscreen().catch(() => {});
 	}
 	function keys(e: KeyboardEvent) {
-		if (e.metaKey || e.ctrlKey || e.altKey || e.target instanceof HTMLInputElement) return;
+		if (choosing || e.metaKey || e.ctrlKey || e.altKey || e.target instanceof HTMLInputElement) return;
 		if (e.key === 'ArrowRight' || e.key === 'PageDown') step(1);
 		else if (e.key === 'ArrowLeft' || e.key === 'PageUp') step(-1);
 		else if (e.key === 'Home') go(1);
@@ -164,7 +169,9 @@
 				<h2>{title}</h2>
 				<p>{#if written}<i>{written}</i><span>·</span>{/if}Perusal score</p>
 			</div>
-			{#if buy}<a class="buy" href={buy} target="_blank" rel="noopener">Buy the score</a>{/if}
+			{#if scores.length > 1}<button type="button" class="buy" aria-haspopup="dialog" on:click={() => (choosing = true)}>Get the score</button>
+			{:else if scores[0]?.productId}<a class="buy" href={scoreLink(piece, scores[0])} target="_blank" rel="noopener">{scores[0].price === 0 ? 'Download the score' : 'Buy the score'}</a>
+			{:else if scores.length}<a class="buy" href={scoreLink(piece, scores[0])}>Request the score</a>{/if}
 			<button type="button" aria-label={zoomed ? 'Zoom out' : 'Zoom in'} title={zoomed ? 'Zoom out (Z)' : 'Zoom in (Z)'} on:click={() => (zoomed = !zoomed)}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5M7.5 10.5h6" />{#if !zoomed}<path d="M10.5 7.5v6" />{/if}</svg></button>
 			{#if canFill}<button type="button" aria-label={full ? 'Leave full screen' : 'Full screen'} title={full ? 'Leave full screen (F)' : 'Full screen (F)'} on:click={fill}><svg viewBox="0 0 24 24" aria-hidden="true">{#if full}<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" />{:else}<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />{/if}</svg></button>{/if}
 		</header>
@@ -197,6 +204,7 @@
 		<p class="terms">© Sina Karachiani. For perusal only. Unauthorized downloading, copying, sharing, or use in performance is illegal.</p>
 	</div>
 </StageDialog>
+{#if choosing}<ScoreDialog {piece} {title} {written} {light} on:close={() => (choosing = false)} />{/if}
 
 <style>
 	.viewer { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; width: 100%; height: 100%; }
@@ -211,7 +219,7 @@
 	button:hover, button:focus-visible { background: #ffffff1f; color: #fff; }
 	button:disabled { opacity: 0.3; background: none; cursor: default; }
 	svg { width: 1.4rem; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-	.buy { margin: 0.125rem 0.5rem 0 0; display: grid; place-items: center; min-height: 2.5rem; padding: 0 1.15rem; border-radius: 999px; background: var(--fill); box-shadow: var(--edge); color: #fff; font-weight: 500; white-space: nowrap; outline: none; transition: background-position 0.6s ease-out; }
+	.buy, .buy:hover { margin: 0.125rem 0.5rem 0 0; display: grid; place-items: center; width: auto; height: auto; min-height: 2.5rem; padding: 0 1.15rem; border-radius: 999px; background: var(--fill); box-shadow: var(--edge); color: #fff; font-weight: 500; white-space: nowrap; outline: none; transition: background-position 0.6s ease-out; }
 	.buy:focus-visible { background: #fff; color: #0b0b0d; }
 
 	.stage { display: flex; margin: 0 1rem; overflow: hidden; touch-action: pan-y pinch-zoom; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
