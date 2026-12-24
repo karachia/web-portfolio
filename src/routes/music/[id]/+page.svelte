@@ -57,10 +57,8 @@
 	const latin = (p: any) => splitTitle(p.title).latin;
 	// music.json lists related pieces together; the ones sharing this title are versions of it.
 	$: linked = (piece?.otherVersions ?? []).map((id: string) => music.find((p) => p.id === id)).filter(Boolean);
-	$: groups = [
-		{ name: 'Other versions', versions: true, pieces: linked.filter((p: any) => latin(p) === latin(piece)) },
-		{ name: 'Related pieces', versions: false, pieces: linked.filter((p: any) => latin(p) !== latin(piece)) }
-	].filter((g) => g.pieces.length);
+	$: versions = linked.filter((p: any) => latin(p) === latin(piece));
+	$: related = linked.filter((p: any) => latin(p) !== latin(piece));
 
 	$: alone = !movements.length && !instruments;
 	// Real paragraphs, so that a column never ends with the first line of one.
@@ -211,32 +209,40 @@
 				</section>
 			{/each}
 
-			{#each groups as g}
+			{#if versions.length}
 				<section>
-					<h2>{g.name}</h2>
-					<ul class={g.versions ? 'versions' : 'related'}>
-						{#each g.pieces as p}
-							<li style={`--light:${lights[p.category]}`}>
-								{#if g.versions}
-									<a href={`/music/${p.id}`}><b>{forces(p)}</b><span class="dim">{years(p)}{#if p.length}<span class="dot">·</span>{duration(p.length)}{/if}</span></a>
-								{:else}
-									<a href={`/music/${p.id}`}>
-										<span class="frame">{#if p.image}<img src={coverOf(p)} alt="" loading="lazy" />{:else}<i class="blank"></i>{/if}</span>
-										<b>{splitTitle(p.title).latin}</b>
-										<span class="dim">{forces(p)}</span>
-									</a>
-								{/if}
-							</li>
+					<h2>Other versions</h2>
+					<ul class="versions">
+						{#each versions as p}
+							<li style={`--light:${lights[p.category]}`}><a href={`/music/${p.id}`}><b>{forces(p)}</b><span class="dim">{years(p)}{#if p.length}<span class="dot">·</span>{duration(p.length)}{/if}</span></a></li>
 						{/each}
 					</ul>
 				</section>
-			{/each}
+			{/if}
 
 			<section class="touch">
 				<h2>Performing this piece?</h2>
 				<p class="dim">I'd love to hear about it. Questions and collaborations are welcome, too.</p>
 				<a class="outlined" href={`/contact?piece=${piece.id}`}>Get in touch</a>
 			</section>
+
+			<!-- Last, because it leads away from this piece. -->
+			{#if related.length}
+				<section class="onward">
+					<h2>Related pieces</h2>
+					<ul class="related">
+						{#each related as p}
+							<li style={`--light:${lights[p.category]}`}>
+								<a href={`/music/${p.id}`}>
+									<span class="frame">{#if p.image}<img src={coverOf(p)} alt="" loading="lazy" />{:else}<i class="blank"></i>{/if}</span>
+									<b>{splitTitle(p.title).latin}</b>
+									<span class="dim">{forces(p)}</span>
+								</a>
+							</li>
+						{/each}
+					</ul>
+				</section>
+			{/if}
 			{#if perusing && preview?.book}<PerusalViewer {piece} title={title.latin} {written} {light} on:close={() => (perusing = false)} />{/if}
 			{#if choosing}<ScoreDialog {piece} title={title.latin} {written} {light} on:close={() => (choosing = false)} />{/if}
 		{/key}
@@ -380,7 +386,7 @@
 	.related b { font-size: 1.1rem; font-weight: 400; transition: color 0.2s; }
 	.related a:hover b { color: color-mix(in srgb, var(--light) 60%, #f4f3f1); }
 
-	.touch { padding-top: clamp(3rem, 6vw, 4.5rem); border-top: 1px solid var(--line); }
+	.touch, .onward { padding-top: clamp(3rem, 6vw, 4.5rem); border-top: 1px solid var(--line); }
 	.touch p { margin: 0.6rem 0 1.5rem; }
 	.missing { padding-top: 12vh; }
 	.missing p { margin: 1rem 0 2rem; }
