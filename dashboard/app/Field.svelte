@@ -144,7 +144,7 @@
 			{#if list.length}
 				<ul class="pieces">{#each list as id, i}{@const p = $music.find((x) => x.id === id)}<li><span>{p ? pieceName(p) : id}</span><button type="button" class="text" on:click={() => remove(i)}>Remove</button></li>{/each}</ul>
 			{/if}
-			<select aria-label="Add a related piece" value="" on:change={(e) => { if (e.target.value) set([...list, e.target.value]); e.target.value = ''; }}>
+			<select aria-label={`Add to ${field.label.toLowerCase()}`} value="" on:change={(e) => { if (e.target.value) set([...list, e.target.value]); e.target.value = ''; }}>
 				<option value="">Add a piece…</option>
 				{#each pickable as p}<option value={p.id}>{pieceName(p)}</option>{/each}
 			</select>

@@ -68,7 +68,7 @@ One original becomes every size the site needs. Originals go in `static/assets/o
 ### music.json
 
 - `id` is the public URL (`/music/<id>`), and the other data files refer to it. Renaming one breaks links.
-- Versions of one piece share the same `title` and are grouped by it.
+- Versions of one piece share the same `title`, and the Music page groups them by it. A piece's own page shows what it lists in `otherVersions` and `relatedPieces`.
 - `category` must be one of `categoryOrder` in `src/routes/music/+page.svelte`.
 - On the Recordings page, a piece with `recordings` is in the Discography, one with a video in Watch, and one with its own audio (`soundcloud` or `customRecording`) in Listen unless it's a release. The same piece can be in both Watch and Listen.
 - Descriptions, custom sections and `legalNote` are rendered with `{@html}`. The wording about where a recording is hosted is there for legal reasons: don't change it.

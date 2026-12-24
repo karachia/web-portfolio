@@ -102,8 +102,9 @@ export const sections = [
 			{ key: 'images', label: 'Photos', type: 'images', section: 'articles' }
 		] }
 	] },
-	{ name: 'Related pieces', fields: [
-		{ key: 'otherVersions', type: 'pieces', label: 'Related pieces', bare: true, hint: 'Those with the same title appear as other versions. The link is added or removed on the other piece, too.' }
+	{ name: 'Other versions and related pieces', fields: [
+		{ key: 'otherVersions', type: 'pieces', label: 'Other versions', hint: 'The same piece for other instruments, or in another form. Saving also adds this piece to theirs, or removes it.' },
+		{ key: 'relatedPieces', type: 'pieces', label: 'Related pieces', hint: 'Other pieces to suggest at the end of the page. Saving also adds this piece to theirs, or removes it.' }
 	] },
 	{ name: 'Search and Recordings page', fields: [
 		{ key: 'tags', label: 'Tags', type: 'tags', hint: 'Not shown. They help people find the piece. Separate them with commas.' },

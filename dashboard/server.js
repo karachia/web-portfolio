@@ -61,6 +61,17 @@ function freshMusic(hash) {
 const musicAt = async (ref) => JSON.parse(await git('show', `${ref}:static/data/music.json`).catch(() => '[]'));
 const readJson = (name) => JSON.parse(fs.readFileSync(path.join(project, 'static/data', name), 'utf8'));
 
+/** The fields in which a piece lists others. */
+const links = ['otherVersions', 'relatedPieces'];
+function addLink(piece, list, id) {
+	if (!piece[list]?.includes(id)) piece[list] = [id, ...(piece[list] ?? [])];
+}
+function dropLink(piece, list, id) {
+	if (!piece[list]?.includes(id)) return;
+	piece[list] = piece[list].filter((x) => x !== id);
+	if (!piece[list].length) delete piece[list];
+}
+
 /** The places outside the piece itself that name it. */
 function usesOf(id, music) {
 	const home = readJson('home.json');
@@ -71,7 +82,7 @@ function usesOf(id, music) {
 	if (home.film.piece === id) uses.push('the dance film on the home page (home.json)');
 	if (readJson('explore.json').some((x) => x.piece === id)) uses.push('the Explore page (explore.json)');
 	if (readJson('about.json').milestones.some((x) => x.piece === id)) uses.push('the milestones on the About page (about.json)');
-	return { fixed: uses, pieces: music.filter((p) => p.otherVersions?.includes(id)).map((p) => p.id) };
+	return { fixed: uses, pieces: music.filter((p) => links.some((list) => p[list]?.includes(id))).map((p) => p.id) };
 }
 
 function imageNames(section) {
@@ -95,7 +106,7 @@ async function state() {
 	};
 }
 
-async function savePiece({ was, piece, hash, linkBack = [], unlink = [] }) {
+async function savePiece({ was, piece, hash, linked = {} }) {
 	const music = freshMusic(hash);
 	const index = was ? music.findIndex((p) => p.id === was) : -1;
 	if (was && index < 0) throw new Problem(`"${was}" isn't in music.json anymore. Reload the page.`);
@@ -103,7 +114,7 @@ async function savePiece({ was, piece, hash, linkBack = [], unlink = [] }) {
 	const notes = [];
 	if (was && was !== piece.id) {
 		if ((await musicAt('origin/main')).some((p) => p.id === was)) throw new Problem("This piece is already on the website, so its web address can't change: links to it would break.");
-		for (const p of music) if (p.otherVersions) p.otherVersions = p.otherVersions.map((id) => (id === was ? piece.id : id));
+		for (const p of music) for (const list of links) if (p[list]) p[list] = p[list].map((id) => (id === was ? piece.id : id));
 		const scores = readScores();
 		if (scores.pieces[was]) {
 			scores.pieces[piece.id] = scores.pieces[was];
@@ -119,14 +130,12 @@ async function savePiece({ was, piece, hash, linkBack = [], unlink = [] }) {
 				delete p.heroOnRecordingsPage;
 				notes.push(`${p.title} no longer has the large spot on the Recordings page.`);
 			}
-	for (const id of linkBack) {
-		const other = music.find((p) => p.id === id);
-		if (other && other !== piece && !other.otherVersions?.includes(piece.id)) other.otherVersions = [piece.id, ...(other.otherVersions ?? [])];
-	}
-	for (const other of music)
-		if (unlink.includes(other.id) && other.otherVersions?.includes(piece.id)) {
-			other.otherVersions = other.otherVersions.filter((id) => id !== piece.id);
-			if (!other.otherVersions.length) delete other.otherVersions;
+	// A piece that was added or taken out here gets the same change on its side.
+	for (const list of links)
+		for (const other of music) {
+			if (other === piece) continue;
+			if (linked[list]?.added.includes(other.id)) addLink(other, list, piece.id);
+			if (linked[list]?.removed.includes(other.id)) dropLink(other, list, piece.id);
 		}
 	const next = saveMusic(music);
 	// Also catches originals that were put in their folder by hand.
@@ -140,11 +149,7 @@ function removePiece({ id, hash }) {
 	const { fixed } = usesOf(id, music);
 	if (fixed.length) throw new Problem(`This piece is still used in ${fixed.join(', and in ')}. Take it out there first.`);
 	const rest = music.filter((p) => p.id !== id);
-	for (const p of rest)
-		if (p.otherVersions?.includes(id)) {
-			p.otherVersions = p.otherVersions.filter((x) => x !== id);
-			if (!p.otherVersions.length) delete p.otherVersions;
-		}
+	for (const p of rest) for (const list of links) dropLink(p, list, id);
 	return { hash: saveMusic(rest), music: rest };
 }
 

@@ -155,9 +155,12 @@
 				const { small } = await api(`image?${new URLSearchParams({ section: w.section, name: w.name, file: w.file.name })}`, w.file);
 				if (small) notes.push(small.replace(/^.*?\/(\S+) is/, 'The picture $1 is'));
 			}
-			const before = original?.otherVersions ?? [];
-			const after = result.otherVersions ?? [];
-			const answer = await api('save', { was, piece: result, hash: data.hash, linkBack: after.filter((id) => !before.includes(id)), unlink: before.filter((id) => !after.includes(id)) });
+			const linked = {};
+			for (const list of ['otherVersions', 'relatedPieces']) {
+				const [before, after] = [original?.[list] ?? [], result[list] ?? []];
+				linked[list] = { added: after.filter((id) => !before.includes(id)), removed: before.filter((id) => !after.includes(id)) };
+			}
+			const answer = await api('save', { was, piece: result, hash: data.hash, linked });
 			update(answer);
 			$fresh = Date.now();
 			const top = area?.scrollTop;
@@ -183,7 +186,7 @@
 			const { fixed, pieces } = await api(`uses?id=${was}`);
 			if (fixed.length) return void (await ask({ title: "This piece can't be deleted yet", text: `It is still used in:\n${fixed.map((f) => `- ${f}`).join('\n')}\n\nTake it out there first.`, cancel: 'Close', buttons: [] }));
 			const lines = [$live ? 'Its page is on the website, so links to it will stop working once you publish.' : 'It is not on the website yet.'];
-			if (pieces.length) lines.push(`It will also be taken off the related pieces of ${pieces.length === 1 ? 'one other piece' : `${pieces.length} other pieces`}.`);
+			if (pieces.length) lines.push(`It will also be taken off the lists of ${pieces.length === 1 ? 'one other piece' : `${pieces.length} other pieces`}.`);
 			if (dirty) lines.push('Your unsaved changes are lost, too.');
 			lines.push('Its pictures are kept.');
 			if (!(await ask({ title: `Delete "${original.title}", ${written(original)}?`, text: lines.join('\n'), buttons: [{ label: 'Delete', value: 'yes', look: 'danger' }] }))) return;
@@ -223,7 +226,7 @@
 		const value = p[first.key];
 		if (first.type === 'list') return value?.length ? plural(value.length, first.one) : '';
 		if (first.key === 'score') return [value?.scoreOptions?.length && plural(value.scoreOptions.length, 'option'), value?.perusalPages && 'flip book'].filter(Boolean).join(', ');
-		if (first.key === 'otherVersions') return value?.length ? plural(value.length, 'piece') : '';
+		if (first.key === 'otherVersions') return [value?.length && plural(value.length, 'version'), p.relatedPieces?.length && `${p.relatedPieces.length} related`].filter(Boolean).join(', ');
 		return section.fields.some((f) => !isEmpty(p[f.key])) ? 'Filled in' : '';
 	}
 	const always = ['Basics', 'Cover', 'Program note'];

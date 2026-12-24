@@ -55,10 +55,9 @@
 	$: instruments = piece?.detailed_instrumentation ?? '';
 
 	const latin = (p: any) => splitTitle(p.title).latin;
-	// music.json lists related pieces together; the ones sharing this title are versions of it.
-	$: linked = (piece?.otherVersions ?? []).map((id: string) => music.find((p) => p.id === id)).filter(Boolean);
-	$: versions = linked.filter((p: any) => latin(p) === latin(piece));
-	$: related = linked.filter((p: any) => latin(p) !== latin(piece));
+	const listed = (ids: string[] = [], all: any[]) => ids.map((id) => all.find((p) => p.id === id)).filter(Boolean);
+	$: versions = listed(piece?.otherVersions, music);
+	$: related = listed(piece?.relatedPieces, music);
 
 	/** Nothing goes beside the program note. */
 	$: alone = !movements.length && !instruments && !versions.length;

@@ -14,7 +14,7 @@ function plainPage(path: string, title: string, music: any[]) {
 		if (piece.dedication) parts.push(`<p>${piece.dedication}</p>`);
 		if (piece.detailed_instrumentation) parts.push(`<p>${piece.detailed_instrumentation}</p>`);
 		if (piece.description) parts.push(`<div>${piece.description}</div>`);
-		const others = (piece.otherVersions ?? []).map((id: string) => music.find((p) => p.id === id)).filter(Boolean);
+		const others = [...(piece.otherVersions ?? []), ...(piece.relatedPieces ?? [])].map((id: string) => music.find((p) => p.id === id)).filter(Boolean);
 		if (others.length) parts.push(`<ul>${others.map(link).join('')}</ul>`);
 	}
 	if (path === '/music') parts.push(`<ul>${music.map(link).join('')}</ul>`);

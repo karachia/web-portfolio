@@ -39,7 +39,12 @@ function checkMusic(music, ids) {
 			if (typeof url === 'string' && url && !/^https:\/\/[^\s/]+\.[^\s]+$/.test(url)) problems.push(`${name} has ${what} with the address "${url}", which should be a link starting with https://`);
 		for (const image of [piece.image, piece.smallImage]) if (image) problems.push(...checkImage('music', image, name));
 		for (const s of piece.customSections ?? []) for (const image of [s.bannerImage, ...(s.images ?? [])]) if (image) problems.push(...checkImage('articles', image, name));
-		for (const other of piece.otherVersions ?? []) if (!ids.has(other)) problems.push(`${name} lists "${other}" in "otherVersions", which is not a piece id`);
+		for (const list of ['otherVersions', 'relatedPieces'])
+			for (const other of piece[list] ?? []) {
+				if (!ids.has(other)) problems.push(`${name} lists "${other}" in "${list}", which is not a piece id`);
+				if (other === piece.id) problems.push(`${name} lists itself in "${list}"`);
+			}
+		for (const other of piece.relatedPieces ?? []) if (piece.otherVersions?.includes(other)) problems.push(`${name} lists "${other}" both in "otherVersions" and in "relatedPieces": keep it in one of them`);
 	}
 	const heroes = music.filter((piece) => piece.heroOnRecordingsPage);
 	if (heroes.length > 1) problems.push(`Only one piece can have "heroOnRecordingsPage": true, but these do: ${heroes.map((piece) => `"${piece.id}"`).join(', ')}`);
