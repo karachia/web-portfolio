@@ -2,7 +2,6 @@
 	import { onMount } from 'svelte';
 	import Chevron from '$lib/components/Chevron.svelte';
 	import StagePage from '$lib/components/StagePage.svelte';
-	import Tabs from '$lib/components/Tabs.svelte';
 	import { bios } from '$lib/bios';
 	import { loadMusic, splitTitle } from '$lib/homeData';
 
@@ -101,11 +100,14 @@
 	<section class="press" id="bio">
 		<img src="/images/about/profile-900.webp" alt="Sina in profile, with his shadow on the wall" loading="lazy" width="1000" height="1333" />
 		<div>
-			<h2>For programs and press</h2>
 			<div class="tools">
-				<Tabs label="Length of the bio" options={bios.map((b) => ({ value: b, label: b.name }))} bind:value={bio} />
-				<button type="button" class="copy" on:click={copy}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2" /><path d="M15.5 8.5v-2a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2" /></svg><span aria-live="polite">{copied || 'Copy'}</span></button>
+				<h2>For programs and press</h2>
+				<button type="button" class="copy" aria-label="Copy the bio" title="Copy the bio" on:click={copy}><svg viewBox="0 0 20 20" aria-hidden="true">{#if copied === 'Copied'}<path d="m4 10.5 4 4 8-9" />{:else}<rect x="7" y="7" width="9.5" height="9.5" rx="2" /><path d="M13 7V5.5a2 2 0 0 0-2-2H5.5a2 2 0 0 0-2 2V11a2 2 0 0 0 2 2H7" />{/if}</svg></button>
+				<span class="copied" role="status">{copied}</span>
 			</div>
+			<select bind:value={bio} aria-label="Length of the bio">
+				{#each bios as b}<option value={b}>{b.name}</option>{/each}
+			</select>
 			<div class="bio" bind:this={bioBox}>
 				{#each bio.paragraphs as p}<p>{@html p}</p>{/each}
 			</div>
@@ -165,10 +167,16 @@
 
 	.press { display: grid; grid-template-columns: minmax(0, 22rem) minmax(0, 42rem); justify-content: space-between; align-items: start; gap: clamp(2rem, 6vw, 5rem); scroll-margin-top: 6rem; }
 	.press > img { width: 100%; height: auto; border-radius: 0.5rem; filter: brightness(0.86); }
-	.tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1rem; margin-top: 1.25rem; }
-	.copy { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; color: #f4f3f1; cursor: pointer; transition: color 0.2s; }
-	.copy:hover { color: var(--accent); }
-	.copy svg { width: 1.6rem; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linejoin: round; }
+	.tools { display: flex; align-items: center; gap: 0.5rem; }
+	/* The same button as beside a program note, and the same menu as on the Music page. */
+	.copy { flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin: -0.4rem 0; border-radius: 50%; color: var(--accent-2); cursor: pointer; transition: background 0.2s, color 0.2s; }
+	.copy:hover { background: #ffffff1a; color: var(--accent); }
+	.copy svg { width: 1.875rem; fill: none; stroke: currentColor; stroke-width: 1.15; stroke-linecap: round; stroke-linejoin: round; }
+	.copied { font-size: 0.95rem; line-height: 1.3; color: #dddbd8; }
+	select { height: 2.75rem; margin-top: 1.1rem; padding: 0 2.6rem 0 1.1rem; border: 1px solid #ffffff40; border-radius: 999px; background-color: rgb(15 15 18 / 0.7); background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23cfcdca' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e"); color: #f4f3f1; font-size: 1rem; font-weight: 400; color-scheme: dark; cursor: pointer; transition: border-color 0.2s; }
+	select:hover { border-color: #ffffff99; }
+	select:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+	option { background: #1a1a1d; color: #f4f3f1; }
 	.bio p { margin-top: 1.25rem; font-size: 1.1rem; line-height: 1.75; color: #dddbd8; }
 	.ask { margin-top: 2rem; color: var(--dim); }
 	.ask a { color: #f4f3f1; }
@@ -190,6 +198,5 @@
 		.milestones em { justify-self: start; }
 		.press { grid-template-columns: minmax(0, 1fr); }
 		.press > img { max-width: 16rem; }
-		.tools { --tabs-width: 100%; }
 	}
 </style>

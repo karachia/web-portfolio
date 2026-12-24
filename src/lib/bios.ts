@@ -1,7 +1,7 @@
 /** The bio in four lengths, for programs and press. Update all four together. <i> marks titles of pieces. */
 export const bios: { name: string; paragraphs: string[] }[] = [
 	{
-		name: 'Full',
+		name: 'Full bio',
 		paragraphs: [
 			'Sina Karachiani (b. 1996, Esfahan, Iran) is an Iranian-American composer, pianist, and artist based in San Francisco. His work is rooted in storytelling and embraces vulnerability, often exploring identity, self-discovery, and mental health. Drawing on his upbringing in Esfahan, his music brings together Western classical traditions and Persian folk and traditional music, with intricate, flowing melodies and colorful orchestration.',
 			"His orchestral work <i>Stranger of Kin</i>, inspired by his grandmother's Alzheimer's disease, was selected for the 2025 Memphis Composers Institute and premiered by the Memphis Symphony Orchestra under Kyle Dickson. A chamber version was performed and recorded by members of the International Contemporary Ensemble. <i>Orison</i>, for string quartet, was commissioned and premiered by the Bergamot Quartet in 2025. His recent works include <i>Saharnaz</i> (2026), for viola and piano, written for the Salastina Composer Collective, and <i>I Hate, and I Love</i> (2026), for string quartet.",
