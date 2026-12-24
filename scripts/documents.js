@@ -50,7 +50,7 @@ export async function makeDocument(which) {
 	const title = `${me.name} - ${document.name}`;
 	const style = fs.readFileSync(path.join(here, 'documents/style.css'), 'utf8').replaceAll('FONTS', pathToFileURL(path.join(here, 'documents/fonts')).href).replace('FOOTER', title.replace(' - ', ' · ').replace(/['\\]/g, '\\$&'));
 	const html = `<!doctype html><html lang="en"><meta charset="utf-8"><title>${text(title)}</title><style>${style}</style>
-		<header><div><h1>${text(me.name)}</h1><p>${text(me.roles)}</p></div>
+		<header><img src="${pathToFileURL(path.join(project, 'static/images/site/logo-200.webp')).href}" alt=""><div><h1>${text(me.name)}</h1><p>${text(me.roles)}</p></div>
 		<div><a href="${site}">${site.replace(/^https?:\/\//, '')}</a><br><a href="mailto:${me.email}">${text(me.email)}</a><br>${text(me.phone)}<br>${text([me.city, me.state].filter(Boolean).join(', '))}</div></header>
 		<p class="kind">${document.name}</p>${document.body({ music, profile, text, date, site, catalog: await websiteCode() })}</html>`;
 
