@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import Chevron from '$lib/components/Chevron.svelte';
 	import StagePage from '$lib/components/StagePage.svelte';
+	import Tabs from '$lib/components/Tabs.svelte';
 	import { bios } from '$lib/bios';
 	import { loadMusic, splitTitle } from '$lib/homeData';
 
@@ -105,6 +106,8 @@
 				<button type="button" class="copy" aria-label="Copy the bio" title="Copy the bio" on:click={copy}><svg viewBox="0 0 20 20" aria-hidden="true">{#if copied === 'Copied'}<path d="m4 10.5 4 4 8-9" />{:else}<rect x="7" y="7" width="9.5" height="9.5" rx="2" /><path d="M13 7V5.5a2 2 0 0 0-2-2H5.5a2 2 0 0 0-2 2V11a2 2 0 0 0 2 2H7" />{/if}</svg></button>
 				<span class="copied" role="status">{copied}</span>
 			</div>
+			<!-- Tabs where they fit in one row, and a menu on phones. -->
+			<div class="lengths"><Tabs label="Length of the bio" options={bios.map((b) => ({ value: b, label: b.name }))} bind:value={bio} /></div>
 			<select bind:value={bio} aria-label="Length of the bio">
 				{#each bios as b}<option value={b}>{b.name}</option>{/each}
 			</select>
@@ -173,7 +176,8 @@
 	.copy:hover { background: #ffffff1a; color: var(--accent); }
 	.copy svg { width: 1.875rem; fill: none; stroke: currentColor; stroke-width: 1.15; stroke-linecap: round; stroke-linejoin: round; }
 	.copied { font-size: 0.95rem; line-height: 1.3; color: #dddbd8; }
-	select { height: 2.75rem; margin-top: 1.1rem; padding: 0 2.6rem 0 1.1rem; border: 1px solid #ffffff40; border-radius: 999px; background-color: rgb(15 15 18 / 0.7); background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23cfcdca' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e"); color: #f4f3f1; font-size: 1rem; font-weight: 400; color-scheme: dark; cursor: pointer; transition: border-color 0.2s; }
+	.lengths { margin-top: 1.1rem; }
+	select { display: none; height: 2.75rem; margin-top: 1.1rem; padding: 0 2.6rem 0 1.1rem; border: 1px solid #ffffff40; border-radius: 999px; background-color: rgb(15 15 18 / 0.7); background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23cfcdca' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e"); color: #f4f3f1; font-size: 1rem; font-weight: 400; color-scheme: dark; cursor: pointer; transition: border-color 0.2s; }
 	select:hover { border-color: #ffffff99; }
 	select:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 	option { background: #1a1a1d; color: #f4f3f1; }
@@ -185,6 +189,7 @@
 	.end p { font-size: clamp(2rem, 4.6vw, 3.6rem); font-weight: 200; line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; }
 	.end div { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.75rem 1rem; margin-top: 2rem; }
 
+	@media (max-width: 560px) { .lengths { display: none; } select { display: block; } }
 	@media (max-width: 1000px) { .press { grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: 2rem; } }
 	@media (max-width: 800px) {
 		.hero { min-height: 0; padding-top: 78vw; }
