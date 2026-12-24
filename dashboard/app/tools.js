@@ -55,7 +55,7 @@ const escape = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/
 /**
  * Styled text with only what the website supports: paragraphs, headings, lists, bold, italic, underline, links,
  * alignment and right-to-left. Also cleans up what Word or Google Docs put on the clipboard.
- * "inline" gives text without paragraph tags, for a line inside another one.
+ * "inline" is for short texts: no paragraph tags, and every new line is simply the next line.
  */
 export function clean(html, { inline = false, heading = false } = {}) {
 	const blocks = [];
@@ -110,7 +110,7 @@ export function clean(html, { inline = false, heading = false } = {}) {
 	};
 	walk(new DOMParser().parseFromString(html, 'text/html').body, { tag: 'p', align: '', dir: '' });
 	end();
-	if (inline) return blocks.map((b) => b.html).join('<br><br>');
+	if (inline) return blocks.map((b) => b.html).join('<br>');
 	let out = '';
 	blocks.forEach((b, i) => {
 		const side = b.align.replace('start', b.dir ? 'right' : 'left').replace('end', b.dir ? 'left' : 'right');
