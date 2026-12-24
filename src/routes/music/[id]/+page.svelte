@@ -117,7 +117,7 @@
 					{#if written}<p class="written">{written}</p>{/if}
 					{#if piece.dedication}<p class="dim">{piece.dedication}</p>{/if}
 					{#if piece.commissionedBy}<p class="dim">{piece.commissionedBy}</p>{/if}
-					<p class="facts"><span>{years(piece)}</span><span>{duration(piece.length)}</span><a href={`/music?type=${encodeURIComponent(piece.category)}`}>{piece.category}</a></p>
+					<p class="facts"><span>{years(piece)}</span><span>{duration(piece.length)}</span></p>
 
 					{#if scores.length || preview?.book}
 						<!-- One score goes straight to checkout. Several are chosen in a pop-up. With none for sale, there's only the preview. -->
@@ -294,8 +294,6 @@
 	.written + .dim { margin-top: 0.4rem; }
 	.facts { display: flex; flex-wrap: wrap; margin-top: 1.4rem; }
 	.facts > :not(:last-child)::after { content: '·'; margin: 0 0.7em; color: var(--dim); }
-	.facts a { text-decoration: underline; text-decoration-color: #ffffff4d; text-underline-offset: 0.3em; transition: text-decoration-color 0.2s; }
-	.facts a:hover { text-decoration-color: var(--light); }
 
 	.score { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; margin-top: 2rem; }
 	.clef { width: 1.5rem; height: 1.5rem; margin: 0 0.5rem 0 -0.35rem; background: currentColor; -webkit-mask: url(/assets/media-features/score.webp) center / contain no-repeat; mask: url(/assets/media-features/score.webp) center / contain no-repeat; }
