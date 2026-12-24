@@ -15,6 +15,7 @@
 		"lint": "prettier --check . && eslint .",
 		"images": "node scripts/images.js",
 		"dashboard": "node dashboard/server.js",
+		"documents": "node scripts/documents.js",
 		"generate-sitemap": "node scripts/generate-sitemap.js",
 		"build:with-sitemap": "npm run generate-sitemap && npm run build"
 	},

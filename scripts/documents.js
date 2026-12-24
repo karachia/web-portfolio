@@ -1,0 +1,78 @@
+/**
+ * Makes PDFs for applications from music.json and the private profile, and puts them in the private folder.
+ * Run it with: npm run documents
+ * Each document is a file in scripts/documents, and they share style.css. The private folder is named in dashboard/admin.local.json.
+ */
+import { execFile } from 'child_process';
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
+import { fileURLToPath, pathToFileURL } from 'url';
+import { promisify } from 'util';
+import { createServer } from 'vite';
+import * as workList from './documents/work-list.js';
+
+const run = promisify(execFile);
+const here = path.dirname(fileURLToPath(import.meta.url));
+const project = path.dirname(here);
+const chrome = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const documents = { 'work-list': workList };
+
+const text = (value = '') => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/** 2025-02-09 as "Feb 9, 2025", 2025-02 as "Feb 2025". */
+function date(value = '') {
+	const [year, month, day] = value.split('-');
+	return month ? `${months[month - 1]} ${day ? `${+day}, ` : ''}${year}` : year;
+}
+
+/** The website's own code for years, lengths and so on, so that both always say the same. */
+async function websiteCode() {
+	const vite = await createServer({ configFile: false, root: project, logLevel: 'error', server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom', optimizeDeps: { noDiscovery: true }, resolve: { alias: { $lib: path.join(project, 'src/lib') } }, esbuild: { tsconfigRaw: '{}' } });
+	try {
+		return { ...(await vite.ssrLoadModule('/src/lib/homeData.ts')), ...(await vite.ssrLoadModule('/src/lib/catalog.ts')) };
+	} finally {
+		await vite.close();
+	}
+}
+
+export async function makeDocument(which) {
+	const document = documents[which];
+	if (!document) throw new Error(`There is no document "${which}". There is: ${Object.keys(documents).join(', ')}`);
+	const setting = path.join(project, 'dashboard/admin.local.json');
+	const folder = fs.existsSync(setting) && JSON.parse(fs.readFileSync(setting, 'utf8')).folder;
+	if (!folder || !fs.existsSync(path.join(folder, 'profile.json'))) throw new Error('The private folder with profile.json was not found. See "Profile" in dashboard/README.md.');
+	if (!fs.existsSync(chrome)) throw new Error('Google Chrome is needed to make PDFs.');
+	const profile = JSON.parse(fs.readFileSync(path.join(folder, 'profile.json'), 'utf8'));
+	const music = JSON.parse(fs.readFileSync(path.join(project, 'static/data/music.json'), 'utf8'));
+	const me = profile.personal;
+	const site = me.website.replace(/\/$/, '');
+	const title = `${me.name} - ${document.name}`;
+	const style = fs.readFileSync(path.join(here, 'documents/style.css'), 'utf8').replaceAll('FONTS', pathToFileURL(path.join(here, 'documents/fonts')).href).replace('FOOTER', title.replace(' - ', ' · ').replace(/['\\]/g, '\\$&'));
+	const html = `<!doctype html><html lang="en"><meta charset="utf-8"><title>${text(title)}</title><style>${style}</style>
+		<header><div><h1>${text(me.name)}</h1><p>${text(me.roles)}</p></div>
+		<div><a href="${site}">${site.replace(/^https?:\/\//, '')}</a><br><a href="mailto:${me.email}">${text(me.email)}</a><br>${text(me.phone)}<br>${text([me.city, me.state].filter(Boolean).join(', '))}</div></header>
+		<p class="kind">${document.name}</p>${document.body({ music, profile, text, date, site, catalog: await websiteCode() })}</html>`;
+
+	const out = path.join(folder, 'Documents');
+	const file = path.join(out, `${title}.pdf`);
+	const work = fs.mkdtempSync(path.join(os.tmpdir(), 'documents-'));
+	try {
+		fs.writeFileSync(path.join(work, 'page.html'), html);
+		await run(chrome, ['--headless', '--disable-gpu', '--no-first-run', `--user-data-dir=${path.join(work, 'chrome')}`, '--no-pdf-header-footer', `--print-to-pdf=${path.join(work, 'page.pdf')}`, pathToFileURL(path.join(work, 'page.html')).href], { timeout: 60000 });
+		fs.mkdirSync(out, { recursive: true });
+		fs.copyFileSync(path.join(work, 'page.pdf'), file);
+	} finally {
+		fs.rmSync(work, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+	}
+	return file;
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+	try {
+		for (const which of process.argv.length > 2 ? process.argv.slice(2) : Object.keys(documents)) console.log(`Made ${await makeDocument(which)}`);
+	} catch (error) {
+		console.error(error.message);
+		process.exit(1);
+	}
+}

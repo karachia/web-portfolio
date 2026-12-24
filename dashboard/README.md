@@ -38,6 +38,13 @@ To set it up on another computer, make `dashboard/admin.local.json` (Git ignores
 { "folder": "/Users/you/Library/Mobile Documents/com~apple~CloudDocs/Composer_Admin" }
 ```
 
+## Documents
+
+`npm run documents` makes PDFs from `music.json` and the profile, and puts them in `Documents` in the private folder. It replaces the last ones, so make changes in the dashboard, not in the PDFs. It needs Google Chrome.
+
+- `npm run documents work-list` makes only the list of works.
+- Each document is a file in `scripts/documents`, listed in `scripts/documents.js`. They share the look in `style.css`.
+
 ## Review changes
 
 **Commit** saves your data and pictures in git, and nothing else. **Publish** sends everything that is committed to GitHub, including commits made elsewhere, which updates the website in about two minutes.
