@@ -53,6 +53,7 @@
 		was = id;
 		touchedId = !!id;
 		turn++;
+		opened = {};
 		area?.scrollTo(0, 0);
 	}
 	const open = (id) => show(copy(data.music.find((p) => p.id === id)), copy(data.music.find((p) => p.id === id)), id);
@@ -230,6 +231,8 @@
 		return section.fields.some((f) => !isEmpty(p[f.key])) ? 'Filled in' : '';
 	}
 	const always = ['Basics', 'Cover', 'Program note'];
+	/** Sections opened or closed by hand. They stay that way after saving. */
+	let opened = {};
 	const keys = (e) => {
 		if ((e.metaKey || e.ctrlKey) && e.key === 's') {
 			e.preventDefault();
@@ -263,7 +266,7 @@
 				<p class="hint">Fields with a red <b class="star">*</b> are required.</p>
 				{#key turn}
 					{#each sections as section (section.name)}
-						<details class="card" open={always.includes(section.name)}>
+						<details class="card" open={opened[section.name] ?? always.includes(section.name)} on:toggle={(e) => (opened[section.name] = e.currentTarget.open)}>
 							<summary><h2>{section.name}</h2><span class="dim">{summary(section, piece)}</span></summary>
 							<div class="fields">
 								{#each section.fields as field (field.key)}<Field {field} value={piece[field.key]} set={(v) => change(field.key, v)} />{/each}
