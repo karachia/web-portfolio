@@ -14,7 +14,7 @@
   
   onMount(async () => {
     try {
-      const response = await fetch('/data/music.json');
+      const response = await fetch('/data/music.json', { cache: 'no-cache' });
       pieces = await response.json();
       filteredPieces = pieces;
     } catch (error) {

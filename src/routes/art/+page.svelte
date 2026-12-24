@@ -17,7 +17,7 @@
 
 	onMount(async () => {
 		try {
-			art = await (await fetch('/data/art.json')).json();
+			art = await (await fetch('/data/art.json', { cache: 'no-cache' })).json();
 			state = 'ready';
 		} catch {
 			state = 'failed';

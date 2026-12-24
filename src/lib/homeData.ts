@@ -8,7 +8,8 @@ type HomeFile = {
 /** Every piece, fetched once per visit. */
 let music: Promise<any[]> | null = null;
 export function loadMusic() {
-	music ??= fetch('/data/music.json')
+	// Everywhere in the site, "no-cache" asks if the file has changed. Otherwise browsers show an old copy for 10 minutes after publishing.
+	music ??= fetch('/data/music.json', { cache: 'no-cache' })
 		.then((r) => r.json())
 		.catch((err) => {
 			music = null;
@@ -20,7 +21,7 @@ export function loadMusic() {
 /** What the home page shows, chosen in static/data/home.json and looked up in music.json. */
 async function fetchHomeData() {
 	const [home, music]: [HomeFile, any[]] = await Promise.all([
-		fetch('/data/home.json').then((r) => r.json()),
+		fetch('/data/home.json', { cache: 'no-cache' }).then((r) => r.json()),
 		loadMusic()
 	]);
 	const pieces = (ids: string[]) => ids.map((id) => music.find((p) => p.id === id)).filter(Boolean);

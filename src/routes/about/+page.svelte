@@ -10,7 +10,7 @@
 	let milestones: any[] = [];
 	onMount(async () => {
 		try {
-			const [about, music] = await Promise.all([fetch('/data/about.json').then((r) => r.json()), loadMusic()]);
+			const [about, music] = await Promise.all([fetch('/data/about.json', { cache: 'no-cache' }).then((r) => r.json()), loadMusic()]);
 			milestones = about.milestones.flatMap((m: any) => {
 				const piece = music.find((p) => p.id === m.piece);
 				return piece ? [{ ...m, id: piece.id, piece: splitTitle(piece.title).latin }] : [];

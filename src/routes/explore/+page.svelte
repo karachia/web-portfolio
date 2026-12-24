@@ -27,7 +27,7 @@
 	let loading = true;
 	onMount(async () => {
 		try {
-			const [chosen, music] = await Promise.all([fetch('/data/explore.json').then((r) => r.json()), loadMusic()]);
+			const [chosen, music] = await Promise.all([fetch('/data/explore.json', { cache: 'no-cache' }).then((r) => r.json()), loadMusic()]);
 			links = chosen.flatMap((l: any) => {
 				const piece = music.find((p) => p.id === l.piece);
 				return piece ? [{ ...l, piece, title: splitTitle(piece.title).latin, image: l.image ? picture('music', l.image, 240) : smallCoverOf(piece), href: l.streaming ? '' : (l.link ?? `/music/${piece.id}`) }] : [];
