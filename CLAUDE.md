@@ -71,6 +71,7 @@ One original becomes every size the site needs. Originals go in `static/assets/o
 - Versions of one piece share the same `title`, and the Music page groups them by it. A piece's own page shows what it lists in `otherVersions` and `relatedPieces`.
 - `category` must be one of `categoryOrder` in `src/routes/music/+page.svelte`.
 - On the Recordings page, a piece with `recordings` is in the Discography, one with a video in Watch, and one with its own audio (`soundcloud` or `customRecording`) in Listen unless it's a release. The same piece can be in both Watch and Listen.
+- `performances` isn't shown on the website, but the file itself is public.
 - Descriptions, custom sections and `legalNote` are rendered with `{@html}`. The wording about where a recording is hosted is there for legal reasons: don't change it.
 
 ### Scores
@@ -81,7 +82,7 @@ Purchase links open `https://payhip.com/buy?link=<productId>` in a new tab. Payh
 
 ### Dashboard
 
-`dashboard/` is a local tool, not part of the website: `server.js` (Node, only reachable from this computer) builds and serves the page in `app/`. It uses the website's own code: `scripts/check-home-data.js`, `images.js`, `perusal-pages.js` and `src/lib/catalog.ts`. A new field in `music.json` also needs a line in `dashboard/app/fields.js`. `dashboard/scores.local.json` (PDF locations, removed pages) must never be committed. Test on a copy of the project with its own git remote, since Save, Commit and Publish are real. See `dashboard/README.md`.
+`dashboard/` is a local tool, not part of the website: `server.js` (Node, only reachable from this computer) builds and serves the page in `app/`. It uses the website's own code: `scripts/check-home-data.js`, `images.js`, `perusal-pages.js` and `src/lib/catalog.ts`. A new field in `music.json` also needs a line in `dashboard/app/fields.js`. `dashboard/scores.local.json` (PDF locations, removed pages) must never be committed. The Profile tab edits `profile.json` in a private iCloud folder, whose place is in `dashboard/admin.local.json` (also never committed). Nothing from that folder may end up in this public repository. Test on a copy of the project with its own git remote, since Save, Commit and Publish are real. See `dashboard/README.md`.
 
 ### Contact form and Google Apps Script
 

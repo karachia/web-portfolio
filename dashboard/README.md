@@ -28,6 +28,16 @@ Choose the piece and its PDF, set the options, press **Make the pages**, look th
 
 `dashboard/scores.local.json` remembers where each PDF is, the options, and which pages were left out. Git ignores it, because the repository is public. **Back it up together with your originals.** Leaving out the same pages every time matters: otherwise someone could collect the missing ones.
 
+## Profile
+
+Your personal details, education, awards and so on, for résumés and applications. They're kept in `profile.json` in a private folder, not in this project, so Review changes and Publish never include them. The tab saves right to that file.
+
+To set it up on another computer, make `dashboard/admin.local.json` (Git ignores it) with the folder's full path:
+
+```json
+{ "folder": "/Users/you/Library/Mobile Documents/com~apple~CloudDocs/Composer_Admin" }
+```
+
 ## Review changes
 
 **Commit** saves your data and pictures in git, and nothing else. **Publish** sends everything that is committed to GitHub, including commits made elsewhere, which updates the website in about two minutes.

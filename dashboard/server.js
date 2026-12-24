@@ -25,6 +25,8 @@ const sitePort = Number(process.env.SITE_PORT) || 5173;
 const musicFile = path.join(project, 'static/data/music.json');
 /** Where each score's PDF is, and how its pages were made. Git ignores it, because the repository is public. */
 const scoresFile = path.join(here, 'scores.local.json');
+/** Says where the private folder is: { "folder": "/Users/…" }. Git ignores it, too. */
+const adminFile = path.join(here, 'admin.local.json');
 
 const git = async (...args) => (await run('git', args, { cwd: project, maxBuffer: 5e7 })).stdout;
 /** A mistake to show to the person, not a crash. */
@@ -175,6 +177,25 @@ async function saveImage(section, name, filename, body) {
 	} finally {
 		fs.rmSync(work, { recursive: true, force: true });
 	}
+}
+
+// ---------------------------------------------------------------- the profile, in the private folder
+
+function readProfile() {
+	const folder = fs.existsSync(adminFile) ? JSON.parse(fs.readFileSync(adminFile, 'utf8')).folder : '';
+	const file = folder && path.join(folder, 'profile.json');
+	if (!file || !fs.existsSync(file)) return { folder, file };
+	const text = fs.readFileSync(file, 'utf8');
+	return { folder, file, profile: JSON.parse(text), hash: hashOf(text) };
+}
+function saveProfile({ profile, hash }) {
+	const now = readProfile();
+	if (!now.profile) throw new Problem('The profile is gone from the private folder.');
+	if (now.hash !== hash) throw new Problem('profile.json was changed somewhere else since you opened it here. Copy what you typed, and reload the page.');
+	if (!profile?.personal) throw new Problem('The profile is empty, so it was not saved.');
+	const text = JSON.stringify(profile, null, '\t') + '\n';
+	write(now.file, text);
+	return { hash: hashOf(text) };
 }
 
 // ---------------------------------------------------------------- flip books
@@ -335,6 +356,7 @@ async function openSite() {
 const posts = {
 	save: savePiece,
 	remove: removePiece,
+	'save-profile': saveProfile,
 	prepare,
 	'save-flip-book': saveFlipBook,
 	choose: ({ kind }) => choose(kind),
@@ -351,6 +373,10 @@ const posts = {
 const gets = {
 	state,
 	changes,
+	profile: () => {
+		const { folder, profile, hash } = readProfile();
+		return { folder: folder.replace(os.homedir(), '~').replace('~/Library/Mobile Documents/com~apple~CloudDocs', 'iCloud Drive'), profile, hash };
+	},
 	uses: (q) => usesOf(q.get('id'), readMusic().music),
 	online: (q) => online(q.get('id'))
 };

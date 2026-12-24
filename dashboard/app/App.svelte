@@ -4,6 +4,7 @@
 	import Confirm from './Confirm.svelte';
 	import FlipBook from './FlipBook.svelte';
 	import Music from './Music.svelte';
+	import Profile from './Profile.svelte';
 	import Review from './Review.svelte';
 	import { api } from './tools.js';
 
@@ -12,6 +13,7 @@
 	let tab = 'Music';
 	let changes;
 	let dirty = false;
+	let profileDirty = false;
 	let music;
 	let review;
 	let confirm;
@@ -44,19 +46,20 @@
 	$: waiting = changes ? changes.pieces.length || changes.files.length || changes.commits.length : 0;
 </script>
 
-<svelte:window on:beforeunload={(e) => dirty && e.preventDefault()} />
+<svelte:window on:beforeunload={(e) => (dirty || profileDirty) && e.preventDefault()} />
 
 <div class="app">
 	<nav>
 		<b>Dashboard</b>
-		<Tabs label="Section" options={['Music', 'Flip book']} bind:value={tab} size="small" />
+		<Tabs label="Section" options={['Music', 'Flip book', 'Profile']} bind:value={tab} size="small" />
 		<button type="button" class="button" disabled={!data} on:click={async () => (await music.leave()) && review.open()}>Review changes{#if waiting}<i>{waiting}</i>{/if}</button>
 	</nav>
 	{#if failed}<p class="problem">{failed}</p>{/if}
 	{#if data}
-		<!-- Both stay as they are while the other one is open. -->
+		<!-- Each stays as it is while another one is open. -->
 		<main hidden={tab !== 'Music'}><Music {data} {update} {say} ask={(q) => confirm.ask(q)} bind:dirty bind:this={music} /></main>
-		<main hidden={tab === 'Music'}><FlipBook {data} {update} {say} changed={flipBookChanged} /></main>
+		<main hidden={tab !== 'Flip book'}><FlipBook {data} {update} {say} changed={flipBookChanged} /></main>
+		<main hidden={tab !== 'Profile'}><Profile music={data.music} {say} bind:dirty={profileDirty} /></main>
 		<Review music={data.music} bind:changes {say} published={load} bind:this={review} />
 	{/if}
 	<Confirm bind:this={confirm} />

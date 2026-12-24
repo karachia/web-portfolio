@@ -27,4 +27,6 @@ vite.config.ts.timestamp-*
 
 # Where the score PDFs are, and which pages the previews leave out (see dashboard/README.md).
 /dashboard/scores.local.json
+# Where the private folder for applications is.
+/dashboard/admin.local.json
 /discard
