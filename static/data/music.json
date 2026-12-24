@@ -19,12 +19,9 @@
 			"ihateandiloveforstringquartet"
 		],
 		"relatedPieces": [
-			"StrangerOfKinForOrchestra",
 			"StrangerOfKinForChamberOrchestra",
 			"aulosInWonderland",
-			"whirlingOnward",
-			"orchestralOverture",
-			"DanceforOrchestra"
+			"whirlingOnward"
 		],
 		"score": {
 			"payhipPage": "https://payhip.com/b/Q0j3X",
@@ -244,7 +241,7 @@
 		"id": "orisonForStringQuartet",
 		"title": "Orison",
 		"for": "String Quartet",
-		"description": "\"Orison\" for string quartet invites listeners into a deeply personal realm of contemplation and introspection, akin to a prayer whispered in solitude. Drawing on influences from the composer's Iranian heritage, the piece weaves together ornate melodies that possess a free-flowing and improvisatory quality, following the rich and expressive traditions found in traditional and folk Persian music. The music unfolds as if detached from the external world, exploring the intricate landscape of inner emotions, marked by longing and yearning, turbulence, a sense of reaching and falling, and moments of hope and optimism.",
+		"description": "<p><i>Orison</i> for string quartet invites listeners into a deeply personal realm of contemplation and introspection, akin to a prayer whispered in solitude. Drawing on influences from the composer's Iranian heritage, the piece weaves together ornate melodies that possess a free-flowing and improvisatory quality, following the rich and expressive traditions found in traditional and folk Persian music. The music unfolds as if detached from the external world, exploring the intricate landscape of inner emotions, marked by longing and yearning, turbulence, a sense of reaching and falling, and moments of hope and optimism.</p>",
 		"category": "Chamber",
 		"subcategory": "Quartet",
 		"image": "orison",
@@ -261,6 +258,7 @@
 		},
 		"date": "2025-05-12",
 		"detailed_instrumentation": "2 Violins, Viola, Cello",
+		"commissionedBy": "Commissioned by Bergamot Quartet",
 		"videos": [
 			{
 				"title": "Score video",
@@ -268,7 +266,7 @@
 			}
 		],
 		"recordings": {
-			"credit": "Recorded by the Bergamot Quartet for the album <i>Phantomnesis: Voices Against Forgetting</i>, released in November 2026.",
+			"credit": "Performance by <a href=\"https://www.bergamotquartet.com\" target=\"_blank\" rel=\"noopener\">Bergamot Quartet</a><br>Recorded by <a href=\"https://www.brianriordanmusic.com\" target=\"_blank\" rel=\"noopener\">Brian Riordan</a> at NMOP Festival 2025<br>Selected for the album <a href=\"https://cambiataarts.com/phantomnesis-voices-against-forgetting\" target=\"_blank\" rel=\"noopener\"><i>Phantomnesis: Voices Against Forgetting</i></a>, released in November 2026",
 			"preview": "https://open.spotify.com/embed/track/5kZmcf3vGlVSYFRogDa4My?utm_source=generator",
 			"previewWidth": "100%",
 			"previewHeight": 380,
