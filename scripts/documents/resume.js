@@ -49,17 +49,24 @@ function make(length) {
 		const event = (x) => row(x.year, `<b>${text(x.title)}</b>`, text(x.detail));
 		const newest = (all) => [...all].sort((a, b) => (b.year ?? '').localeCompare(a.year ?? ''));
 		const festivals = profile.festivals ?? [];
+		/** "Winner with Orison", unless the piece is named already. */
+		const won = (a, already = '') => {
+			const names = unique((a.pieces ?? []).map((id) => music.find((p) => p.id === id)).map((p) => p && heading(p, catalog).latin)).filter((name) => !`${a.detail} ${already}`.includes(name));
+			if (!names.length) return a.detail;
+			const [result, ...rest] = (a.detail ?? '').split(';');
+			return [`${result || 'Selected'} with ${list(names)}`, ...rest].join(';');
+		};
 		const awards = profile.awards ?? [];
 		let honors;
 		if (short) {
 			// A festival that was also an award is one line here.
 			const same = (f, a) => f.year === a.year && a.title.startsWith(f.title);
 			const both = festivals.filter((f) => f.shortResume).map((f) => {
-				const won = awards.find((a) => a.shortResume && same(f, a))?.detail;
-				return won && !f.detail?.toLowerCase().includes(won.toLowerCase()) ? { ...f, detail: [won, f.detail].filter(Boolean).join('. ') } : f;
+				const award = awards.find((a) => a.shortResume && same(f, a));
+				return award?.detail && !f.detail?.toLowerCase().includes(award.detail.toLowerCase()) ? { ...f, detail: [won(award, f.detail), f.detail].filter(Boolean).join('. ') } : f;
 			});
-			honors = section('Festivals, Residencies, and Awards', newest([...both, ...awards.filter((a) => a.shortResume && !both.some((f) => same(f, a)))]).map(event).join(''));
-		} else honors = section('Festivals and Residencies', newest(festivals).map(event).join('')) + section('Awards and Scholarships', newest(awards).map(event).join(''));
+			honors = section('Festivals, Residencies, and Awards', newest([...both, ...awards.filter((a) => a.shortResume && !both.some((f) => same(f, a))).map((a) => ({ ...a, detail: won(a) }))]).map(event).join(''));
+		} else honors = section('Festivals and Residencies', newest(festivals).map(event).join('')) + section('Awards and Scholarships', newest(awards).map((a) => event({ ...a, detail: won(a) })).join(''));
 
 		const chosen = profile.selectedWorks?.[length];
 		const pieces = music.filter((p) => full || !chosen || chosen.includes(p.id)).sort((a, b) => b.date.localeCompare(a.date));
