@@ -123,6 +123,7 @@
 		"image": "saharnaz",
 		"heroOnRecordingsPage": true,
 		"smallImage": "saharnaz-small",
+		"commissionedBy": "Commissioned by Salastina",
 		"videos": [
 			{
 				"title": "Performance",
@@ -228,7 +229,7 @@
 			"min": 10,
 			"max": 12
 		},
-		"date": "2026-03-12",
+		"date": "2025-06-01",
 		"detailed_instrumentation": "Piano, optional improvised Tonbak (Persian hand drum)",
 		"score": {
 			"payhipPage": "https://payhip.com/b/PfIqJ",
@@ -1112,7 +1113,7 @@
 		"length": {
 			"default": 8
 		},
-		"date": "2017-03-11",
+		"date": "2015-03-11",
 		"detailed_instrumentation": "",
 		"image": "wanderer-of-lonely-city-streets",
 		"soundcloud": "",
