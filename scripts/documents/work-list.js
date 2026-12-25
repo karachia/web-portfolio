@@ -12,7 +12,7 @@ export function body({ music, profile, text, date, catalog, site }) {
 
 	const performance = (p) => {
 		const place = [p.event, p.venue, p.location].filter(Boolean).join(', ');
-		return `<dt>${text(date(p.date)) || '&nbsp;'}</dt><dd>${[p.performers, place].filter(Boolean).map(text).join(' · ')}${p.note ? ` <span class="more">(${text(p.note.toLowerCase())})</span>` : ''}</dd>`;
+		return `<dt>${text(date(p.date)) || '&nbsp;'}</dt><dd>${[p.performers, place].filter(Boolean).map(text).join(' · ')}${p.note ? ` <span class="more">(${text(p.note.replace(/^[A-Z](?=[a-z])/, (letter) => letter.toLowerCase()))})</span>` : ''}</dd>`;
 	};
 	const piece = (p) => {
 		const { latin, persian, what, line } = heading(p, catalog);

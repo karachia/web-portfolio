@@ -18,10 +18,12 @@ function played(piece, me, most) {
 		return by.length || at.length ? `${verb} ${[by.length && `by ${list(by)}`, at.length && `at ${list(at)}`].filter(Boolean).join(', and ')}.` : '';
 	};
 	const past = all.filter((p) => !p.date || p.date <= today);
-	const reading = (p) => /^(reading|recording)/i.test(p.note ?? '');
+	const next = all.filter((p) => !past.includes(p));
+	const read = (p) => /\breading\b/i.test(p.note ?? '');
+	const reading = (p) => read(p) || /^recording/i.test(p.note ?? '');
 	const performed = past.filter((p) => !reading(p));
 	const both = players(performed).includes(commissioner);
-	return [both ? `Commissioned and performed by ${commissioner}.` : sentence(piece.commissionedBy), say(both ? 'Also performed' : 'Performed', performed), say('Read', past.filter((p) => /^reading/i.test(p.note ?? ''))), say('Upcoming performance', all.filter((p) => !past.includes(p)))].filter(Boolean).join(' ');
+	return [both ? `Commissioned and performed by ${commissioner}.` : sentence(piece.commissionedBy), say(both ? 'Also performed' : 'Performed', performed), say('Read', past.filter(read)), say('Upcoming performance', next.filter((p) => !read(p))), say('Upcoming reading', next.filter(read))].filter(Boolean).join(' ');
 }
 
 function make(length) {
