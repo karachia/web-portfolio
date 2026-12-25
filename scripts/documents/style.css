@@ -25,3 +25,10 @@ h3 span { font-weight: 400; color: #5d5b61; }
 .more { font-size: 8.5pt; }
 dl { display: grid; grid-template-columns: 58pt minmax(0, 1fr); column-gap: 8pt; margin-top: 4pt; font-size: 8.5pt; }
 dt { color: #5d5b61; }
+
+/* Résumés */
+main { zoom: var(--size); }
+.resume h2 { margin-top: 13pt; }
+.resume .row { display: grid; grid-template-columns: 68pt minmax(0, 1fr); column-gap: 10pt; padding-top: 3.5pt; font-size: 8.5pt; line-height: 1.42; break-inside: avoid; }
+.resume .row > span { color: #5d5b61; }
+.resume b { font-weight: 600; }

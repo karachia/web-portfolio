@@ -1,5 +1,5 @@
 /** The form for the profile, section by section. Like fields.js, a field here appears without other changes. */
-const people = (key, name) => ({ name, fields: [{ key, type: 'list', one: 'person', title: (x) => x.name, fields: [{ key: 'name', label: 'Name', half: true }, { key: 'institution', label: 'School or organization', half: true }] }] });
+const people = (key, name, more = []) => ({ name, fields: [{ key, type: 'list', one: 'person', title: (x) => x.name, fields: [{ key: 'name', label: 'Name', half: true }, { key: 'institution', label: 'School or organization', half: true }, ...more] }] });
 const honors = (key, name, one) => ({
 	name,
 	fields: [{ key, type: 'list', one, title: (x) => [x.year, x.title, x.detail].filter(Boolean).join(' · '), fields: [
@@ -46,8 +46,12 @@ export const sections = [
 	] }] },
 	honors('awards', 'Awards and scholarships', 'award'),
 	honors('festivals', 'Festivals, residencies, and conferences', 'festival'),
+	{ name: 'Pieces in the résumés', fields: [{ key: 'selectedWorks', type: 'group', fields: [
+		{ key: 'onePage', label: 'One page', type: 'pieces' },
+		{ key: 'twoPages', label: 'Two pages', type: 'pieces', hint: 'The full résumé has every piece.' }
+	] }] },
 	people('compositionTeachers', 'Composition teachers'),
 	people('masterClasses', 'Lessons and master classes'),
 	people('pianoTeachers', 'Piano teachers'),
-	people('conducting', 'Conducting')
+	people('conducting', 'Conducting', [{ key: 'detail', label: 'Details', hint: 'The pieces you conducted.' }])
 ];

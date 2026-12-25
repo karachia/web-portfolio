@@ -1,4 +1,6 @@
 /** The list of works: every piece in music.json, newest first in each category. */
+import { heading } from './shared.js';
+
 /** Everyone knows who plays in these. */
 const standard = ['String Quartet', 'Brass Quintet', 'Woodwind Quintet'];
 const words = (t) => t.toLowerCase().match(/[a-z]+/g) ?? [];
@@ -6,16 +8,14 @@ const order = ['Large Ensemble', 'Chamber', 'Solo', 'Vocal', 'Open Instrumentati
 
 export const name = 'List of Works';
 export function body({ music, profile, text, date, catalog, site }) {
-	const { duration, forces, splitTitle, years } = catalog;
+	const { duration, years } = catalog;
 
 	const performance = (p) => {
 		const place = [p.event, p.venue, p.location].filter(Boolean).join(', ');
 		return `<dt>${text(date(p.date)) || '&nbsp;'}</dt><dd>${[p.performers, place].filter(Boolean).map(text).join(' · ')}${p.note ? ` <span class="more">(${text(p.note.toLowerCase())})</span>` : ''}</dd>`;
 	};
 	const piece = (p) => {
-		const { latin, persian } = splitTitle(p.title);
-		const what = forces(p);
-		const line = p.format || (/ for /.test(latin) || latin === what ? '' : `for ${what}`);
+		const { latin, persian, what, line } = heading(p, catalog);
 		const scoring = [p.shorthand_instrumentation, p.detailed_instrumentation].filter(Boolean).join('\n');
 		// Nothing new when the line above already names every instrument.
 		const known = standard.includes(what) || words(scoring).every((w) => words(line).includes(w));

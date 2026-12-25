@@ -42,7 +42,8 @@ To set it up on another computer, make `dashboard/admin.local.json` (Git ignores
 
 `npm run documents` makes PDFs from `music.json` and the profile, and puts them in `Documents` in the private folder. It replaces the last ones, so make changes in the dashboard, not in the PDFs. It needs Google Chrome.
 
-- `npm run documents work-list` makes only the list of works.
+- `npm run documents work-list` makes only the list of works. The résumés are `resume-1`, `resume-2` (one and two pages) and `resume-full`.
+- In the Profile tab, "Pieces in the résumés" has the pieces for the two short ones, and "Also in the one-page résumé" is on each award and festival. A résumé with a page limit gets smaller until it fits, and says so when there's too much.
 - Each document is a file in `scripts/documents`, listed in `scripts/documents.js`. They share the look in `style.css`.
 
 ## Review changes
