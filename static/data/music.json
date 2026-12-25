@@ -37,7 +37,15 @@
 				}
 			],
 			"perusalPages": 34
-		}
+		},
+		"performances": [
+			{
+				"date": "2027-01-21",
+				"performers": "Wisconsin Chamber Orchestra",
+				"location": "Madison, WI",
+				"note": "ACO Earshot Reading"
+			}
+		]
 	},
 	{
 		"id": "ihateandiloveforstringquartet",
