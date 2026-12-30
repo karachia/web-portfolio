@@ -52,7 +52,7 @@
 	}
 
 	// ---- the list on the left
-	const groups = { open: 'To do', sent: 'Sent', over: 'Skipped' };
+	const groups = { open: 'To do', sent: 'Sent', over: 'Closed' };
 	let query = '';
 	let type = '';
 	let status = '';
