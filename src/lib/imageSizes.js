@@ -16,8 +16,8 @@ export const sections = {
 	// shown large, where every bit of detail counts.
 	home: { sizes: [2400, 1500, 900], fit: 'width', enough: 900, quality: 76, finer: { portrait: 92, 'intro-software': 95 } },
 	about: { sizes: [1600, 900], fit: 'width', enough: 900, quality: 80 },
-	// Photos and logos in the articles on a piece's page.
-	articles: { sizes: [1200, 600], fit: 'width', enough: 500, quality: 78 },
+	// Photos and logos in the articles on a piece's page. The largest is for wide pictures that fill the page on sharp screens.
+	articles: { sizes: [2400, 1200, 600], fit: 'width', enough: 500, quality: 78 },
 	// The logo, with its see-through background and without its empty margins.
 	site: { sizes: [200], fit: 'width', enough: 200, quality: 90, transparent: true }
 };

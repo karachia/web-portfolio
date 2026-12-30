@@ -61,9 +61,9 @@
 		{@const total = sum(row.map(shape))}
 		<!-- Growth is times 100 because values adding up to less than 1 wouldn't fill the space. -->
 		<!-- A row with little in it stays narrower instead of growing very tall. -->
-		<div class="photos" style={`aspect-ratio:${total};max-width:${total * 38}rem`}>
+		<div class="photos" style={`aspect-ratio:${total};max-width:${total * 41}rem`}>
 			{#each row as column}
-				<div style={`flex-grow:${100 * shape(column)}`}>{#each column as p}<img src={picture('articles', p.name, 600)} srcset={pictures('articles', p.name, [600, 1200])} sizes="(max-width: 700px) 50vw, 28rem" alt="" style={`flex-grow:${100 / p.ratio}`} />{/each}</div>
+				<div style={`flex-grow:${100 * shape(column)}`}>{#each column as p}<img src={picture('articles', p.name, 600)} srcset={pictures('articles', p.name, [600, 1200, 2400])} sizes={`${Math.ceil((Math.min(width, total * 656) * shape(column)) / total)}px`} alt="" style={`flex-grow:${100 / p.ratio}`} />{/each}</div>
 			{/each}
 		</div>
 	{/each}
