@@ -5,13 +5,15 @@
  * A name ending in "-small" is only made in the section's smallest size.
  * An original smaller than "enough" gets a note.
  *
+ * moving: an animated GIF stays animated in the largest size. The other sizes, and other sections, get a still of it.
+ *
  * fit "square": cropped to a square. "inside": the longest side gets this size. "width": the width does.
  */
 export const sections = {
 	// Covers: the piece's page, cards (Home, Recordings), and small ones (the Music list, Explore, the strings on Home).
 	music: { sizes: [1200, 800, 240], fit: 'square', enough: 1000, quality: 82 },
 	// Drawings: opened on the Art page, on the About page, and in the Art page's grid.
-	art: { sizes: [2000, 1200, 800], fit: 'inside', enough: 1200, quality: 80 },
+	art: { sizes: [2000, 1200, 800], fit: 'inside', enough: 1200, quality: 80, moving: true },
 	// Photos: large screens, laptops, and phones. "finer" gives single pictures a higher quality: these two are small originals
 	// shown large, where every bit of detail counts.
 	home: { sizes: [2400, 1500, 900], fit: 'width', enough: 900, quality: 76, finer: { portrait: 92, 'intro-software': 95 } },

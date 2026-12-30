@@ -30,6 +30,7 @@ npm run images -- --add "~/Desktop/My Cover.png" music orison
 ## Good to know
 
 - `static/assets/originals` stays on your computer: git ignores it, so it's not on GitHub or the live site. **Keep a backup of it somewhere else.**
+- An animated GIF in the `art` folder stays animated on the Art page, as a much lighter WebP. Everywhere else a GIF becomes a still.
 - A build made on your computer does include it, because everything in `static` is copied. The live site is built on GitHub, where the folder doesn't exist.
 - `static/images` is what visitors get. Commit it together with the data file.
 - The build stops with an explanation when a data file names a picture that hasn't been made.

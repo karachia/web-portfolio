@@ -5,7 +5,7 @@
  *   npm run images -- --all                      make everything again, for example after changing a size
  *   npm run images -- --add photo.jpg music orison   copy a picture into the originals as "orison", then make its versions
  *
- * Originals are in static/assets/originals/<section>/<name>.<jpg, png, webp...>. That folder stays on your computer (git ignores it).
+ * Originals are in static/assets/originals/<section>/<name>.<jpg, png, webp, gif...>. That folder stays on your computer (git ignores it).
  * The web versions go to static/images/<section>/<name>-<size>.webp. Sizes are in src/lib/imageSizes.js.
  *
  * Other programs can use it too: import { addImage, makeImages } from './scripts/images.js'
@@ -19,7 +19,7 @@ import { imagePath, sections } from '../src/lib/imageSizes.js';
 
 const project = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const defaultFolder = path.join(project, 'static/assets/originals');
-const pictures = /\.(jpe?g|png|webp|tiff?|avif)$/i;
+const pictures = /\.(jpe?g|png|webp|tiff?|avif|gif)$/i;
 
 /** "I Hate & I Love.png" -> "i-hate-and-i-love" */
 export const nameOf = (file) =>
@@ -48,7 +48,7 @@ export async function makeImages(section, original, { all = false } = {}) {
 	let source = sharp(original).rotate();
 	source = transparent ? sharp(await source.trim().toBuffer()) : source.flatten({ background: '#fff' });
 	// After turning a sideways photo, its width and height may have swapped.
-	const { width, height, autoOrient } = await sharp(original).metadata();
+	const { width, height, autoOrient, pages } = await sharp(original).metadata();
 	const [w, h] = [autoOrient?.width ?? width, autoOrient?.height ?? height];
 	const own = fit === 'width' ? w : fit === 'square' ? Math.min(w, h) : Math.max(w, h);
 	for (const size of sizes) {
@@ -57,7 +57,9 @@ export async function makeImages(section, original, { all = false } = {}) {
 		const real = Math.min(size, own); // never enlarged
 		const box = fit === 'width' ? { width: real } : { width: real, height: real, fit: fit === 'square' ? 'cover' : 'inside' };
 		fs.mkdirSync(path.dirname(to), { recursive: true });
-		const { size: bytes } = await source.clone().resize(box).webp({ quality: best, effort: 6 }).toFile(to);
+		const moves = plan.moving && pages > 1 && size === sizes[0];
+		const from = moves ? sharp(original, { animated: true }).flatten({ background: '#fff' }) : source.clone();
+		const { size: bytes } = await from.resize(box).webp({ quality: best, effort: 6 }).toFile(to);
 		made.push({ file: path.relative(project, to), bytes });
 	}
 	return { section, name, made, small: own < enough ? `${section}/${path.basename(original)} is ${w} x ${h}. ${enough}px or more would look sharper.` : '' };
@@ -66,7 +68,7 @@ export async function makeImages(section, original, { all = false } = {}) {
 /** Copies a picture into the originals and makes its web versions. Replaces an earlier one with the same name. */
 export async function addImage(file, section, name = nameOf(file), { folder = defaultFolder } = {}) {
 	sectionOf(section);
-	if (!pictures.test(file)) throw new Error(`${path.basename(file)} is not a jpg, png, webp, tiff or avif picture`);
+	if (!pictures.test(file)) throw new Error(`${path.basename(file)} is not a jpg, png, webp, tiff, avif or gif picture`);
 	await sharp(file).metadata(); // stops here if it can't be read, before anything is replaced
 	const to = path.join(folder, section, nameOf(`${name}.x`) + path.extname(file).toLowerCase());
 	fs.mkdirSync(path.dirname(to), { recursive: true });
@@ -76,7 +78,7 @@ export async function addImage(file, section, name = nameOf(file), { folder = de
 	return makeImages(section, to, { all: true });
 }
 
-/** Notes the shape of each drawing in art.json, so the page can leave room for it while it loads. */
+/** Notes the shape of each drawing in art.json, so the page can leave room for it while it loads, and whether it moves. */
 async function measureArt() {
 	const file = path.join(project, 'static/data/art.json');
 	const before = fs.readFileSync(file, 'utf8');
@@ -84,8 +86,10 @@ async function measureArt() {
 	for (const item of art) {
 		const web = path.join(project, 'static', imagePath('art', item.image, sections.art.sizes[0]));
 		if (!fs.existsSync(web)) continue;
-		const { width, height } = await sharp(web).metadata();
+		const { width, height, pages } = await sharp(web).metadata();
 		Object.assign(item, { width, height });
+		if (pages > 1) item.animated = true;
+		else delete item.animated;
 	}
 	const after = JSON.stringify(art, null, 2) + '\n';
 	if (after !== before) fs.writeFileSync(file, after);

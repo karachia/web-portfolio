@@ -13,7 +13,9 @@
 	// A drawing added without running "npm run images" still works, as a square.
 	const ratio = (a: any) => (a.width && a.height ? a.width / a.height : 1);
 	const small = (a: any) => picture('art', a.image, 800);
-	const large = (a: any) => picture('art', a.image, 2000);
+	// The largest size of an animated drawing moves, and the others are stills.
+	const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	const large = (a: any) => picture('art', a.image, a.animated && calm ? 1200 : 2000);
 
 	onMount(async () => {
 		try {
@@ -71,7 +73,7 @@
 		{#each art as a, i (a.id)}
 			<li style={`--r:${ratio(a)}`}>
 				<button type="button" id={a.id} aria-haspopup="dialog" aria-label={`Enlarge ${a.title || 'drawing'}`} on:click={() => show(i)}>
-					<img src={small(a)} alt="" loading={i < 6 ? 'eager' : 'lazy'} />
+					<img src={a.animated ? large(a) : small(a)} style={a.animated ? `background:url(${small(a)}) center / cover` : undefined} alt="" loading={i < 6 ? 'eager' : 'lazy'} />
 					<span><strong dir="auto">{a.title}</strong><small>{a.medium}</small></span>
 				</button>
 			</li>
