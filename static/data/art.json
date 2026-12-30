@@ -160,5 +160,15 @@
     "medium": "Digital",
     "width": 2000,
     "height": 1721
+  },
+  {
+    "id": "artwork-19",
+    "image": "new-moon",
+    "title": "New Moon",
+    "caption": "Two figures in a boat, reaching for the moon.",
+    "medium": "Animated drawing",
+    "width": 600,
+    "height": 447,
+    "animated": true
   }
 ]

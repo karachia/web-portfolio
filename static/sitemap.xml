@@ -29,6 +29,7 @@
     <image:image><image:loc>https://sinakarachiani.com/images/art/artwork-16-2000.webp</image:loc></image:image>
     <image:image><image:loc>https://sinakarachiani.com/images/art/artwork-17-2000.webp</image:loc></image:image>
     <image:image><image:loc>https://sinakarachiani.com/images/art/artwork-18-2000.webp</image:loc></image:image>
+    <image:image><image:loc>https://sinakarachiani.com/images/art/new-moon-2000.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://sinakarachiani.com/about</loc>
@@ -55,6 +56,9 @@
   <url>
     <loc>https://sinakarachiani.com/music/transients</loc>
     <image:image><image:loc>https://sinakarachiani.com/images/music/transients-1200.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://sinakarachiani.com/music/desolate</loc>
   </url>
   <url>
     <loc>https://sinakarachiani.com/music/orisonForStringQuartet</loc>
@@ -87,10 +91,6 @@
   <url>
     <loc>https://sinakarachiani.com/music/coolAndGoodEnsemble</loc>
     <image:image><image:loc>https://sinakarachiani.com/images/music/cool-and-good-1200.webp</image:loc></image:image>
-  </url>
-  <url>
-    <loc>https://sinakarachiani.com/music/whirlingOnwardDanceFilm</loc>
-    <image:image><image:loc>https://sinakarachiani.com/images/music/whirling-onward-dance-film-1200.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://sinakarachiani.com/music/whirlingOnward</loc>
