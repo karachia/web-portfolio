@@ -230,6 +230,7 @@
 			"max": 12
 		},
 		"date": "2025-06-01",
+		"end_date": "2026-01-29",
 		"detailed_instrumentation": "Piano, optional improvised Tonbak (Persian hand drum)",
 		"score": {
 			"payhipPage": "https://payhip.com/b/PfIqJ",
@@ -293,6 +294,41 @@
 				"performers": "Sina Karachiani",
 				"event": "New Music on the Point",
 				"note": "Premiere"
+			}
+		],
+		"proxies": [
+			{
+				"title": "I. Fevered Passion",
+				"length": {
+					"default": 5
+				},
+				"soundcloud": {
+					"url": "https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/2394150768",
+					"height": 180
+				},
+				"date": "2026-01-29"
+			},
+			{
+				"title": "II. Quandary",
+				"length": {
+					"default": 1.5
+				},
+				"soundcloud": {
+					"url": "https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/2394150765",
+					"height": 180
+				},
+				"date": "2025-06-01"
+			},
+			{
+				"title": "III. Journey",
+				"length": {
+					"default": 4
+				},
+				"soundcloud": {
+					"url": "https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/2394150771",
+					"height": 180
+				},
+				"date": "2025-06-01"
 			}
 		]
 	},
@@ -462,6 +498,9 @@
 					"memphis-composers-8"
 				]
 			}
+		],
+		"relatedPieces": [
+			"whirlingOnward"
 		]
 	},
 	{
@@ -660,7 +699,10 @@
 			"height": 180,
 			"link": "https://soundcloud.com/sinakarachiani/aulos-in-wonderland-full",
 			"title": "Aulos in Wonderland"
-		}
+		},
+		"relatedPieces": [
+			"whirlingOnward"
+		]
 	},
 	{
 		"id": "coolAndGoodDuo",
@@ -794,37 +836,6 @@
 		]
 	},
 	{
-		"id": "whirlingOnwardDanceFilm",
-		"format": "Dance film",
-		"title": "Whirling, Onward…",
-		"category": "Large Ensemble",
-		"subcategory": "Orchestra",
-		"description": "<p><i>Whirling, Onward…</i> is a deeply personal reflection of the years leading up to my time in college, tracing the restless emotional terrain of young adulthood—a mind caught between urgency and uncertainty while searching for direction, belonging, and a sense of self. Constantly in motion, the music weighs past memories against an unpredictable future, capturing the daily clash of hopes and regrets, fantasy and reality, and a yearning for fulfillment beneath a lingering fear of loneliness.</p><p>The composition is built upon a constantly evolving main theme—reappearing in new colors, characters, and moods like a stream of consciousness—alongside a pondering motif that weaves the piece together. The music unfolds in three continuous parts:</p><p><b>I. Muse:</b> Echoes the question—and the fear—of whether to try, and the struggle to summon the courage to begin without knowing the outcome. Fragments of the main theme build gradually until the theme emerges in full at the section’s close on strings and celesta.</p><p><b>II. Whirling:</b> Turns outward to friction and trial in the physical world—playful, volatile, and fast-shifting, full of sudden pivots, near-misses, and hard-won footholds.</p><p><b>III. Onward:</b> Begins with Haydn’s Hornsignal Symphony, which shares the octave-jump motif with <i>Whirling, Onward…</i> and serves as a reference to the physical world—a concert within a concert. Earlier musical ideas are gradually layered over Haydn’s music and sometimes interject and interrupt it before dramatically taking over and pulling the music inward into deep contemplation, apart from the outer world. Searching within the heart, a path forward eventually becomes clear. At last, there is focus, and there is hope—even as the wounds of the past remain fresh scars.</p><p>Looking back, the piece feels like an unstoppable solitary voyage toward the moon. Behind us is the Earth, where our past and memories reside. Ahead, the moon looms—daunting, unknown, and mysterious. And we are left with thoughts of the past and the future, ceaselessly whirling in our minds.</p>",
-		"summary": "A dance film for my Orchestra piece, \"Whirling, Onward…\"",
-		"tags": [
-			"film",
-			"dance",
-			"orchestra"
-		],
-		"length": {
-			"default": 5.5
-		},
-		"date": "2021-04-11",
-		"detailed_instrumentation": "",
-		"image": "whirling-onward-dance-film",
-		"soundcloud": "",
-		"videos": [
-			{
-				"title": "Dance film",
-				"url": "https://www.youtube.com/embed/zbDhZ-TRa4A?si=H6nahyWuZ7YQCtdp"
-			}
-		],
-		"recordings": [],
-		"otherVersions": [
-			"whirlingOnward"
-		]
-	},
-	{
 		"id": "whirlingOnward",
 		"title": "Whirling, Onward…",
 		"for": "Orchestra",
@@ -866,9 +877,6 @@
 			"amazonMusic": "https://amazon.com/music/player/albums/B093ZLG8ZD?marketplaceId=ATVPDKIKX0DER&musicTerritory=US&ref=dm_sh_5FVmKNH5FaSQOFCOoIbNulZNl",
 			"soundcloud": "https://soundcloud.com/sinakarachiani/sets/whirling-onward?si=f6c2383b255942a7ae2eecd613bd8740&utm_source=clipboard&utm_medium=text&utm_campaign=social_sharing"
 		},
-		"otherVersions": [
-			"whirlingOnwardDanceFilm"
-		],
 		"movements": [
 			{
 				"name": "Muse",
@@ -893,6 +901,102 @@
 				"venue": "University of Southern California",
 				"location": "Los Angeles, CA",
 				"note": "Premiere"
+			}
+		],
+		"relatedPieces": [
+			"StrangerOfKinForOrchestra",
+			"aulosInWonderland"
+		],
+		"proxies": [
+			{
+				"id": "whirlingOnwardDanceFilm",
+				"title": "Dance film",
+				"section": "dance-film",
+				"date": "2021-07-01",
+				"length": {
+					"default": 5.5
+				},
+				"image": "whirling-onward-dance-film",
+				"videos": [
+					{
+						"title": "Dance film",
+						"url": "https://www.youtube.com/embed/zbDhZ-TRa4A?si=H6nahyWuZ7YQCtdp"
+					}
+				],
+				"showOnRecordingsPage": true,
+				"format": "Media"
+			}
+		],
+		"customSections": [
+			{
+				"id": "dance-film",
+				"title": "The dance film",
+				"video": "https://www.youtube.com/embed/zbDhZ-TRa4A",
+				"description": "<p>I love bringing music together with other art forms, especially dance, and that led me to set the third movement of <i>Whirling, Onward…</i> to choreography. I made the film with two talented friends: Aurora Vaughan, a dancer and choreographer, and Cameron Kostopoulos, a director and filmmaker. We shot it in the summer of 2021, during the pandemic, with a team of twelve: six dancers and six crew members.</p><p>The music reflects my own growth in the years before I wrote it: living with depression and loneliness, and finally finding self-acceptance and a sense of belonging. Together, we turned those emotions into a story told through dance. We worked out the story in long brainstorming sessions, storyboarded the scenes to the score, and developed the choreography in rehearsals.</p>"
+			},
+			{
+				"description": "<h2>The story</h2><p>The film opens with Aurora, our protagonist, isolated and in turmoil in the middle of a crowd. The music is upbeat, almost a waltz, in stark contrast to what she feels inside. The people around her walk and talk while she remains detached and utterly alone.</p>",
+				"images": [
+					"dance-film-crowd",
+					"dance-film-alone"
+				]
+			},
+			{
+				"description": "<p>She struggles against the weight of her depression. She falls, and then crawls, and we see the effort it takes simply to move forward. Then come the racing thoughts and the anxiety: the ensemble manipulates her and tosses her about, and she has no control over her own mind.</p>",
+				"images": [
+					"dance-film-crawl",
+					"dance-film-hands",
+					"dance-film-lifted"
+				]
+			},
+			{
+				"description": "<p>With the help and support of a loved one, she begins to find her way toward self-acceptance.</p>",
+				"images": [
+					"dance-film-support",
+					"dance-film-duet"
+				]
+			},
+			{
+				"description": "<p>She summons her inner strength, rises, and blossoms into someone who embraces and celebrates her authentic self. The film bursts into color, with flowing fabrics that symbolize her new freedom and confidence.</p>",
+				"images": [
+					"dance-film-light",
+					"dance-film-fabrics",
+					"dance-film-colors"
+				]
+			},
+			{
+				"description": "<h2>The storyboard</h2><p>I drew storyboard sketches so that we could all share the same vision. They became our roadmap for both the choreography and the look of the film. The first one is the timeline of the whole film, and the others are next to the scenes they turned into.</p>",
+				"images": [
+					"dance-film-timeline",
+					"dance-film-sketch-crowd",
+					"dance-film-scene-crowd",
+					"dance-film-sketch-tossed",
+					"dance-film-scene-tossed",
+					"dance-film-sketch-touch",
+					"dance-film-scene-touch",
+					"dance-film-sketch-pull",
+					"dance-film-scene-pull",
+					"dance-film-sketch-rise",
+					"dance-film-scene-rise"
+				]
+			},
+			{
+				"description": "<p>This closer look at the timeline shows the duet between Aurora and the other dancer, moment by moment.</p>",
+				"images": [
+					"dance-film-timeline-duet"
+				]
+			},
+			{
+				"description": "<h2>Behind the scenes</h2>",
+				"images": [
+					"dance-film-shoot-1",
+					"dance-film-shoot-2",
+					"dance-film-shoot-3",
+					"dance-film-shoot-4",
+					"dance-film-shoot-5",
+					"dance-film-shoot-6",
+					"dance-film-shoot-7"
+				]
 			}
 		]
 	},
