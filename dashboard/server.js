@@ -15,6 +15,7 @@ import { build } from 'vite';
 import { checkHomeData } from '../scripts/check-home-data.js';
 import { addImage, makeAll, nameOf } from '../scripts/images.js';
 import { defaults, preparePages, savePages, scoresFolder } from '../scripts/perusal-pages.js';
+import { makeCalendar } from './calendar.js';
 import { changeOpportunity, openPrivate, readOpportunities, readText } from './opportunities.js';
 
 const run = promisify(execFile);
@@ -26,7 +27,7 @@ const sitePort = Number(process.env.SITE_PORT) || 5173;
 const musicFile = path.join(project, 'static/data/music.json');
 /** Where each score's PDF is, and how its pages were made. Git ignores it, because the repository is public. */
 const scoresFile = path.join(here, 'scores.local.json');
-/** Says where the private folder is: { "folder": "/Users/…" }. Git ignores it, too. */
+/** Says where the private folder is, { "folder": "/Users/…" }, and how to reach Google Calendar. Git ignores it, too. */
 const adminFile = path.join(here, 'admin.local.json');
 
 const git = async (...args) => (await run('git', args, { cwd: project, maxBuffer: 5e7 })).stdout;
@@ -353,6 +354,8 @@ async function openSite() {
 	return { url: `http://localhost:${sitePort}` };
 }
 
+const calendar = makeCalendar({ settingsFile: adminFile, scriptFile: path.join(project, 'scripts/OpportunitiesCalendar.js'), write, Problem, getList: () => readOpportunities(privateFolder()).list ?? [] });
+
 // ---------------------------------------------------------------- server
 
 const posts = {
@@ -360,6 +363,9 @@ const posts = {
 	remove: removePiece,
 	'save-profile': saveProfile,
 	'change-opportunity': (change) => changeOpportunity(privateFolder(), change, write, Problem),
+	'connect-calendar': calendar.connect,
+	'update-calendar': calendar.update,
+	'disconnect-calendar': calendar.disconnect,
 	'open-private': ({ path: name }) => openPrivate(privateFolder(), name, Problem),
 	prepare,
 	'save-flip-book': saveFlipBook,
@@ -382,6 +388,7 @@ const gets = {
 		return { folder: folder.replace(os.homedir(), '~').replace('~/Library/Mobile Documents/com~apple~CloudDocs', 'iCloud Drive'), profile, hash };
 	},
 	opportunities: () => readOpportunities(privateFolder()),
+	'calendar-script': calendar.script,
 	'private-text': (q) => readText(privateFolder(), q.get('path')),
 	uses: (q) => usesOf(q.get('id'), readMusic().music),
 	online: (q) => online(q.get('id'))

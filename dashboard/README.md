@@ -47,6 +47,7 @@ Calls, grants and competitions, with what's coming up. Bookmark http://localhost
 - The application fee, and the tuition of a workshop, conference, festival or residency, are next to the deadline. "Not stated" means that the call doesn't say.
 - **Read** shows a Markdown or text file on the page, and **Open** opens any file in its own app. Files come from the entry's folder, so new drafts appear by themselves.
 - The page gets the latest version whenever you come back to it.
+- **Add to Google Calendar**, below the list, puts every deadline, task and result in a calendar called "Opportunities", with reminders a week and a day before each deadline. It shows the steps to set it up. The calendar is updated when you open the tab or change something in it, and changes made in Google don't come back. The script is `scripts/OpportunitiesCalendar.js`. After changing it, paste it again in Google Apps Script and choose Deploy > Manage deployments > Edit > New version.
 
 ## Documents
 

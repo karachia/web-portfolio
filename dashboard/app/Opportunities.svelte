@@ -3,6 +3,7 @@
 	import { onMount } from 'svelte';
 	import { written } from '$lib/catalog';
 	import { agenda, capital, daysUntil, due, eligibleNames, feeInLine, feeOf, inWords, isOpen, isOver, left, markdown, ruleNames, showDate, statusNames, today, tuitionOf, weekday } from './opportunities.js';
+	import Calendar from './Calendar.svelte';
 	import { api } from './tools.js';
 
 	export let music;
@@ -128,6 +129,7 @@
 					</ul>
 				{:else}<p class="hint none">Nothing matches.</p>{/each}
 			</div>
+			<div class="bottom"><Calendar {list} {say} /></div>
 		</aside>
 
 		<div class="work" bind:this={panel}>
@@ -251,6 +253,7 @@
 	.split { --yes: #7fd6a0; --check: #f0c36c; --no: #ff8a8a; }
 	aside { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); background: #0f0f11; }
 	.top { display: grid; gap: 0.5rem; padding: 0.9rem; border-bottom: 1px solid var(--line); }
+	.bottom { padding: 0.7rem 1.1rem; border-top: 1px solid var(--line); }
 	.filters { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
 	.filters select { min-height: 2.1rem; padding-block: 0.3rem; font-size: 0.85rem; color: var(--dim); }
 	.filters .on { border-color: #ffffff80; color: #f4f3f1; }
