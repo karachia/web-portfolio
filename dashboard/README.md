@@ -1,6 +1,6 @@
 # Dashboard
 
-A page for editing the pieces in `music.json` and making flip books. It runs only on your computer, and isn't part of the website.
+A page for editing the pieces in `music.json`, making flip books, and keeping track of applications. It runs only on your computer, and isn't part of the website.
 
 ## Opening it
 
@@ -37,6 +37,16 @@ To set it up on another computer, make `dashboard/admin.local.json` (Git ignores
 ```json
 { "folder": "/Users/you/Library/Mobile Documents/com~apple~CloudDocs/Composer_Admin" }
 ```
+
+## Opportunities
+
+Calls, grants and competitions, with what's coming up. Bookmark http://localhost:4400/#opportunities to open it directly.
+
+- It shows the entries of `opportunities.json` in the private folder that have an `added` date. Nothing from it is in this project.
+- You can change an entry's status and tick what's done, which saves right away. Everything else is edited in the file, and that folder's `CLAUDE.md` explains the fields.
+- The application fee, and the tuition of a workshop, conference, festival or residency, are next to the deadline. "Not stated" means that the call doesn't say.
+- **Read** shows a Markdown or text file on the page, and **Open** opens any file in its own app. Files come from the entry's folder, so new drafts appear by themselves.
+- The page gets the latest version whenever you come back to it.
 
 ## Documents
 

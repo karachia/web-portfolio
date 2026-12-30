@@ -15,6 +15,7 @@ import { build } from 'vite';
 import { checkHomeData } from '../scripts/check-home-data.js';
 import { addImage, makeAll, nameOf } from '../scripts/images.js';
 import { defaults, preparePages, savePages, scoresFolder } from '../scripts/perusal-pages.js';
+import { changeOpportunity, openPrivate, readOpportunities, readText } from './opportunities.js';
 
 const run = promisify(execFile);
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -181,8 +182,9 @@ async function saveImage(section, name, filename, body) {
 
 // ---------------------------------------------------------------- the profile, in the private folder
 
+const privateFolder = () => (fs.existsSync(adminFile) ? JSON.parse(fs.readFileSync(adminFile, 'utf8')).folder : '');
 function readProfile() {
-	const folder = fs.existsSync(adminFile) ? JSON.parse(fs.readFileSync(adminFile, 'utf8')).folder : '';
+	const folder = privateFolder();
 	const file = folder && path.join(folder, 'profile.json');
 	if (!file || !fs.existsSync(file)) return { folder, file };
 	const text = fs.readFileSync(file, 'utf8');
@@ -357,6 +359,8 @@ const posts = {
 	save: savePiece,
 	remove: removePiece,
 	'save-profile': saveProfile,
+	'change-opportunity': (change) => changeOpportunity(privateFolder(), change, write, Problem),
+	'open-private': ({ path: name }) => openPrivate(privateFolder(), name, Problem),
 	prepare,
 	'save-flip-book': saveFlipBook,
 	choose: ({ kind }) => choose(kind),
@@ -377,6 +381,8 @@ const gets = {
 		const { folder, profile, hash } = readProfile();
 		return { folder: folder.replace(os.homedir(), '~').replace('~/Library/Mobile Documents/com~apple~CloudDocs', 'iCloud Drive'), profile, hash };
 	},
+	opportunities: () => readOpportunities(privateFolder()),
+	'private-text': (q) => readText(privateFolder(), q.get('path')),
 	uses: (q) => usesOf(q.get('id'), readMusic().music),
 	online: (q) => online(q.get('id'))
 };
