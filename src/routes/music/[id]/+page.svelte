@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount, tick } from 'svelte';
-	import { afterNavigate } from '$app/navigation';
+	import { afterNavigate, goto } from '$app/navigation';
 	import { page } from '$app/stores';
 	import Chevron from '$lib/components/Chevron.svelte';
 	import CinematicFooter from '$lib/components/CinematicFooter.svelte';
@@ -11,7 +11,7 @@
 	import ScoreDialog from '$lib/components/ScoreDialog.svelte';
 	import { accents, cost, duration, forces, lights, pageSources, scoreLink, scorePreview, streamingLinks, years, type Source } from '$lib/catalog';
 	import { dimBright } from '$lib/dimBright';
-	import { loadMusic, splitTitle } from '$lib/homeData';
+	import { findPiece, loadMusic, pieceLink, splitTitle } from '$lib/homeData';
 	import { coverOf, picture, pictures } from '$lib/images';
 
 
@@ -28,6 +28,9 @@
 
 	// Everything follows the address, so going from one piece to another updates the page.
 	$: piece = music.find((p) => p.id === $page.params.id);
+	// The address of a proxy leads to its place on the piece's page.
+	$: moved = !piece && findPiece(music, $page.params.id ?? '');
+	$: if (moved) goto(pieceLink(moved), { replaceState: true });
 	$: title = piece ? splitTitle(piece.title) : { latin: '', persian: '' };
 	$: written = !piece ? '' : piece.format ? piece.format : piece.for ? `for ${piece.for}` : '';
 	$: light = lights[piece?.category] ?? '#f4f3f1';
@@ -95,6 +98,16 @@
 		perusing = false;
 		copied = '';
 	});
+	// The sections come with the data, so an address like #dance-film finds its section only after that.
+	let arriving = false;
+	afterNavigate(({ type }) => (arriving = type !== 'popstate'));
+	$: if (piece && arriving) toSection();
+	async function toSection() {
+		arriving = false;
+		await tick();
+		const id = decodeURIComponent($page.url.hash.slice(1));
+		if (id) document.getElementById(id)?.scrollIntoView({ behavior: 'instant' });
+	}
 	function back(e: MouseEvent) {
 		if (!fromCatalog || e.metaKey || e.ctrlKey || e.shiftKey) return;
 		e.preventDefault();
@@ -102,7 +115,7 @@
 	}
 </script>
 
-<div class="page" class:loading={state === 'loading'} style={`--light:${light};--accent:${accent[0]};--accent-2:${accent[1]}`}>
+<div class="page" class:loading={state === 'loading' || moved} style={`--light:${light};--accent:${accent[0]};--accent-2:${accent[1]}`}>
 	{#if piece}
 		{#key piece.id}
 			<div class="lamp" aria-hidden="true"><i><b></b></i></div>
@@ -207,8 +220,9 @@
 			{/if}
 
 			{#each piece.customSections ?? [] as s}
-				<section class="press">
+				<section class="press" id={s.id}>
 					{#if s.title}<h2>{s.title}</h2>{/if}
+					{#if s.video}<div class="framed film"><iframe src={s.video} title={`${s.title || title.latin}, video`} loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>{/if}
 					<div class="story linked">
 						{#if s.bannerImage}<img src={picture('articles', s.bannerImage, 600)} alt="" loading="lazy" />{/if}
 						<div>
@@ -246,7 +260,7 @@
 			{#if perusing && preview?.book}<PerusalViewer {piece} title={title.latin} {written} {light} on:close={() => (perusing = false)} />{/if}
 			{#if choosing}<ScoreDialog {piece} title={title.latin} {written} {light} on:close={() => (choosing = false)} />{/if}
 		{/key}
-	{:else if state !== 'loading'}
+	{:else if state !== 'loading' && !moved}
 		<div class="missing">
 			<h1>{state === 'failed' ? "This page didn't load" : 'Piece not found'}</h1>
 			<p class="dim">{state === 'failed' ? 'Check your connection and reload the page.' : 'It may have moved. Every piece is listed in the catalog.'}</p>
@@ -351,7 +365,10 @@
 
 	.story { display: grid; grid-template-columns: minmax(0, 13rem) minmax(0, 40rem); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: start; }
 	.story:not(:has(> img)) { grid-template-columns: minmax(0, 40rem); }
-	h2 + .story { margin-top: 1.5rem; }
+	h2 + .story, .film + .story { margin-top: 1.5rem; }
+	.film { max-width: 64rem; margin-top: 1.5rem; }
+	.film iframe { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; }
+	.press { scroll-margin-top: 6rem; }
 	.press:not(:has(> h2)) { margin-top: clamp(3rem, 6vw, 4.5rem); }
 	.story img { width: 100%; border-radius: 0.5rem; }
 	.story > div { line-height: 1.7; color: #dddbd8; }

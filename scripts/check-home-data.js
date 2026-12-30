@@ -20,23 +20,58 @@ function checkImage(section, name, where) {
 	return [`${where} has the picture "${name}", which isn't on the site yet. Put the original in static/assets/originals/${section} and run: npm run images`];
 }
 
+/** Mistakes in the players of a piece or a proxy. */
+function checkPlayers(piece, name) {
+	const problems = [];
+	for (const video of piece.videos ?? []) if (typeof video?.url !== 'string') problems.push(`${name} has a video that isn't written as { "title": "...", "url": "..." }`);
+	for (const [what, url] of [...(piece.videos ?? []).map((video) => ['a video', video?.url]), ['a Spotify player', piece.recordings?.preview], ['a SoundCloud player', piece.soundcloud?.url], ['an audio file', piece.customRecording?.url]])
+		if (typeof url === 'string' && url && !/^https:\/\/[^\s/]+\.[^\s]+$/.test(url)) problems.push(`${name} has ${what} with the address "${url}", which should be a link starting with https://`);
+	return problems;
+}
+const checkDates = (piece, name) =>
+	['date', 'end_date', 'origional_date'].filter((field) => piece[field] && !(/^\d{4}-\d\d-\d\d$/.test(piece[field]) && !isNaN(Date.parse(piece[field])))).map((field) => `${name} has the ${{ date: 'date', end_date: 'end date', origional_date: 'original date' }[field]} "${piece[field]}", which should look like 2026-08-01`);
+const checkLength = ({ length }, name) => (length && length.default === undefined && (length.min === undefined || length.max === undefined) ? [`${name} needs a "default" length, or both "min" and "max"`] : []);
+
+/** The parts of a piece that have their own line on the Music page, and the sections they can lead to. */
+function checkProxies(piece, name, ids) {
+	const problems = [];
+	const sections = (piece.customSections ?? []).map((s) => s.id).filter(Boolean);
+	for (const id of sections) {
+		if (!/^[\w-]+$/.test(id) || id === 'recordings') problems.push(`${name} has a custom section with the "id" "${id}", which should be only letters, numbers and dashes, and not "recordings"`);
+		if (sections.indexOf(id) !== sections.lastIndexOf(id)) problems.push(`${name} has two custom sections with the "id" "${id}"`);
+	}
+	for (const { video } of piece.customSections ?? []) if (video && !/^https:\/\/www\.youtube(-nocookie)?\.com\/embed\/[\w-]+/.test(video)) problems.push(`${name} has a custom section with the video "${video}", which should look like https://www.youtube.com/embed/VIDEO_ID`);
+	for (const [i, proxy] of (piece.proxies ?? []).entries()) {
+		const which = `${name}, in its proxy ${proxy.title ? `"${proxy.title}"` : `number ${i + 1}`},`;
+		if (!proxy.title) problems.push(`${which} has no "title"`);
+		if (proxy.section && !sections.includes(proxy.section)) problems.push(`${which} leads to the section "${proxy.section}", which is not the "id" of one of the piece's custom sections`);
+		if (proxy.score) problems.push(`${which} has a "score", which belongs to the piece itself`);
+		if (proxy.id && !/^[\w-]+$/.test(proxy.id)) problems.push(`${which} should have an "id" of only letters, numbers and dashes`);
+		if (proxy.id && ids.has(proxy.id)) problems.push(`${which} has the "id" "${proxy.id}", which is already used`);
+		ids.add(proxy.id);
+		problems.push(...checkDates(proxy, which), ...checkLength(proxy, which), ...checkPlayers(proxy, which));
+		if (proxy.image) problems.push(...checkImage('music', proxy.image, which));
+	}
+	return problems;
+}
+
 /** Mistakes in music.json that would leave something missing or broken on the site. */
 function checkMusic(music, ids) {
 	const problems = [];
 	const seen = new Set();
+	const taken = new Set(ids);
 	for (const [i, piece] of music.entries()) {
 		const name = piece.id ? `"${piece.id}"` : `Piece number ${i + 1}`;
 		for (const field of ['id', 'title', 'category', 'subcategory', 'date', 'length']) if (!piece[field]) problems.push(`${name} has no "${field}"`);
 		if (piece.id && !/^[\w-]+$/.test(piece.id)) problems.push(`${name} should have an "id" of only letters, numbers and dashes, as it's part of the web address`);
-		for (const field of ['date', 'origional_date']) if (piece[field] && !(/^\d{4}-\d\d-\d\d$/.test(piece[field]) && !isNaN(Date.parse(piece[field])))) problems.push(`${name} has the ${field === 'date' ? 'date' : 'original date'} "${piece[field]}", which should look like 2026-08-01`);
+		problems.push(...checkDates(piece, name));
+		if (piece.end_date && piece.end_date < piece.date) problems.push(`${name} has an "end_date" before its "date"`);
 		if (seen.has(piece.id)) problems.push(`${name} is used by two pieces`);
 		seen.add(piece.id);
 		if (piece.category && !categories.includes(piece.category)) problems.push(`${name} has the category "${piece.category}", which should be one of: ${categories.join(', ')}`);
-		if (piece.length && piece.length.default === undefined && (piece.length.min === undefined || piece.length.max === undefined)) problems.push(`${name} needs a "default" length, or both "min" and "max"`);
+		problems.push(...checkLength(piece, name));
 		for (const old of ['cover', 'thumb', 'coverRound']) if (piece[old]) problems.push(`${name} has "${old}", which is no longer used: "image" is enough`);
-		for (const video of piece.videos ?? []) if (typeof video?.url !== 'string') problems.push(`${name} has a video that isn't written as { "title": "...", "url": "..." }`);
-		for (const [what, url] of [...(piece.videos ?? []).map((video) => ['a video', video?.url]), ['a Spotify player', piece.recordings?.preview], ['a SoundCloud player', piece.soundcloud?.url], ['an audio file', piece.customRecording?.url]])
-			if (typeof url === 'string' && url && !/^https:\/\/[^\s/]+\.[^\s]+$/.test(url)) problems.push(`${name} has ${what} with the address "${url}", which should be a link starting with https://`);
+		problems.push(...checkPlayers(piece, name), ...checkProxies(piece, name, taken));
 		for (const image of [piece.image, piece.smallImage]) if (image) problems.push(...checkImage('music', image, name));
 		for (const s of piece.customSections ?? []) for (const image of [s.bannerImage, ...(s.images ?? [])]) if (image) problems.push(...checkImage('articles', image, name));
 		for (const show of piece.performances ?? []) {
@@ -64,6 +99,9 @@ const stop = (file, problems) => {
 export function checkHomeData(home = read('home.json'), music = read('music.json'), explore = read('explore.json'), about = read('about.json'), art = read('art.json')) {
 	const ids = new Set(music.map((piece) => piece.id));
 	stop('music.json', checkMusic(music, ids));
+	// The other files can also name a proxy that has an id.
+	const proxies = music.flatMap((piece) => piece.proxies ?? []).filter((proxy) => proxy.id);
+	for (const { id } of proxies) ids.add(id);
 	const strangers = (list) => list.filter((item) => !ids.has(item.piece)).map((item) => `"${item.piece}" is not a piece id in music.json`);
 	stop('explore.json', [...strangers(explore), ...explore.flatMap((item) => (item.image ? checkImage('music', item.image, `"${item.piece}"`) : []))]);
 	stop('about.json', strangers(about.milestones));
@@ -72,7 +110,7 @@ export function checkHomeData(home = read('home.json'), music = read('music.json
 	const problems = [];
 	const player = music.find((piece) => piece.id === home.player);
 	if (!player?.customRecording?.url) problems.push(`"player" should be the id of a piece with a "customRecording", and "${home.player}" isn't`);
-	const film = music.find((piece) => piece.id === home.film?.piece);
+	const film = [...music, ...proxies].find((piece) => piece.id === home.film?.piece);
 	if (!film?.videos?.some((video) => !video.related)) problems.push(`"film.piece" should be the id of a piece with a video, and "${home.film?.piece}" isn't`);
 	const lists = {
 		'music.always': home.music?.always,

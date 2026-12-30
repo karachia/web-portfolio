@@ -11,7 +11,8 @@ function getMusicCompositionEntries() {
 	try {
 		const musicDataPath = join(process.cwd(), 'static', 'data', 'music.json');
 		const musicData = JSON.parse(readFileSync(musicDataPath, 'utf8'));
-		return musicData.map(piece => `/music/${piece.id}`);
+		// A proxy with an id keeps an address of its own, which leads to its piece.
+		return musicData.flatMap(piece => [piece, ...(piece.proxies ?? []).filter(proxy => proxy.id)]).map(({ id }) => `/music/${id}`);
 	} catch (error) {
 		console.warn('Could not read music.json, returning empty array:', error.message);
 		return [];

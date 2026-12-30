@@ -5,7 +5,7 @@
 	import StreamingIcons from '$lib/components/StreamingIcons.svelte';
 	import StageDialog from '$lib/components/StageDialog.svelte';
 	import Tabs from '$lib/components/Tabs.svelte';
-	import { splitTitle } from '$lib/homeData';
+	import { pieceLink, splitTitle } from '$lib/homeData';
 
 	export let piece: any;
 	export let light = '#f4f3f1';
@@ -15,7 +15,7 @@
 	const options = sources(piece);
 	const title = splitTitle(piece.title).latin;
 	// A film isn't written "for" anything.
-	const written = line(piece);
+	const written = piece.part ?? line(piece);
 	const wanted = { '': [], album: ['album'], audio: ['soundcloud', 'file'] }[start] as string[];
 	let current = options.find((o) => wanted.includes(o.kind)) ?? options[0];
 	// The streaming links belong to the release: they go under its player, or under any audio when it has none here.
@@ -40,7 +40,7 @@
 		<h2>{title}</h2>
 		<div class="details" class:tabbed={options.length > 1}>
 			<p class="dim">{written}</p>
-			<a href={`/music/${piece.id}`}><span>About <span class="rest">this piece</span></span><Chevron /></a>
+			<a href={pieceLink(piece)}><span>About <span class="rest">this piece</span></span><Chevron /></a>
 			{#if options.length > 1}
 				<div class="tabs"><Tabs size="small" color={light} label="Recording" options={options.map((o) => ({ value: o, label: o.label }))} bind:value={current} /></div>
 			{/if}

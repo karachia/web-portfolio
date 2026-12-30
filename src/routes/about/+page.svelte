@@ -4,7 +4,7 @@
 	import StagePage from '$lib/components/StagePage.svelte';
 	import Tabs from '$lib/components/Tabs.svelte';
 	import { bios } from '$lib/bios';
-	import { loadMusic, splitTitle } from '$lib/homeData';
+	import { findPiece, loadMusic, pieceLink, splitTitle } from '$lib/homeData';
 
 	/** "Along the way", from static/data/about.json. */
 	let milestones: any[] = [];
@@ -12,8 +12,8 @@
 		try {
 			const [about, music] = await Promise.all([fetch('/data/about.json', { cache: 'no-cache' }).then((r) => r.json()), loadMusic()]);
 			milestones = about.milestones.flatMap((m: any) => {
-				const piece = music.find((p) => p.id === m.piece);
-				return piece ? [{ ...m, id: piece.id, piece: splitTitle(piece.title).latin }] : [];
+				const piece = findPiece(music, m.piece);
+				return piece ? [{ ...m, href: pieceLink(piece), piece: splitTitle(piece.title).latin }] : [];
 			});
 		} catch {
 			// The section stays away without its list.
@@ -67,11 +67,11 @@
 			</div>
 		</section>
 		<section>
-			<a class="picture" href="/music/whirlingOnwardDanceFilm"><img src="/images/home/dance-film-900.webp" alt="Still from the dance film of Whirling, Onward: a dancer with closed eyes in low light" loading="lazy" width="1600" height="1600" /></a>
+			<a class="picture" href="/music/whirlingOnward#dance-film"><img src="/images/home/dance-film-900.webp" alt="Still from the dance film of Whirling, Onward: a dancer with closed eyes in low light" loading="lazy" width="1600" height="1600" /></a>
 			<div>
 				<h2>California</h2>
 				<p>After high school I moved to California and started studying music formally, first at Irvine Valley College and then at USC, where I took on two degrees at once: music composition and computer science.</p>
-				<p>I studied composition with Andrew Norman, Donald Crockett, Frank Ticheli, and Morten Lauridsen. The USC Thornton Symphony premiered <a href="/music/whirlingOnward">Whirling, Onward…</a>, a piece about self-discovery that later became <a href="/music/whirlingOnwardDanceFilm">a dance film</a>.</p>
+				<p>I studied composition with Andrew Norman, Donald Crockett, Frank Ticheli, and Morten Lauridsen. The USC Thornton Symphony premiered <a href="/music/whirlingOnward">Whirling, Onward…</a>, a piece about self-discovery that later became <a href="/music/whirlingOnward#dance-film">a dance film</a>.</p>
 			</div>
 		</section>
 		<section>
@@ -93,7 +93,7 @@
 		<h2>Along the way</h2>
 		<ul>
 			{#each milestones as m}
-				<li><a href={`/music/${m.id}`}><b>{m.who}</b><span>{m.what}</span><em>{m.piece}<Chevron /></em></a></li>
+				<li><a href={m.href}><b>{m.who}</b><span>{m.what}</span><em>{m.piece}<Chevron /></em></a></li>
 			{/each}
 		</ul>
 	</section>{/if}

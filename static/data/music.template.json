@@ -14,6 +14,7 @@
 			"category": "Large Ensemble, Chamber, Solo, Vocal or Open Instrumentation. It sets the color of the lights.",
 			"length": "In decimal minutes (7.5 is 7 min 30 s). Give \"default\", or \"min\" and \"max\". The Music list shows the shorter one.",
 			"date, origional_date": "YYYY-MM-DD. With both, the year reads \"2017 / rev. 2026\".",
+			"end_date": "Optional, YYYY-MM-DD: when the piece was finished, for a range of years such as \"2024–2026\". \"date\" is then the start, and still decides the order. Not for proxies.",
 			"image": "The name of the cover, without folder or ending: \"orison\". Put the original (square, 1200 x 1200 or larger) in static/assets/originals/music and run \"npm run images\". White covers are dimmed a little by themselves.",
 			"smallImage": "Optional: another picture for very small places (Explore and the strings on the home page), when the words on the cover get too tiny there. End its name in \"-small\".",
 			"videos": "\"title\" is its name in the list of recordings. \"url\" is the YouTube embed address. \"related\": true is for a video that is not a recording of the piece itself: it comes last, and stays out of the Music page's player.",
@@ -28,7 +29,8 @@
 			"otherVersions": "Ids of the same piece for other instruments or in another form. List them on both pieces. The Music page puts pieces with exactly the same title in one group.",
 			"relatedPieces": "Ids of other pieces to suggest at the end of the page.",
 			"movements": "\"duration\" is in decimal minutes, and can be left out. \"numbered\": true puts 1., 2., 3. before the names.",
-			"customSections": "Extra sections, such as articles and photos. Every part is optional."
+			"customSections": "Extra sections, such as articles and photos. Every part is optional. \"id\" is a short name of letters, numbers and dashes, such as \"dance-film\": /music/<piece>#dance-film then opens the page at that section, and a proxy can lead to it. \"video\" is a YouTube embed address, shown above the text. A long article is several sections in a row, each with its text and then its \"images\": only the first needs a \"title\", and <h2> in a \"description\" makes a smaller heading.",
+			"proxies": "Parts of this piece (the movements of a suite, a dance film) that get their own line under its title on the Music page. They don't count as pieces and have no page or score of their own. Only \"title\" is required. A press opens this piece's page at the top, or at the custom section whose \"id\" is in \"section\". \"for\" (only when it differs from the piece), \"format\" (in place of \"for\", shown as written: \"Media\"), \"date\", \"length\", \"videos\", \"recordings\", \"soundcloud\" and \"customRecording\" work as they do for a piece, and what is left out isn't shown. \"image\" is a cover for its player, in place of the piece's. \"showOnRecordingsPage\": true also puts it on the Recordings page. \"id\" is only for one that home.json, explore.json or about.json refer to, or that used to be a piece: its old address, /music/<id>, then leads here."
 		}
 	},
 	{
@@ -54,6 +56,7 @@
 			"max": 10
 		},
 		"date": "2026-07-12",
+		"end_date": "2027-03-01",
 		"origional_date": "2017-07-05",
 		"image": "example",
 		"smallImage": "example-small",
@@ -126,7 +129,7 @@
 			}
 		],
 		"otherVersions": [
-			"exampleDanceFilm"
+			"exampleForViola"
 		],
 		"relatedPieces": [
 			"anotherPiece"
@@ -154,27 +157,63 @@
 					"example-1",
 					"example-2"
 				]
+			},
+			{
+				"id": "dance-film",
+				"title": "The dance film",
+				"video": "https://www.youtube.com/embed/VIDEO_ID",
+				"description": "<p>How the film was made.</p>"
+			}
+		],
+		"proxies": [
+			{
+				"title": "I. First Movement",
+				"for": "Violin & Cello",
+				"length": {
+					"default": 5.5
+				},
+				"soundcloud": {
+					"url": "https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/TRACK_ID",
+					"height": 180
+				}
+			},
+			{
+				"id": "exampleDanceFilm",
+				"title": "Dance film",
+				"section": "dance-film",
+				"date": "2026-09-01",
+				"length": {
+					"default": 5.5
+				},
+				"image": "example-dance-film",
+				"videos": [
+					{
+						"title": "Dance film",
+						"url": "https://www.youtube.com/embed/VIDEO_ID"
+					}
+				],
+				"showOnRecordingsPage": true
 			}
 		]
 	},
 	{
-		"id": "exampleDanceFilm",
+		"id": "exampleForViola",
 		"title": "Example (نمونه)",
-		"format": "Dance film",
-		"category": "Chamber",
-		"subcategory": "Quartet",
+		"category": "Solo",
+		"subcategory": "Viola",
 		"length": {
 			"default": 5.5
 		},
 		"date": "2026-09-01",
 		"videos": [
 			{
-				"title": "Dance film",
+				"title": "Performance",
 				"url": "https://www.youtube.com/embed/VIDEO_ID"
 			}
 		],
 		"otherVersions": [
 			"exampleForStringQuartet"
-		]
+		],
+		"for": "Viola"
 	}
 ]

@@ -70,6 +70,7 @@ One original becomes every size the site needs. Originals go in `static/assets/o
 
 - `id` is the public URL (`/music/<id>`), and the other data files refer to it. Renaming one breaks links.
 - Versions of one piece share the same `title`, and the Music page groups them by it. A piece's own page shows what it lists in `otherVersions` and `relatedPieces`.
+- `proxies` are parts of a piece (movements of a suite, a dance film) with their own line under it on the Music page. They aren't pieces: no page, no score, not counted. `proxiesOf`, `findPiece` and `pieceLink` in `src/lib/homeData.ts` make them work in players and lists. One with an `id` can be named in the other data files, and `/music/<id>` leads to its piece.
 - `category` must be one of `categoryOrder` in `src/routes/music/+page.svelte`.
 - On the Recordings page, a piece with `recordings` is in the Discography, one with a video in Watch, and one with its own audio (`soundcloud` or `customRecording`) in Listen unless it's a release. The same piece can be in both Watch and Listen.
 - `performances` isn't shown on the website, but the file itself is public.

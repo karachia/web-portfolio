@@ -11,7 +11,7 @@
 	import StageDialog from '$lib/components/StageDialog.svelte';
 	import StagePage from '$lib/components/StagePage.svelte';
 	import { streamingLinks } from '$lib/catalog';
-	import { loadMusic, splitTitle } from '$lib/homeData';
+	import { findPiece, loadMusic, pieceLink, splitTitle } from '$lib/homeData';
 	import { picture, smallCoverOf } from '$lib/images';
 
 	const social = [
@@ -29,8 +29,8 @@
 		try {
 			const [chosen, music] = await Promise.all([fetch('/data/explore.json', { cache: 'no-cache' }).then((r) => r.json()), loadMusic()]);
 			links = chosen.flatMap((l: any) => {
-				const piece = music.find((p) => p.id === l.piece);
-				return piece ? [{ ...l, piece, title: splitTitle(piece.title).latin, image: l.image ? picture('music', l.image, 240) : smallCoverOf(piece), href: l.streaming ? '' : (l.link ?? `/music/${piece.id}`) }] : [];
+				const piece = findPiece(music, l.piece);
+				return piece ? [{ ...l, piece, title: splitTitle(piece.title).latin, image: l.image ? picture('music', l.image, 240) : smallCoverOf(piece), href: l.streaming ? '' : (l.link ?? pieceLink(piece)) }] : [];
 			});
 		} catch {
 			// The buttons to the rest of the site are still there.
@@ -74,7 +74,7 @@
 				{#each streamingLinks(streaming.piece) as { name, icon, href }}
 					<li><a {href} target="_blank" rel="noopener"><img src={`/assets/mono/${icon}.svg`} alt="" />{name}<Chevron /></a></li>
 				{:else}
-					<li>The links couldn't load. <a class="plain" href={`/music/${streaming.piece.id}`}>Open the piece instead</a></li>
+					<li>The links couldn't load. <a class="plain" href={pieceLink(streaming.piece)}>Open the piece instead</a></li>
 				{/each}
 			</ul>
 		</div>

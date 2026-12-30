@@ -1,4 +1,4 @@
-import { splitTitle } from '$lib/homeData';
+import { splitTitle, year } from '$lib/homeData';
 
 const list = (value: any): any[] => (Array.isArray(value) ? value.filter(Boolean) : []);
 
@@ -26,7 +26,7 @@ export const forces = (piece: any): string =>
 export const written = (piece: any): string => piece.format || `for ${forces(piece)}`;
 
 export function years(piece: any) {
-	const latest = piece.date.slice(0, 4);
+	const latest = year(piece);
 	return piece.origional_date ? `${piece.origional_date.slice(0, 4)} / rev. ${latest}` : latest;
 }
 
@@ -55,8 +55,11 @@ const plain = (text: string) =>
 		.trim();
 
 export function searchText(piece: any) {
+	// Every year of a range, also the ones in between.
+	const [from, to] = [piece.date, piece.end_date ?? piece.date].map((date) => +date.slice(0, 4));
+	const during = Array.from({ length: Math.max(0, to - from) }, (_, i) => from + i + 1);
 	const { latin, persian } = splitTitle(piece.title);
-	const parts = [latin, persian, piece.for, piece.detailed_instrumentation, piece.category, piece.subcategory, ...(piece.tags ?? []), years(piece), piece.summary, piece.dedication, piece.format];
+	const parts = [latin, persian, piece.for, piece.detailed_instrumentation, piece.category, piece.subcategory, ...(piece.tags ?? []), years(piece), ...during, piece.summary, piece.dedication, piece.format];
 	return ` ${plain(parts.filter(Boolean).join(' '))} `;
 }
 /** Every word typed must start a word of the piece, so "sax" finds saxophone. A plural "s" is ignored. */

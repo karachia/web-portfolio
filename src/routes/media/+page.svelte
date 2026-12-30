@@ -5,7 +5,7 @@
 	import StreamingIcons from '$lib/components/StreamingIcons.svelte';
 	import StagePage from '$lib/components/StagePage.svelte';
 	import { forces, lights, sources, written } from '$lib/catalog';
-	import { loadMusic, splitTitle } from '$lib/homeData';
+	import { loadMusic, pieceLink, proxiesOf, splitTitle } from '$lib/homeData';
 	import { coverOf } from '$lib/images';
 
 	let releases: any[] = [];
@@ -35,7 +35,7 @@
 
 	onMount(async () => {
 		try {
-			const music = (await loadMusic()).filter((p) => p.showOnRecordingsPage !== false).sort((a, b) => b.date.localeCompare(a.date));
+			const music = (await loadMusic()).flatMap((p) => [...(p.showOnRecordingsPage === false ? [] : [p]), ...proxiesOf(p).filter((x) => x.showOnRecordingsPage)]).sort((a, b) => b.date.localeCompare(a.date));
 			const all = music.map(describe);
 			// Anything with "recordings" in music.json is a release. The ones still to come go last.
 			const coming = (c: any) => Number(!!c.piece.recordings.comingSoon);
@@ -67,7 +67,7 @@
 						<li style={`--light:${c.light}`}>
 							<img class="backdrop" src={c.cover} alt="" />
 							{#if c.piece.recordings.comingSoon}
-								<a class="release" href={`/music/${c.piece.id}`}>
+								<a class="release" href={pieceLink(c.piece)}>
 									<span class="picture"><img src={c.cover} alt="" /></span>
 									<span class="text"><strong>{c.title.latin}</strong><em>{c.written}</em></span>
 								</a>

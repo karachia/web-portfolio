@@ -80,12 +80,15 @@ function dropLink(piece, list, id) {
 function usesOf(id, music) {
 	const home = readJson('home.json');
 	const uses = [];
-	if (home.music.always.includes(id) || home.music.random.includes(id)) uses.push('the Music section of the home page (home.json)');
-	if (home.recordings.includes(id)) uses.push('the strings on the home page (home.json)');
-	if (home.player === id) uses.push('the player on the home page (home.json)');
-	if (home.film.piece === id) uses.push('the dance film on the home page (home.json)');
-	if (readJson('explore.json').some((x) => x.piece === id)) uses.push('the Explore page (explore.json)');
-	if (readJson('about.json').milestones.some((x) => x.piece === id)) uses.push('the milestones on the About page (about.json)');
+	// The other files can also name one of its proxies.
+	const ids = [id, ...(music.find((p) => p.id === id)?.proxies ?? []).map((x) => x.id).filter(Boolean)];
+	const named = (list) => list.some((x) => ids.includes(x));
+	if (named(home.music.always) || named(home.music.random)) uses.push('the Music section of the home page (home.json)');
+	if (named(home.recordings)) uses.push('the strings on the home page (home.json)');
+	if (named([home.player])) uses.push('the player on the home page (home.json)');
+	if (named([home.film.piece])) uses.push('the dance film on the home page (home.json)');
+	if (named(readJson('explore.json').map((x) => x.piece))) uses.push('the Explore page (explore.json)');
+	if (named(readJson('about.json').milestones.map((x) => x.piece))) uses.push('the milestones on the About page (about.json)');
 	return { fixed: uses, pieces: music.filter((p) => links.some((list) => p[list]?.includes(id))).map((p) => p.id) };
 }
 

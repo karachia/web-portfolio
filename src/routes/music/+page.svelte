@@ -7,7 +7,7 @@
 	import PerusalViewer from '$lib/components/PerusalViewer.svelte';
 	import PlayerModal from '$lib/components/PlayerModal.svelte';
 	import { duration, forces, hasScore, lights, matches, scorePreview, searchText, shortest, sources, written, years } from '$lib/catalog';
-	import { loadMusic, splitTitle } from '$lib/homeData';
+	import { loadMusic, pieceLink, proxiesOf, splitTitle } from '$lib/homeData';
 	import { coverOf } from '$lib/images';
 
 	const categoryOrder = ['Large Ensemble', 'Chamber', 'Solo', 'Vocal', 'Open Instrumentation'];
@@ -69,7 +69,22 @@
 				preview: scorePreview(piece),
 				thumb: coverOf(piece, 240),
 				light: lights[piece.category],
-				text: searchText(piece)
+				text: searchText(piece),
+				proxies: proxiesOf(piece).map((proxy, i) => {
+					const own = piece.proxies[i];
+					return {
+						piece: proxy,
+						title: splitTitle(own.title),
+						forces: own.format || own.for || '',
+						years: own.date ? years(own) : '',
+						minutes: shortest(own.length),
+						duration: own.length ? duration({ default: shortest(own.length) }) : '',
+						plays: sources(proxy)[0]?.kind,
+						light: lights[piece.category],
+						// Also found by the words of its piece, so searching for a suite lists all of it.
+						text: searchText(piece) + searchText({ ...own, date: proxy.date })
+					};
+				})
 			}));
 			if (category && !rows.some((r) => r.piece.category === category)) category = '';
 		} catch {
@@ -114,14 +129,13 @@
 	};
 
 	// Everything but the category, so each category can show how many pieces it would list.
-	$: found = rows.filter(
-		(r) =>
-			matches(r.text, query) &&
-			(!length || (r.minutes >= lengths[length].from && r.minutes <= lengths[length].to)) &&
-			(!only || (r.piece.category === groups[only].category && r.piece.subcategory === groups[only].subcategory)) &&
-			(!listen || r.plays) &&
-			(!score || r.score)
-	);
+	// A piece is also listed when only some of its proxies fit, with just those under it. Proxies never count as pieces.
+	$: inLength = (r: any) => !length || (r.minutes >= lengths[length].from && r.minutes <= lengths[length].to);
+	$: fits = (r: any) => matches(r.text, query) && inLength(r) && (!listen || r.plays);
+	$: found = rows
+		.filter((r) => (!only || (r.piece.category === groups[only].category && r.piece.subcategory === groups[only].subcategory)) && (!score || r.score))
+		.map((r) => ({ ...r, proxies: r.proxies.filter(fits), outside: !inLength(r) }))
+		.filter((r) => fits(r) || r.proxies.length);
 	$: categories = categoryOrder
 		.filter((name) => rows.some((r) => r.piece.category === name))
 		.map((name) => ({ name, count: found.filter((r) => r.piece.category === name).length }));
@@ -320,9 +334,9 @@
 					{#each section.groups as versions (versions[0].title.latin)}
 						{@const face = versions.find((r) => !r.piece.format) ?? versions[0]}
 						<li>
-							<span class="thumb" style={`--light:${face.light}`}>{#if face.thumb}<img src={face.thumb} alt="" width="48" height="48" loading="lazy" />{/if}</span>
+							<span class="thumb" class:outside={face.outside} style={`--light:${face.light}`}>{#if face.thumb}<img src={face.thumb} alt="" width="48" height="48" loading="lazy" />{/if}</span>
 							{#each versions as r, i (r.piece.id)}
-								<div class="row" class:first={!i && versions.length > 1} class:again={i > 0} class:spot={spot?.id === r.piece.id} data-id={r.piece.id} data-kind={r.piece.category} style={`--light:${r.light}`} on:pointerenter={(e) => e.pointerType === 'mouse' && point(e.currentTarget, r.piece.id, r.piece.category)} on:focusin={(e) => point(e.currentTarget, r.piece.id, r.piece.category)}>
+								<div class="row" class:first={!i && versions.length > 1} class:again={i > 0} class:outside={r.outside} class:spot={spot?.id === r.piece.id} data-id={r.piece.id} data-kind={r.piece.category} style={`--light:${r.light}`} on:pointerenter={(e) => e.pointerType === 'mouse' && point(e.currentTarget, r.piece.id, r.piece.category)} on:focusin={(e) => point(e.currentTarget, r.piece.id, r.piece.category)}>
 									<span class="title">
 										{#if !i}
 											<a href={`/music/${r.piece.id}`}>{r.title.latin}{#if r.title.persian}<span class="persian" lang="fa" dir="rtl">{r.title.persian}</span>{/if}</a>
@@ -339,6 +353,19 @@
 									<span class="year">{r.years}</span>
 									<span class="length">{r.duration}</span>
 								</div>
+								{#each r.proxies as x (x.piece.id)}
+									<div class="row proxy" class:spot={spot?.id === x.piece.id} data-id={x.piece.id} data-kind={r.piece.category} style={`--light:${x.light}`} on:pointerenter={(e) => e.pointerType === 'mouse' && point(e.currentTarget, x.piece.id, r.piece.category)} on:focusin={(e) => point(e.currentTarget, x.piece.id, r.piece.category)}>
+										<span class="title">
+											<a href={pieceLink(x.piece)}><span class="hide">{`${r.title.latin}, `}</span><span aria-hidden="true">{'- '}</span>{x.title.latin}{#if x.title.persian}<span class="persian" lang="fa" dir="rtl">{x.title.persian}</span>{/if}</a>
+										</span>
+										<span class="for"><span>{x.forces}</span></span>
+										<span class="listen">
+											{#if x.plays}<button type="button" class="play" aria-label={`Play ${r.title.latin}, ${x.title.latin}`} on:click={() => (playing = x)}><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 2v8l6.5-4z" /></svg></button>{/if}
+										</span>
+										<span class="year">{x.years}</span>
+										<span class="length" class:first={!x.years}>{x.duration}</span>
+									</div>
+								{/each}
 							{/each}
 						</li>
 					{/each}
@@ -439,6 +466,12 @@
 	/* The whole row opens the piece: its link is stretched over it, and the play button sits on top. */
 	.row { position: relative; min-height: 3rem; transition: opacity 0.25s; }
 	.row.again { min-height: 2.5rem; }
+	/* Listed only for its parts: the piece itself isn't of the chosen length. */
+	.outside { opacity: 0.5; }
+	.row.outside:hover, .row.outside:focus-within { opacity: 1; }
+	/* Parts of the piece above them. */
+	.row.proxy { min-height: 2.25rem; }
+	.proxy .title { font-size: 1.05rem; font-weight: 300; }
 	.title a::after, .for a::after { content: ''; position: absolute; inset: 0; }
 	.title, .for { display: flex; align-items: center; gap: 0.75rem; min-width: 0; }
 	.title { font-size: 1.25rem; font-weight: 400; line-height: 1.3; }
@@ -484,6 +517,7 @@
 		.row.again { grid-template-areas: 'for listen year length'; }
 		.again .title { display: none; }
 		.title { grid-area: title; }
+		.row.proxy { grid-template-rows: 1fr auto; row-gap: 0; }
 		.for { grid-area: for; color: #cfcdca; }
 		.listen { grid-area: listen; }
 		.year { grid-area: year; }
@@ -507,6 +541,7 @@
 		.row { grid-template: 'title title listen' 'for for listen' 'year length listen' / auto minmax(0, 1fr) auto; gap: 0.1rem 0; min-height: 0; }
 		.row.first { grid-template: 'title title title' 'for for listen' 'year length listen' / auto minmax(0, 1fr) auto; }
 		.row.again { grid-template: 'for for listen' 'year length listen' / auto minmax(0, 1fr) auto; min-height: 0; margin-top: 0.75rem; }
+		.row.proxy { min-height: 0; margin-top: 0.75rem; }
 		.title { grid-area: title; font-size: 1.15rem; }
 		.again .title { display: none; }
 		.for { grid-area: for; color: #cfcdca; }
@@ -514,7 +549,7 @@
 		.year, .length { font-size: 0.9rem; color: var(--dim); }
 		.year { grid-area: year; }
 		.length { grid-area: length; justify-self: start; }
-		.length:not(:empty)::before { content: '·'; margin: 0 0.45em; }
+		.length:not(:empty, .first)::before { content: '·'; margin: 0 0.45em; }
 	}
 	@media (max-width: 380px) {
 		.persian { display: inline-block; }

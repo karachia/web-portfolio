@@ -80,6 +80,7 @@
 		const from = was;
 		delete next.heroOnRecordingsPage;
 		delete next.performances;
+		for (const proxy of next.proxies ?? []) delete proxy.id;
 		if (next.score) delete next.score.perusalPages;
 		// Versions of a piece belong together.
 		next.otherVersions = [from, ...(next.otherVersions ?? [])];

@@ -31,7 +31,7 @@ export function body({ music, profile, text, date, catalog, site }) {
 			<h3><a href="${site}/music/${p.id}">${text(latin)}${persian ? ` <span dir="rtl">${persian}</span>` : ''}</a>${line ? ` <span>${text(line)}</span>` : ''}</h3>
 			${more.map((m) => `<p class="more">${m}</p>`).join('')}
 			${p.performances?.length ? `<dl>${p.performances.map(performance).join('')}</dl>` : ''}
-		</div><p class="when">${p.origional_date ? years(p) : date(p.date.slice(0, 7))}<br><span>${duration(p.length)}</span></p></article>`;
+		</div><p class="when">${p.origional_date || p.end_date ? years(p) : date(p.date.slice(0, 7))}<br><span>${duration(p.length)}</span></p></article>`;
 	};
 	return order
 		.map((category) => [category, music.filter((p) => p.category === category).sort((a, b) => b.date.localeCompare(a.date))])

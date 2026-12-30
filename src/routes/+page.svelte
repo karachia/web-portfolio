@@ -11,7 +11,7 @@
 	import LightStrings, { type StringNote } from '$lib/components/LightStrings.svelte';
 	import { sources } from '$lib/catalog';
 	import { nowPlaying } from '$lib/nowPlaying';
-	import { loadHomeData, splitTitle, year } from '$lib/homeData';
+	import { loadHomeData, pieceLink, splitTitle, year } from '$lib/homeData';
 	import { coverOf, picture, pictures, smallCoverOf } from '$lib/images';
 
 	const heroSocial = ['YouTube', 'Instagram', 'LinkedIn', 'SoundCloud'];
@@ -80,7 +80,7 @@
 			title: splitTitle(piece.title).latin,
 			forces: piece.for,
 			image: smallCoverOf(piece),
-			href: `/music/${piece.id}`
+			href: pieceLink(piece)
 		}));
 		excerpt = data.player?.customRecording ? data.player : null;
 		film = data.film.piece ? data.film : null;
@@ -179,7 +179,7 @@
 			<div class="reel" bind:this={reelBox} tabindex="0" role="region" aria-label="Pieces, scrolls sideways">
 				{#each reel as piece (piece.id)}
 					{@const title = splitTitle(piece.title)}
-					<a href={`/music/${piece.id}`}>
+					<a href={pieceLink(piece)}>
 						<img src={coverOf(piece)} alt="" loading="lazy" />
 						<strong>{title.latin}</strong>
 						<span>for {piece.for}, {year(piece)}</span>

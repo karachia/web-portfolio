@@ -100,11 +100,14 @@ function pieceSeo(piece: any): Seo {
 /** The id in the address of a piece's page. */
 export const pieceId = (path: string) => path.match(/^\/music\/([^/]+)\/?$/)?.[1];
 
+/** The piece a page is about. The address of a proxy leads to its piece, so search engines are told about that one. */
+export const pieceAt = (id: string | undefined, music: any[]) => music.find((p) => p.id === id || p.proxies?.some((x: any) => x.id && x.id === id));
+
 /** Everything about the page at this address. Without a match it's the "Page not found" page. */
 export function seoFor(address: string, music: any[]): Seo {
 	const path = address.replace(/\/+$/, '') || '/';
 	const id = pieceId(path);
-	const piece = id && music.find((p) => p.id === id);
+	const piece = id && pieceAt(id, music);
 	if (piece) return pieceSeo(piece);
 	if (pages[path]) return { ...pages[path], path };
 	return { title: 'Page not found - Sina Karachiani', description: 'This page may have moved.', hidden: true };

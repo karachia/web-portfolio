@@ -17,6 +17,7 @@ export const sections = [
 			{ key: 'category', label: 'Category', type: 'select', options: categories, required: true, half: true },
 			{ key: 'subcategory', label: 'Subcategory', type: 'suggest', required: true, half: true, hint: 'The filters for solo pianos and duos use "Piano" and "Duo".' },
 			{ key: 'date', label: 'Date', type: 'date', required: true, half: true },
+			{ key: 'end_date', label: 'End date', type: 'date', half: true, hint: 'Only for a range: the year then reads 2024–2026, and Date is the start.' },
 			{ key: 'origional_date', label: 'Original date', type: 'date', half: true, hint: 'For a revised piece. The year then reads 2017 / rev. 2026.' },
 			{ key: 'length', label: 'Length', type: 'length', required: true }
 		]
@@ -97,10 +98,12 @@ export const sections = [
 		{ key: 'customSections', type: 'list', one: 'article', title: (x) => x.title || (x.description ?? '').replace(/<\/h2>.*/s, '').replace(/<[^>]*>/g, ''), fields: [
 			{ key: 'title', label: 'Section title', hint: 'Only the first of several articles needs one, such as Spotlight.' },
 			{ key: 'description', label: 'Text', type: 'rich', heading: true },
+			{ key: 'video', label: 'Video above the text', type: 'embed', site: 'youtube', hint: 'Any YouTube link or embed code works.' },
 			{ key: 'bannerImage', label: 'Logo or picture beside the text', type: 'image', section: 'articles' },
 			{ key: 'link', label: 'Link', half: true },
 			{ key: 'linkText', label: 'Words on the link', half: true, hint: 'Without it: "Read the article".' },
-			{ key: 'images', label: 'Photos', type: 'images', section: 'articles' }
+			{ key: 'images', label: 'Photos', type: 'images', section: 'articles' },
+			{ key: 'id', label: 'Short name for links', hint: 'Only for a proxy that opens the page at this article. Letters, numbers and dashes: dance-film' }
 		] }
 	] },
 	{ name: 'Performances', fields: [
@@ -125,8 +128,27 @@ export const sections = [
 	] }
 ];
 
+const fieldsOf = (name) => sections.find((s) => s.name === name).fields;
+sections.splice(sections.findIndex((s) => s.name === 'Articles') + 1, 0, {
+	name: 'Proxies',
+	fields: [
+		{ key: 'proxies', type: 'list', one: 'proxy', title: (x) => x.title, fields: [
+			{ key: 'title', label: 'Title', hint: "A part of this piece with its own line under it on the Music page. It doesn't count as a piece." },
+			{ key: 'for', label: 'For', half: true, hint: 'Only when it differs from the piece.' },
+			{ key: 'format', label: 'Or a format', half: true, hint: 'Shown instead of "for …": Media' },
+			{ key: 'section', label: 'Opens at the article', half: true, hint: 'The short name of one of the articles above. Without it, the top of the page.' },
+			{ key: 'date', label: 'Date', type: 'date', half: true },
+			{ key: 'length', label: 'Length', type: 'length', half: true },
+			...fieldsOf('Videos'),
+			...fieldsOf('SoundCloud'),
+			{ key: 'image', label: 'Cover for its player', type: 'image', section: 'music', hint: "Without it, the piece's cover." },
+			{ key: 'showOnRecordingsPage', label: 'Show it on the Recordings page, too', type: 'yes' }
+		] }
+	]
+});
+
 /** The name of a field for people, for the list of changes. */
 export const labelOf = (key) => {
-	const names = { movements: 'movements', videos: 'videos', recordings: 'streaming release', soundcloud: 'SoundCloud', customRecording: 'audio file', score: 'score', customSections: 'articles' };
+	const names = { movements: 'movements', videos: 'videos', recordings: 'streaming release', soundcloud: 'SoundCloud', customRecording: 'audio file', score: 'score', customSections: 'articles', proxies: 'proxies' };
 	return names[key] ?? sections.flatMap((s) => s.fields).find((f) => f.key === key)?.label?.toLowerCase() ?? key;
 };

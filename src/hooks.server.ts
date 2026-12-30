@@ -2,11 +2,11 @@ import { readFileSync } from 'node:fs';
 import type { Handle } from '@sveltejs/kit';
 import { bios } from '$lib/bios';
 import { duration, written, years } from '$lib/catalog';
-import { pieceId, seoFor, seoTags } from '$lib/seo';
+import { pieceAt, pieceId, seoFor, seoTags } from '$lib/seo';
 
 /** The page's words, for search engines and visitors without JavaScript. Everyone else sees the real page. */
 function plainPage(path: string, title: string, music: any[]) {
-	const piece = music.find((p) => p.id === pieceId(path));
+	const piece = pieceAt(pieceId(path), music);
 	const link = (p: any) => `<li><a href="/music/${p.id}">${p.title}, ${written(p)} (${years(p)})</a></li>`;
 	const parts = [`<h1>${piece ? piece.title : title.replace(' - Sina Karachiani', '')}</h1>`];
 	if (piece) {

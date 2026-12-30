@@ -18,13 +18,35 @@ export function loadMusic() {
 	return music;
 }
 
+const partOf = (proxy: any): string => (proxy.for && !proxy.format ? `${proxy.title}, for ${proxy.for}` : proxy.title);
+/**
+ * A proxy: a part of a piece with its own line on the Music page, from "proxies" in music.json. This makes it look like a piece for the
+ * players and lists: it has the piece's title, and its own title takes the place of "for ...", unless it has a "format". "part" is what the player calls it.
+ */
+export const proxyPiece = (piece: any, proxy: any, i: number) => ({
+	category: piece.category,
+	subcategory: piece.subcategory,
+	image: piece.image,
+	date: piece.date,
+	...proxy,
+	id: proxy.id ?? `${piece.id}-${i + 1}`,
+	title: piece.title,
+	format: proxy.format || partOf(proxy),
+	part: partOf(proxy),
+	page: `/music/${piece.id}${proxy.section ? `#${proxy.section}` : ''}`
+});
+export const proxiesOf = (piece: any): any[] => (piece.proxies ?? []).map((proxy: any, i: number) => proxyPiece(piece, proxy, i));
+/** The piece with this id, or the proxy. */
+export const findPiece = (music: any[], id: string) => music.find((p) => p.id === id) ?? music.flatMap(proxiesOf).find((p) => p.id === id);
+export const pieceLink = (piece: any): string => piece.page ?? `/music/${piece.id}`;
+
 /** What the home page shows, chosen in static/data/home.json and looked up in music.json. */
 async function fetchHomeData() {
 	const [home, music]: [HomeFile, any[]] = await Promise.all([
 		fetch('/data/home.json', { cache: 'no-cache' }).then((r) => r.json()),
 		loadMusic()
 	]);
-	const pieces = (ids: string[]) => ids.map((id) => music.find((p) => p.id === id)).filter(Boolean);
+	const pieces = (ids: string[]) => ids.map((id) => findPiece(music, id)).filter(Boolean);
 	const { always, alwaysCount, random, randomCount } = home.music;
 	return {
 		player: pieces([home.player])[0],
@@ -53,8 +75,11 @@ export function loadHomeData() {
 	return cached;
 }
 
-/** A piece's light cover if it has one, otherwise its full image. */
-export const year = (piece: any) => piece.date.slice(0, 4);
+/** "2026", or "2024–2026" for a piece with an "end_date" in a later year. */
+export function year({ date, end_date }: any): string {
+	const [from, to] = [date.slice(0, 4), end_date?.slice(0, 4)];
+	return to && to !== from ? `${from}–${to}` : from;
+}
 
 /** "Saharnaz (سحرناز)" -> { latin: "Saharnaz", persian: "سحرناز" } */
 export function splitTitle(title: string) {
