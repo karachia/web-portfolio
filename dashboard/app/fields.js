@@ -103,6 +103,7 @@ export const sections = [
 			{ key: 'link', label: 'Link', half: true },
 			{ key: 'linkText', label: 'Words on the link', half: true, hint: 'Without it: "Read the article".' },
 			{ key: 'images', label: 'Photos', type: 'images', section: 'articles' },
+			{ key: 'caption', label: 'Caption under the photos', type: 'rich', inline: true },
 			{ key: 'id', label: 'Short name for links', hint: 'Only for a proxy that opens the page at this article. Letters, numbers and dashes: dance-film' }
 		] }
 	] },

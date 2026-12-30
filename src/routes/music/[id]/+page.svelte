@@ -223,6 +223,7 @@
 				<section class="press" id={s.id}>
 					{#if s.title}<h2>{s.title}</h2>{/if}
 					{#if s.video}<div class="framed film"><iframe src={s.video} title={`${s.title || title.latin}, video`} loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>{/if}
+					{#if s.description || s.bannerImage || s.link}
 					<div class="story linked">
 						{#if s.bannerImage}<img src={picture('articles', s.bannerImage, 600)} alt="" loading="lazy" />{/if}
 						<div>
@@ -230,7 +231,9 @@
 							{#if s.link}<a class="outlined" href={s.link} target="_blank" rel="noopener">{s.linkText || 'Read the article'}<Chevron /></a>{/if}
 						</div>
 					</div>
+					{/if}
 					{#if s.images?.length}<PhotoWall images={s.images} />{/if}
+					{#if s.caption}<p class="caption dim linked">{@html s.caption}</p>{/if}
 				</section>
 			{/each}
 
@@ -369,6 +372,7 @@
 	.film { max-width: 64rem; margin-top: 1.5rem; }
 	.film iframe { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; }
 	.press { scroll-margin-top: 6rem; }
+	.caption { max-width: 40rem; margin-top: 0.9rem; line-height: 1.6; }
 	.press:not(:has(> h2)) { margin-top: clamp(3rem, 6vw, 4.5rem); }
 	.story img { width: 100%; border-radius: 0.5rem; }
 	.story > div { line-height: 1.7; color: #dddbd8; }
